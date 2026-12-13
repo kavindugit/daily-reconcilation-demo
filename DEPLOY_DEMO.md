@@ -1,4 +1,4 @@
-# Deploying the Demo on a Server / VM
+﻿# Deploying the Demo on a Server / VM
 
 The demo is a standalone Docker Compose project (`kth_demo`): its own Postgres
 database and volume, own backend, own frontend. It shares nothing with the live
@@ -23,8 +23,7 @@ cp .env.example .env                  # DB password, bind address, domain
 cp backend/.env.example backend/.env  # secret key, OpenAI key, etc.
 nano .env backend/.env
 ```
-Never reuse live secrets. Leave SMTP and `INVOICE_API_URL` empty until the demo
-data source is in place.
+Never reuse live secrets. No SMTP/email settings are used in the demo. Leave `INVOICE_API_URL` empty until the demo data source is in place.
 
 ## 3. Start
 ```bash
