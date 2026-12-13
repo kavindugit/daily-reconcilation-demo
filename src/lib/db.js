@@ -23,12 +23,23 @@ function shouldUseSsl(connectionString) {
   return { rejectUnauthorized: false };
 }
 
+function sanitizeConnectionString(raw) {
+  try {
+    const u = new URL(raw);
+    u.searchParams.delete('sslmode');
+    return u.toString();
+  } catch {
+    return raw.replace(/([?&])sslmode=[^&]*&?/gi, '$1').replace(/[?&]$/, '');
+  }
+}
+
 export function getPool() {
   if (!globalThis.__kthPgPool) {
-    const connectionString = getConnectionString();
+    const rawUrl = getConnectionString();
+    const useSsl = shouldUseSsl(rawUrl);
     globalThis.__kthPgPool = new Pool({
-      connectionString,
-      ssl: shouldUseSsl(connectionString),
+      connectionString: useSsl ? sanitizeConnectionString(rawUrl) : rawUrl,
+      ssl: useSsl,
       max: 3, // Serverless-friendly ceiling for Supabase pooler
       idleTimeoutMillis: 20000,
       connectionTimeoutMillis: 15000,
