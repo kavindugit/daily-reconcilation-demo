@@ -26,12 +26,12 @@ export async function generateTransferReceipt(
   const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 
   // Header bar
-  doc.setFillColor(20, 40, 90);
+  doc.setFillColor(30, 58, 138);
   doc.rect(40, 36, 532, 46, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text('KTH ERP - Internal Transfer Voucher (DEMO)', 56, 65);
+  doc.text('AutoLedger - Internal Transfer Voucher (DEMO)', 56, 65);
 
   // Direction subheading
   doc.setFontSize(13);

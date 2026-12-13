@@ -41,13 +41,13 @@ All data — including temporary uploaded slip images (auto-deleted after **2 ho
 ---
 
 ## 3. Attach your custom demo domain (optional, $0)
-In Vercel → **Project Settings → Domains**, add your demo domain (e.g. `demo.kth.sltdigitallab.lk`) and add the `CNAME` / `A` record Vercel gives you. HTTPS certificates are provisioned automatically.
+In Vercel → **Project Settings → Domains**, add your demo domain (e.g. `demo.sales-reconciliation.example.com`) and add the `CNAME` / `A` record Vercel gives you. HTTPS certificates are provisioned automatically.
 
 ---
 
 ## 4. Keep-awake & temp file cleanup
 - [vercel.json](vercel.json) registers a free daily Vercel Cron job hitting `/api/health` at `04:00 UTC`. This both prevents Supabase Free from auto-pausing after 7 days of inactivity and purges expired (`> 2 hours`) temporary uploads from `demo_files`.
-- **Reset demo data anytime:** Sign in as `admin@kth` or `superadmin@kth`, open **Sample Slips & Demo Toolkit** in the top demo bar, and click **Reset Demo Data**.
+- **Reset demo data anytime:** Sign in as `admin@demo` or `superadmin@demo`, open **Sample Slips & Demo Toolkit** in the top demo bar, and click **Reset Demo Data**.
 
 ---
 

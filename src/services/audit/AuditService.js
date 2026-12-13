@@ -26,10 +26,10 @@ class AuditService {
   getOrCreateDeviceId() {
     if (typeof window === 'undefined') return 'ssr';
     try {
-      let deviceId = localStorage.getItem('kth_device_id');
+      let deviceId = localStorage.getItem('demo_device_id');
       if (!deviceId) {
         deviceId = this.generateUUID();
-        localStorage.setItem('kth_device_id', deviceId);
+        localStorage.setItem('demo_device_id', deviceId);
       }
       return deviceId;
     } catch {

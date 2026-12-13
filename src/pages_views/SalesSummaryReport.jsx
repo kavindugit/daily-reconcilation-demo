@@ -337,7 +337,7 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                                 return (
                                     <div className="flex items-center gap-2 text-emerald-400 font-mono text-[11px] font-bold">
                                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        <span>{currentItem.manuallyApproved ? "Manually Approved âœ“" : `Verified Account: ${validation.account || currentItem.accountNo || "Match"}`}</span>
+                                        <span>{currentItem.manuallyApproved ? "Manually Approved ✓" : `Verified Account: ${validation.account || currentItem.accountNo || "Match"}`}</span>
                                     </div>
                                 );
                             } else {
@@ -374,13 +374,13 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                                                 }}
                                                 className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                             >
-                                                Accept Slip âœ“
+                                                Accept Slip ✓
                                             </button>
                                             <button
                                                 onClick={() => onDelete(currentIndex)}
-                                                className="px-4 py-2 bg-[#ee1c24] hover:bg-red-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
+                                                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                             >
-                                                Reject & Delete âœ—
+                                                Reject & Delete ✕
                                             </button>
                                         </div>
                                     </div>
@@ -404,7 +404,7 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                             <button
                                 key={idx}
                                 onClick={() => setCurrentIndex(idx)}
-                                className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentIndex ? 'w-12 bg-[#ee1c24]' : 'w-2 bg-white/20'}`}
+                                className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentIndex ? 'w-12 bg-blue-500' : 'w-2 bg-white/20'}`}
                             ></button>
                         ))}
                     </div>
@@ -434,7 +434,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
 
                 <div className="text-center mb-6 z-[260] flex flex-col items-center">
                     <h3 className="text-white text-lg font-black uppercase tracking-widest">{slip.filename}</h3>
-                    <p className="text-white/40 text-[9px] font-black uppercase tracking-wider mt-1">Category: {slip.payment_method} Â· Amount: LKR {slip.extracted_amount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                    <p className="text-white/40 text-[9px] font-black uppercase tracking-wider mt-1">Category: {slip.payment_method} · Amount: LKR {slip.extracted_amount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                     {slip.payment_method?.toLowerCase() === 'cancel' && (
                         <div className="mt-2 px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-4 text-[10px] font-mono font-bold text-amber-400">
                             <span>Vehicle: {slip.vehicle_no || 'Missing'}</span>
@@ -451,7 +451,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                                     if (isTransfer) {
                                         return (
                                             <span className="text-emerald-400 font-mono text-[10px] font-bold">
-                                                Internal Transfer: {slip.account_no} âœ“
+                                                Internal Transfer: {slip.account_no} ✓
                                             </span>
                                         );
                                     }
@@ -459,7 +459,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                                     if ((validation.isValid && !validation.isFuzzy) || slip.manuallyApproved) {
                                         return (
                                             <span className="text-emerald-400 font-mono text-[10px] font-bold">
-                                                {slip.manuallyApproved ? 'Manually Approved âœ“' : `Verified Account: ${validation.account || slip.account_no} âœ“`}
+                                                {slip.manuallyApproved ? 'Manually Approved ✓' : `Verified Account: ${validation.account || slip.account_no} ✓`}
                                             </span>
                                         );
                                     } else {
@@ -496,16 +496,16 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                                                         }}
                                                         className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                                     >
-                                                        Accept Slip âœ“
+                                                        Accept Slip ✓
                                                     </button>
                                                     <button
                                                         onClick={() => {
                                                             onDelete();
                                                             onClose();
                                                         }}
-                                                        className="px-4 py-2 bg-[#ee1c24] hover:bg-red-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
+                                                        className="px-4 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                                     >
-                                                        Reject & Delete âœ—
+                                                        Reject & Delete ✕
                                                     </button>
                                                 </div>
                                             </div>
@@ -557,7 +557,7 @@ const SalesSummaryReport = () => {
         if (!session) return [];
         return (session.issues || []).filter(issue => {
             if (session.sbu !== 'spareparts') return true;
-            if (!user || hasFullAccess(user) || user === 'spareparts@kth') return true;
+            if (!user || hasFullAccess(user) || user === 'spareparts@demo') return true;
             const userBranch = user.split('@')[0].toLowerCase();
             const pm = (issue.payment_method || '').toLowerCase();
             const hasAnyBranchSignature = pm.includes('borella') || pm.includes('maradana') || pm.includes('panchikawatta') || pm.includes('panchikawaththa');
@@ -572,10 +572,10 @@ const SalesSummaryReport = () => {
     // Determine allowed SBUs based on user
     const getAllowedSbus = () => {
         if (!user || hasFullAccess(user)) return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
-        if (user === 'spareparts@kth') return ['spareparts'];
-        if (user === 'borella@kth') return ['borella', 'spareparts'];
-        if (user === 'maradana@kth') return ['maradana', 'spareparts'];
-        if (user === 'panchikawaththa@kth' || user === 'panchikawatta@kth') return ['panchikawaththa'];
+        if (user === 'spareparts@demo') return ['spareparts'];
+        if (user === 'borella@demo') return ['borella', 'spareparts'];
+        if (user === 'maradana@demo') return ['maradana', 'spareparts'];
+        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') return ['panchikawaththa'];
         return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
     };
 
@@ -589,10 +589,10 @@ const SalesSummaryReport = () => {
         if (!match) return true;
         const num = parseInt(match[0], 10);
 
-        if (user === 'borella@kth' && num >= 1 && num <= 10) return true;
-        if (user === 'maradana@kth' && num >= 11 && num <= 20) return true;
-        if (user === 'spareparts@kth' && num >= 21 && num <= 30) return true; // update range once fully-spareparts range confirmed
-        
+        if (user === 'borella@demo' && num >= 1 && num <= 10) return true;
+        if (user === 'maradana@demo' && num >= 11 && num <= 20) return true;
+        if (user === 'spareparts@demo' && num >= 21 && num <= 30) return true;
+
         return false;
     };
 
@@ -600,7 +600,7 @@ const SalesSummaryReport = () => {
         if (!slips) return [];
         const activeSbu = selectedSession?.sbu || selectedSbu;
         if (activeSbu !== 'spareparts') return slips;
-        if (!user || hasFullAccess(user) || user === 'spareparts@kth') return slips;
+        if (!user || hasFullAccess(user) || user === 'spareparts@demo') return slips;
         
         const userBranch = user.split('@')[0].toLowerCase();
         return slips.filter(slip => {
@@ -684,17 +684,17 @@ const SalesSummaryReport = () => {
         if (!managerMatch) return false;
         const num = parseInt(managerMatch[0], 10);
 
-        if (user === 'borella@kth') {
+        if (user === 'borella@demo') {
             return num >= 1 && num <= 10;
         }
-        if (user === 'maradana@kth') {
+        if (user === 'maradana@demo') {
             return num >= 11 && num <= 20;
         }
-        if (user === 'panchikawaththa@kth' || user === 'panchikawatta@kth') {
+        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') {
             return false;
         }
-        if (user === 'spareparts@kth') {
-            return num >= 21 && num <= 30; // update range once fully-spareparts range confirmed
+        if (user === 'spareparts@demo') {
+            return num >= 21 && num <= 30;
         }
         return false;
     };
@@ -928,7 +928,7 @@ const SalesSummaryReport = () => {
             // Check if deleting the slip resolved the issue or the entire session
             const matchingIssue = updatedSession.issues?.find(i => i.payment_method.toLowerCase() === paymentMethod);
             if (updatedSession.status === 'SETTLED' || updatedSession.status === 'RECONCILED') {
-                showToast(`Success: Slip deleted. The entire session is now fully SETTLED! ðŸ†`, 'success');
+                showToast('Success: Slip deleted. The entire session is now fully SETTLED.', 'success');
             } else if (matchingIssue && matchingIssue.status === 'RESOLVED') {
                 showToast(`Success: Slip deleted. ${matchingIssue.payment_method} category is now fully RESOLVED!`, 'success');
             } else {
@@ -1266,10 +1266,10 @@ const SalesSummaryReport = () => {
                 const merged = { ...prev };
                 Object.entries(initialPayments).forEach(([invId, allocs]) => {
                     if (!merged[invId]) {
-                        // No server value exists â€” use initialPayments (local draft or zero)
+                        // No server value exists — use initialPayments (local draft or zero)
                         merged[invId] = allocs;
                     } else {
-                        // Server value already exists â€” only overwrite with initialPayments if it has actual local data
+                        // Server value already exists — only overwrite with initialPayments if it has actual local data
                         const localHasData = allocs.cash !== 0 || allocs.card !== 0 || allocs.amex !== 0 ||
                                             allocs.credit !== 0 || allocs.cancel !== 0 || allocs.driver_commission !== 0;
                         if (localHasData) {
@@ -1558,7 +1558,7 @@ const SalesSummaryReport = () => {
                     let vehicleNo = res.extracted_data?.vehicle_no;
                     if (!vehicleNo && res.extracted_data?.description) {
                         const desc = res.extracted_data.description;
-                        const pattern = /\b([a-zA-Z]{1,3}[-â€“\s]*[a-zA-Z]{1,3}[-â€“\s]*\d{4})\b|\b([a-zA-Z]{1,3}[-â€“\s]*\d{4})\b|\b(\d{2,3}[-â€“\s]*\d{4})\b/i;
+                        const pattern = /\b([a-zA-Z]{1,3}[-–\s]*[a-zA-Z]{1,3}[-–\s]*\d{4})\b|\b([a-zA-Z]{1,3}[-–\s]*\d{4})\b|\b(\d{2,3}[-–\s]*\d{4})\b/i;
                         const match = desc.match(pattern);
                         if (match) {
                             vehicleNo = match[0].trim();
@@ -1608,9 +1608,9 @@ const SalesSummaryReport = () => {
                     } else if (r.error === "CREDIT_SEAL_OR_SIGNATURE_MISSING") {
                         showToast(`Rejected (${r.filename}): ${r.message}`, 'error');
                     } else if (r.error === "HANDWRITTEN_DATA_REJECTED") {
-                        showToast(`${r.filename} rejected â€” ${r.message} The slip has been sent to the auditor for review.`, 'error');
+                        showToast(`${r.filename} rejected — ${r.message} The slip has been sent to the auditor for review.`, 'error');
                     } else if (r.error === "DIGITALLY_MANIPULATED_REJECTED") {
-                        showToast(`${r.filename} FRAUD ALERT â€” ${r.message}`, 'error');
+                        showToast(`${r.filename} FRAUD ALERT — ${r.message}`, 'error');
                     } else {
                         showToast(`Error processing ${r.filename}: ${r.message || r.error || 'Invalid slip.'}`, 'error');
                     }
@@ -2134,26 +2134,26 @@ const SalesSummaryReport = () => {
     };
 
     return (
-        <div className="py-6 px-4 md:px-6 max-w-6xl mx-auto relative w-full overflow-hidden">
+        <div className="py-6 px-4 md:px-6 lg:px-8 max-w-[1440px] mx-auto relative w-full">
             {/* Header */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-7 gap-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6 gap-4">
                 <div>
                     <div className="flex items-center gap-3">
-                        <h2 className="text-2xl md:text-3xl font-black text-neutral-900 tracking-tight uppercase leading-none">
+                        <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
                             Sales Summary Report
                         </h2>
                     </div>
-                    <p className="text-sm font-bold text-neutral-500 uppercase tracking-wider mt-2">
-                        Daily Transaction Audit & Reconciliation
+                    <p className="text-xs font-medium text-slate-500 mt-1.5">
+                        Daily Transaction Audit &amp; Payment Reconciliation
                     </p>
                 </div>
 
                 {activeTab === 'reconciliation' && (
-                    <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-2 rounded-xl shadow-sm border border-neutral-200 shrink-0 w-full lg:w-auto">
-                        <div className="px-4 py-1 flex items-center justify-between w-full sm:w-auto gap-3 border-b sm:border-b-0 sm:border-r border-neutral-100 pb-2 sm:pb-1">
-                            <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Audit Date</span>
+                    <div className="flex flex-col sm:flex-row items-center gap-2.5 bg-white p-2 rounded-xl shadow-sm border border-slate-200/90 shrink-0 w-full lg:w-auto">
+                        <div className="px-3 py-1 flex items-center justify-between w-full sm:w-auto gap-3 border-b sm:border-b-0 sm:border-r border-slate-100 pb-2 sm:pb-1">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Audit Date</span>
                             {isAutoDateEnforced ? (
-                                <span className="bg-neutral-100 px-3 py-1.5 rounded-lg border border-neutral-200 text-sm font-black text-neutral-500 cursor-not-allowed">
+                                <span className="bg-slate-100 px-3 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-500 cursor-not-allowed tabular-nums">
                                     {selectedDate || "LOCKED"}
                                 </span>
                             ) : (
@@ -2161,16 +2161,16 @@ const SalesSummaryReport = () => {
                                     type="date"
                                     value={selectedDate}
                                     onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="bg-transparent border-none focus:ring-0 text-sm font-bold text-neutral-800 outline-none cursor-pointer"
+                                    className="bg-transparent border-none focus:ring-0 text-xs font-semibold tabular-nums text-slate-800 outline-none cursor-pointer"
                                 />
                             )}
                         </div>
-                        <div className="px-4 py-1 flex items-center justify-between w-full sm:w-auto gap-3 border-b sm:border-b-0 sm:border-r border-neutral-100 pb-2 sm:pb-1">
-                            <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Select SBU</span>
+                        <div className="px-3 py-1 flex items-center justify-between w-full sm:w-auto gap-3 border-b sm:border-b-0 sm:border-r border-slate-100 pb-2 sm:pb-1">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Branch / SBU</span>
                             <select
                                 value={selectedSbu}
                                 onChange={(e) => setSelectedSbu(e.target.value)}
-                                className="bg-transparent border-none focus:ring-0 text-sm font-bold text-neutral-800 cursor-pointer outline-none"
+                                className="bg-transparent border-none focus:ring-0 text-xs font-semibold text-slate-800 cursor-pointer outline-none"
                             >
                                 {sbuOptions.map(option => (
                                     <option key={option.value} value={option.value} disabled={!allowedSbus.includes(option.value)}>
@@ -2182,25 +2182,25 @@ const SalesSummaryReport = () => {
                         <button
                             onClick={handleLoadInvoices}
                             disabled={isLoading}
-                            className={`w-full sm:w-auto px-8 py-2.5 rounded-lg font-black text-[10px] uppercase tracking-[0.2em] transition-all duration-300 ${isLoading
-                                ? 'bg-neutral-100 text-neutral-400 cursor-not-allowed'
-                                : 'bg-[#ee1c24] hover:bg-[#d01920] text-white shadow-lg shadow-red-500/20 active:scale-95'
+                            className={`w-full sm:w-auto px-5 py-2 rounded-lg font-semibold text-xs transition-all duration-150 app-focus-ring ${isLoading
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm active:scale-[0.98]'
                                 }`}
                         >
-                            {isLoading ? 'Processing...' : 'Load Data'}
+                            {isLoading ? 'Loading...' : 'Load Data'}
                         </button>
                     </div>
                 )}
             </div>
 
-            {/* View Toggles â€” admin@kth only sees Reconciliation History */}
-            <div className="flex items-center gap-2 mb-6 border-b border-neutral-100 pb-4">
+            {/* View Toggles — admin@demo only sees Reconciliation History */}
+            <div className="flex items-center gap-2 mb-5 border-b border-slate-200/80 pb-3.5">
                 {!isAdminRole(user) && (
                     <button
                         onClick={() => setActiveTab('reconciliation')}
-                        className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${activeTab === 'reconciliation'
-                                ? 'bg-neutral-900 text-white shadow-md shadow-neutral-900/10'
-                                : 'bg-white text-neutral-500 border border-neutral-200 hover:bg-neutral-100'
+                        className={`px-4 py-2 rounded-lg font-semibold text-xs transition-colors app-focus-ring ${activeTab === 'reconciliation'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                             }`}
                     >
                         Daily Reconciliation
@@ -2208,9 +2208,9 @@ const SalesSummaryReport = () => {
                 )}
                 <button
                     onClick={() => { setActiveTab('history'); fetchHistory(); }}
-                    className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${activeTab === 'history'
-                            ? 'bg-neutral-900 text-white shadow-md shadow-neutral-900/10'
-                            : 'bg-white text-neutral-500 border border-neutral-200 hover:bg-neutral-100'
+                    className={`px-4 py-2 rounded-lg font-semibold text-xs transition-colors app-focus-ring ${activeTab === 'history'
+                            ? 'bg-slate-900 text-white shadow-sm'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                         }`}
                 >
                     Reconciliation History
@@ -2220,107 +2220,116 @@ const SalesSummaryReport = () => {
             {activeTab === 'reconciliation' && (
                 <>
                     {error && (
-                        <div className="mb-8 p-4 bg-red-50 border border-red-200 border-l-4 border-l-[#ee1c24] rounded-xl text-red-800 flex items-center gap-3">
-                            <AlertTriangle size={20} className="text-[#ee1c24] shrink-0" aria-hidden="true" />
+                        <div className="mb-6 p-4 bg-rose-50 border border-rose-200 border-l-4 border-l-rose-600 rounded-xl text-rose-800 flex items-center gap-3">
+                            <AlertTriangle size={18} className="text-rose-600 shrink-0" aria-hidden="true" />
                             <div>
-                                <p className="font-black text-xs uppercase tracking-widest">Verification Failure</p>
-                                <p className="text-sm font-medium opacity-90">{error}</p>
+                                <p className="font-bold text-xs uppercase tracking-wider">Verification Notice</p>
+                                <p className="text-xs font-medium mt-0.5 opacity-90">{error}</p>
                             </div>
                         </div>
                     )}
 
                     {invoices.length > 0 ? (
-                        <div className="flex flex-col gap-12">
-                            <div className="space-y-6">
-                                <div className="bg-white border border-neutral-200 rounded-2xl shadow-xl overflow-hidden">
-                                    <div className="px-6 py-4 bg-neutral-50 border-b border-neutral-200 flex justify-between items-center">
-                                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-500">Daily Transaction Breakdown</h3>
+                        <div className="flex flex-col gap-8">
+                            <div className="space-y-4">
+                                <div className="erp-panel overflow-hidden">
+                                    <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200 flex justify-between items-center">
+                                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Daily Transaction Breakdown</h3>
                                         <div className="flex items-center gap-2">
                                             <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-                                            <span className="text-[9px] text-emerald-600 font-bold uppercase">Real-time Calculation</span>
+                                            <span className="text-[11px] text-emerald-700 font-semibold">Real-time Calculation</span>
                                         </div>
                                     </div>
 
-                                    <div className="overflow-x-auto w-full">
-                                        <table className="w-full text-left border-collapse min-w-[1000px]">
-                                            <thead>
-                                                <tr className="bg-neutral-50/50 border-b border-neutral-100">
-                                                    <th className="px-6 py-5 text-[10px] font-black text-neutral-400 uppercase tracking-widest">Invoice</th>
-                                                    <th className="px-6 py-5 text-[10px] font-black text-neutral-400 uppercase tracking-widest">Manager</th>
-                                                    {paymentMethods.map(m => (
-                                                        <th key={m.id} className="px-6 py-5 text-[10px] font-black text-neutral-400 uppercase tracking-widest text-right">{m.label}</th>
-                                                    ))}
-                                                    <th className="px-6 py-5 text-[10px] font-black text-neutral-400 uppercase tracking-widest text-right">Invoice Amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-neutral-100">
-                                                {invoices.map((inv) => {
-                                                    const rowTotal = getRowTotal(inv.invoice_id);
-                                                    const isMatched = rowTotal === inv.total_amount && rowTotal > 0;
+                                    <table className="w-full table-fixed text-left border-collapse">
+                                        <colgroup>
+                                            <col className="w-[10%]" />
+                                            <col className="w-[12%]" />
+                                            {paymentMethods.map(m => (
+                                                <col key={m.id} className="w-[10.5%]" />
+                                            ))}
+                                            <col className="w-[15%]" />
+                                        </colgroup>
+                                        <thead>
+                                            <tr className="bg-slate-50/70 border-b border-slate-200">
+                                                <th scope="col" className="erp-th px-3 py-3">Invoice</th>
+                                                <th scope="col" className="erp-th px-3 py-3">Manager</th>
+                                                {paymentMethods.map(m => (
+                                                    <th key={m.id} scope="col" className="erp-th px-2 py-3 text-right truncate" title={m.label}>
+                                                        {m.id === 'driver_commission' ? 'Driver Comm.' : m.label}
+                                                    </th>
+                                                ))}
+                                                <th scope="col" className="erp-th px-3.5 py-3 text-right">Invoice Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {invoices.map((inv) => {
+                                                const rowTotal = getRowTotal(inv.invoice_id);
+                                                const isMatched = rowTotal === inv.total_amount && rowTotal > 0;
 
-                                                    return (
-                                                        <tr key={inv.invoice_id} className="hover:bg-neutral-50/50 transition-colors group">
-                                                            <td className="px-6 py-4 font-mono text-neutral-900 text-xs font-black">
-                                                                {inv.invoice_id}
-                                                            </td>
-                                                            <td className="px-6 py-4 text-xs font-bold text-neutral-500 uppercase tracking-tight">
-                                                                {inv.manager_name || 'N/A'}
-                                                            </td>
-                                                            {paymentMethods.map(m => (
-                                                                <td key={m.id} className="px-4 py-4 text-right">
-                                                                    <input
-                                                                        type="number"
-                                                                        value={payments[inv.invoice_id]?.[m.id] || ''}
-                                                                        onChange={(e) => handlePaymentChange(inv.invoice_id, m.id, e.target.value)}
-                                                                        placeholder="0"
-                                                                        disabled={!isInvoiceEditable(inv.manager_name) || isLocked || isSubmitted}
-                                                                        className={`w-20 sm:w-24 border focus:ring-4 rounded-lg px-2 sm:px-3 py-2 text-right outline-none transition-all no-spinner text-xs font-bold shadow-sm ${(!isInvoiceEditable(inv.manager_name) || isLocked || isSubmitted) ? 'bg-neutral-100/50 text-neutral-400 border-transparent cursor-not-allowed' : 'bg-white text-neutral-700 border-neutral-200 focus:border-[#ee1c24] focus:ring-red-500/5'}`}
-                                                                    />
-                                                                </td>
-                                                            ))}
-                                                            <td className={`px-6 py-4 text-right font-mono text-xs font-black transition-colors ${isMatched ? 'text-emerald-600 bg-emerald-50/30' : 'text-neutral-400'}`}>
-                                                                <div className="flex items-center justify-end gap-2">
-                                                                    {isMatched && <span className="text-emerald-500 animate-in zoom-in duration-300">âœ“</span>}
-                                                                    {(inv.total_amount || 0).toLocaleString()}
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
-                                            </tbody>
-                                            <tfoot>
-                                                <tr className="bg-neutral-50 border-t-2 border-neutral-200 font-bold">
-                                                    <td colSpan={2} className="px-6 py-8 text-[11px] uppercase font-black text-neutral-900">Aggregate Totals</td>
-                                                    {paymentMethods.map(m => (
-                                                        <td key={m.id} className="px-4 py-8 text-right text-[#ee1c24] text-sm font-mono font-black">
-                                                            {getColumnTotal(m.id).toLocaleString()}
+                                                return (
+                                                    <tr key={inv.invoice_id} className="hover:bg-slate-50/80 transition-colors group">
+                                                        <td className="px-3 py-2.5 font-mono text-slate-900 text-xs font-bold tabular-nums truncate">
+                                                            {inv.invoice_id}
                                                         </td>
-                                                    ))}
-                                                    <td className="px-6 py-8 text-right text-neutral-900 text-xl font-mono font-black border-l-2 border-neutral-200">
-                                                        <div className="flex flex-col items-end">
-                                                            <span className="text-[10px] text-neutral-400 uppercase tracking-widest mb-1">Expected Daily Revenue</span>
-                                                            {invoices.filter(inv => isRowEditable(inv)).reduce((sum, inv) => sum + inv.total_amount, 0).toLocaleString()}
-                                                        </div>
+                                                        <td className="px-3 py-2.5 text-xs font-semibold text-slate-600 uppercase truncate" title={inv.manager_name || 'N/A'}>
+                                                            {inv.manager_name || 'N/A'}
+                                                        </td>
+                                                        {paymentMethods.map(m => (
+                                                            <td key={m.id} className="px-1.5 py-2 text-right">
+                                                                <input
+                                                                    type="number"
+                                                                    value={payments[inv.invoice_id]?.[m.id] || ''}
+                                                                    onChange={(e) => handlePaymentChange(inv.invoice_id, m.id, e.target.value)}
+                                                                    placeholder="0"
+                                                                    disabled={!isInvoiceEditable(inv.manager_name) || isLocked || isSubmitted}
+                                                                    className={`w-full border focus:ring-2 rounded-lg px-2 py-1.5 text-right outline-none transition-all no-spinner text-xs font-semibold tabular-nums ${(!isInvoiceEditable(inv.manager_name) || isLocked || isSubmitted) ? 'bg-slate-100/70 text-slate-400 border-transparent cursor-not-allowed' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-blue-600/15'}`}
+                                                                />
+                                                            </td>
+                                                        ))}
+                                                        <td className={`px-3.5 py-2.5 text-right font-mono text-xs font-bold tabular-nums transition-colors ${isMatched ? 'text-emerald-700 bg-emerald-50/40' : 'text-slate-600'}`}>
+                                                            <div className="flex items-center justify-end gap-1.5">
+                                                                {isMatched && <CheckCircle2 size={13} className="text-emerald-600 shrink-0" aria-hidden="true" />}
+                                                                <span>{(inv.total_amount || 0).toLocaleString()}</span>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr className="bg-slate-50 border-t-2 border-slate-200 font-bold">
+                                                <td colSpan={2} className="px-3.5 py-4 text-[11px] uppercase font-extrabold tracking-wider text-slate-900">
+                                                    Aggregate Totals
+                                                </td>
+                                                {paymentMethods.map(m => (
+                                                    <td key={m.id} className="px-2 py-4 text-right text-blue-700 text-xs font-mono font-extrabold tabular-nums">
+                                                        {getColumnTotal(m.id).toLocaleString()}
                                                     </td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                                                ))}
+                                                <td className="px-3.5 py-4 text-right text-slate-900 text-base font-mono font-extrabold tabular-nums border-l border-slate-200">
+                                                    <div className="flex flex-col items-end">
+                                                        <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Expected Daily Revenue</span>
+                                                        {invoices.filter(inv => isRowEditable(inv)).reduce((sum, inv) => sum + inv.total_amount, 0).toLocaleString()}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
 
                                 <div className="flex flex-col-reverse sm:flex-row justify-end gap-3">
-
                                     {isSubmitted ? (
                                         <button
                                             onClick={() => setIsSubmitted(false)}
-                                            className={`w-full sm:w-auto px-10 py-3 font-black text-[10px] uppercase tracking-widest rounded-xl shadow-xl transition-all border-2 border-[#ee1c24] text-[#ee1c24] hover:bg-red-50`}
+                                            className="w-full sm:w-auto px-6 py-2.5 font-semibold text-xs rounded-lg transition-colors border border-blue-600 text-blue-700 bg-white hover:bg-blue-50 app-focus-ring"
                                         >
-                                            Edit Table
+                                            Edit Allocation Table
                                         </button>
                                     ) : (
                                         <button
                                             onClick={handleSubmitForAudit}
-                                            className={`w-full sm:w-auto px-10 py-3 font-black text-[10px] uppercase tracking-widest rounded-xl shadow-xl transition-all bg-[#ee1c24] text-white shadow-red-500/20 hover:bg-[#d01920]`}
+                                            className="w-full sm:w-auto px-6 py-2.5 font-semibold text-xs rounded-lg shadow-sm transition-colors bg-blue-600 text-white hover:bg-blue-700 app-focus-ring"
                                         >
                                             Submit for Audit
                                         </button>
@@ -2331,20 +2340,20 @@ const SalesSummaryReport = () => {
                             {isSubmitted && (
                                 <div
                                     ref={auditPanelRef}
-                                    className="erp-panel p-6 md:p-8 scroll-mt-10 w-full"
+                                    className="erp-panel p-5 md:p-6 scroll-mt-10 w-full"
                                 >
-                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 border-b border-neutral-100 pb-10">
+                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-slate-200/80 pb-5">
                                         <div>
-                                            <h2 className="text-lg md:text-xl font-black uppercase tracking-[0.2em] text-neutral-900">Audit & Evidence Panel</h2>
-                                            <p className="text-[10px] text-neutral-400 font-black uppercase tracking-widest mt-2">Stage 2: Bank Deposit Verification</p>
+                                            <h2 className="text-base md:text-lg font-extrabold text-slate-900 tracking-tight">Audit &amp; Evidence Panel</h2>
+                                            <p className="text-xs text-slate-500 font-medium mt-0.5">Stage 2: Upload bank &amp; POS deposit slips for live AI OCR verification</p>
                                         </div>
-                                        <div className="flex gap-2">
-                                            <span className="bg-emerald-50 text-emerald-600 text-[10px] px-4 py-2 rounded-xl font-black tracking-widest">BREAKDOWN VERIFIED</span>
-                                            <span className="bg-red-50 text-[#ee1c24] text-[10px] px-4 py-2 rounded-xl font-black tracking-widest uppercase">Awaiting Bank Slips</span>
+                                        <div className="flex flex-wrap gap-2">
+                                            <span className="erp-badge bg-emerald-50 text-emerald-700 border-emerald-200 px-3 py-1">BREAKDOWN VERIFIED</span>
+                                            <span className="erp-badge bg-blue-50 text-blue-700 border-blue-200 px-3 py-1">AWAITING BANK SLIPS</span>
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
                                         {(() => {
                                             const auditBoxes = [];
                                             paymentMethods.filter(m => getColumnTotal(m.id) > 0).forEach(m => {
@@ -2414,25 +2423,23 @@ const SalesSummaryReport = () => {
                                                             <div>
                                                                 <span className="text-[10px] font-black uppercase tracking-widest text-neutral-500 block mb-1">{box.label}</span>
                                                                 {isMatched ? (
-                                                                    <span className="text-[10px] font-black text-white bg-emerald-500 px-3 py-1 rounded-full uppercase tracking-widest">Verified âœ“</span>
-                                                                ) : entered > 0 && files.length > 0 ? (
-                                                                    <span className="text-[10px] font-black text-neutral-400 bg-neutral-100 px-3 py-1 rounded-full uppercase tracking-widest">Awaiting Evidence</span>
+                                                                    <span className="text-[10px] font-bold text-white bg-emerald-600 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Verified ✓</span>
                                                                 ) : (
-                                                                    <span className="text-[10px] font-black text-neutral-400 bg-neutral-100 px-3 py-1 rounded-full uppercase tracking-widest">Awaiting Evidence</span>
+                                                                    <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Awaiting Evidence</span>
                                                                 )}
                                                             </div>
                                                             {files.length > 0 && (
                                                                 <button
                                                                     onClick={() => setGallery({ isOpen: true, methodId: box.boxId, index: 0 })}
-                                                                    className="p-3 bg-white shadow-sm border border-neutral-100 rounded-2xl text-neutral-400 hover:text-[#ee1c24] transition-all hover:scale-110"
+                                                                    className="p-2.5 bg-white shadow-sm border border-slate-200 rounded-xl text-slate-500 hover:text-blue-600 hover:border-blue-200 transition-colors"
                                                                     title="Preview Evidence Slips"
                                                                 >
-                                                                    <Eye size={20} />
+                                                                    <Eye size={18} />
                                                                 </button>
                                                             )}
                                                         </div>
 
-                                                        <div className="flex items-center gap-4 md:gap-6 mb-4 md:mb-8">
+                                                        <div className="flex items-center gap-4 mb-5">
                                                             <div className="relative group">
                                                                 <input
                                                                     key={fileInputKey}
@@ -2444,26 +2451,26 @@ const SalesSummaryReport = () => {
                                                                     }}
                                                                     className="absolute inset-0 opacity-0 cursor-pointer z-10"
                                                                 />
-                                                                <div className={`w-16 h-16 border-2 border-dashed rounded-[1.5rem] flex items-center justify-center transition-all duration-300 ${isOcrProcessing[box.boxId] ? 'bg-neutral-50 border-neutral-200' : 'bg-neutral-100 border-neutral-200 group-hover:border-[#ee1c24] group-hover:bg-red-50'}`}>
+                                                                <div className={`w-14 h-14 border-2 border-dashed rounded-2xl flex items-center justify-center transition-all duration-200 ${isOcrProcessing[box.boxId] ? 'bg-slate-50 border-slate-200' : 'bg-slate-50 border-slate-300 group-hover:border-blue-600 group-hover:bg-blue-50'}`}>
                                                                     {isOcrProcessing[box.boxId] ? (
-                                                                        <div className="w-8 h-8 border-3 border-[#ee1c24] border-t-transparent rounded-full animate-spin"></div>
+                                                                        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                                                                     ) : (
                                                                         <div className="flex flex-col items-center">
-                                                                            <Upload size={20} className={`font-black ${isMatched ? 'text-emerald-300' : 'text-neutral-300 group-hover:text-[#ee1c24]'}`} />
-                                                                            {files.length > 0 && <span className="text-[8px] font-black uppercase mt-1 text-neutral-400">{files.length} Slips</span>}
+                                                                            <Upload size={18} className={`${isMatched ? 'text-emerald-500' : 'text-slate-400 group-hover:text-blue-600'}`} />
+                                                                            {files.length > 0 && <span className="text-[8px] font-bold uppercase mt-0.5 text-slate-500">{files.length} Slips</span>}
                                                                         </div>
                                                                     )}
                                                                 </div>
                                                             </div>
                                                             <div className="flex-1 text-right">
-                                                                <p className="text-[9px] font-black text-neutral-400 uppercase mb-1 tracking-widest">OCR Totals</p>
+                                                                <p className="text-[10px] font-bold text-slate-400 uppercase mb-0.5 tracking-wider">OCR Totals</p>
                                                                 {isOcrProcessing[box.boxId] ? (
                                                                     <div className="flex items-center justify-end gap-2">
-                                                                        <div className="w-6 h-6 border-2 border-[#ee1c24] border-t-transparent rounded-full animate-spin"></div>
-                                                                        <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Processing...</p>
+                                                                        <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                                                                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Processing...</p>
                                                                     </div>
                                                                 ) : (
-                                                                    <p className={`text-2xl font-mono font-black tracking-tighter transition-colors ${ocr > 0 ? (isMatched ? 'text-emerald-600' : 'text-[#ee1c24]') : 'text-neutral-200'}`}>
+                                                                    <p className={`text-xl font-mono font-extrabold tracking-tight tabular-nums transition-colors ${ocr > 0 ? (isMatched ? 'text-emerald-600' : 'text-rose-600') : 'text-slate-300'}`}>
                                                                         {ocr.toLocaleString()}
                                                                     </p>
                                                                 )}
@@ -2471,29 +2478,29 @@ const SalesSummaryReport = () => {
                                                         </div>
 
                                                         {bucketWarnings[box.boxId] && (
-                                                            <div className="mb-5 px-3.5 py-2.5 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between text-[#ee1c24] text-[10px] font-bold uppercase tracking-wider">
+                                                            <div className="mb-4 px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between text-rose-700 text-[10px] font-semibold">
                                                                 <span className="inline-flex items-center gap-1.5"><AlertTriangle size={13} className="shrink-0" aria-hidden="true" /> {bucketWarnings[box.boxId]}</span>
-                                                                <button type="button" aria-label="Dismiss warning" onClick={() => setBucketWarnings(prev => ({ ...prev, [box.boxId]: null }))} className="hover:text-red-900 transition-colors ml-3 text-base leading-none">Ã—</button>
+                                                                <button type="button" aria-label="Dismiss warning" onClick={() => setBucketWarnings(prev => ({ ...prev, [box.boxId]: null }))} className="hover:text-rose-900 transition-colors ml-3 text-base leading-none">×</button>
                                                             </div>
                                                         )}
 
                                                         {cancelWarning && (
-                                                            <div className="mb-5 px-3.5 py-2.5 bg-amber-50 border border-amber-200 rounded-lg flex items-center text-amber-800 text-[10px] font-bold uppercase tracking-wider">
+                                                            <div className="mb-4 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg flex items-center text-amber-800 text-[10px] font-semibold">
                                                                 <span className="inline-flex items-center gap-1.5"><AlertTriangle size={13} className="shrink-0" aria-hidden="true" /> {cancelWarning}</span>
                                                             </div>
                                                         )}
 
 
-                                                        <div className="mt-auto pt-5 border-t border-neutral-100 flex justify-between items-center text-[10px] font-black uppercase tracking-tight">
+                                                        <div className="mt-auto pt-4 border-t border-slate-100 flex justify-between items-center text-[10px] font-bold uppercase tracking-tight">
                                                             <div className="flex flex-col">
-                                                                <span className="text-[10px] font-black text-neutral-500 tracking-widest">Ledger Total</span>
-                                                                <span className="text-neutral-900 font-mono tabular-nums text-xs">{entered.toLocaleString()}</span>
+                                                                <span className="text-[10px] font-bold text-slate-400 tracking-wider">Ledger Total</span>
+                                                                <span className="text-slate-900 font-mono tabular-nums text-xs">{entered.toLocaleString()}</span>
                                                             </div>
                                                             {ocr > 0 && (!isMatched) && (
                                                                 <div className="flex flex-col items-end">
-                                                                    <span className="text-[10px] font-black text-red-500 tracking-widest">{diff === 0 ? 'Action Required' : 'Delta'}</span>
-                                                                    <span className="text-[#ee1c24] bg-red-50 border border-red-200 px-2 py-0.5 rounded-md font-mono tabular-nums">
-                                                                        {diff === 0 ? 'Clear Rejected Evidence' : `Î” ${diff.toLocaleString()}`}
+                                                                    <span className="text-[10px] font-bold text-rose-500 tracking-wider">{diff === 0 ? 'Action Required' : 'Delta'}</span>
+                                                                    <span className="text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md font-mono tabular-nums">
+                                                                        {diff === 0 ? 'Clear Rejected Evidence' : `Δ ${diff.toLocaleString()}`}
                                                                     </span>
                                                                 </div>
                                                             )}
@@ -2504,19 +2511,19 @@ const SalesSummaryReport = () => {
                                         })()}
                                     </div>
 
-                                    <div className="flex flex-col lg:flex-row items-center justify-between p-6 md:p-8 bg-neutral-900 rounded-xl text-white gap-6 md:gap-8">
+                                    <div className="flex flex-col lg:flex-row items-center justify-between p-5 md:p-6 bg-slate-900 rounded-xl text-white gap-5">
                                         <div className="max-w-xl">
-                                            <h4 className="text-sm md:text-md font-black uppercase tracking-[0.2em] text-neutral-300 mb-2">Finalization Protocol</h4>
-                                            <p className="text-[10px] text-neutral-500 font-bold uppercase tracking-widest leading-relaxed italic">
-                                                Authorized personnel must verify all reconciling bank deposits through the formal audit view before commitment.
+                                            <h4 className="text-sm font-bold uppercase tracking-wider text-slate-200 mb-1">Finalization Protocol</h4>
+                                            <p className="text-xs text-slate-400 leading-relaxed">
+                                                Authorized personnel must review all reconciling bank deposits through the formal audit summary before commitment.
                                             </p>
                                         </div>
-                                        <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+                                        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
                                             <button
                                                 onClick={() => setIsReportOpen(true)}
-                                                className={`w-full lg:w-auto px-8 md:px-16 py-4 md:py-5 font-black text-xs uppercase tracking-[0.3em] rounded-2xl shadow-3xl transition-all transform flex items-center justify-center gap-3 bg-[#ee1c24] text-white shadow-red-500/40 hover:bg-[#d01920] hover:-translate-y-1 active:scale-95`}
+                                                className="w-full lg:w-auto px-7 py-3 font-semibold text-xs uppercase tracking-wider rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2.5 bg-blue-600 text-white hover:bg-blue-700 app-focus-ring"
                                             >
-                                                <FileBarChart2 size={18} />
+                                                <FileBarChart2 size={16} />
                                                 Complete Reconciliation
                                             </button>
                                         </div>

@@ -144,7 +144,7 @@ export default function LateUploadReasonModal({
                         <div>
                             <div className="flex items-center gap-2">
                                 <h2 className="text-base font-black text-neutral-900 tracking-tight">
-                                    Late Slip Upload â€” Reason Required
+                                    Late Slip Upload — Reason Required
                                 </h2>
                                 <span className="px-2 py-0.5 bg-[#ee1c24] text-white text-[9px] font-black uppercase tracking-widest rounded-full">
                                     Past 11:00 AM Cutoff
@@ -170,7 +170,7 @@ export default function LateUploadReasonModal({
                 {files.length > 1 && (
                     <div className="px-6 py-3 bg-neutral-50 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
                         <span className="text-xs font-bold text-neutral-600">
-                            Selected <span className="font-black text-neutral-900">{files.length}</span> late slips â€” choose how to add delay reasons:
+                            Selected <span className="font-black text-neutral-900">{files.length}</span> late slips — choose how to add delay reasons:
                         </span>
                         <div className="inline-flex rounded-xl p-1 bg-neutral-200/70 border border-neutral-200">
                             <button
@@ -195,7 +195,7 @@ export default function LateUploadReasonModal({
                                 }}
                                 className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                                     mode === 'group'
-                                        ? 'bg-[#ee1c24] text-white shadow-sm'
+                                        ? 'bg-blue-600 text-white shadow-sm'
                                         : 'text-neutral-500 hover:text-neutral-800'
                                 }`}
                             >
@@ -258,7 +258,7 @@ export default function LateUploadReasonModal({
                                                 }));
                                             }}
                                             placeholder="Enter reason for late upload of this slip..."
-                                            className="w-full bg-white border border-neutral-200 focus:border-[#ee1c24] focus:ring-2 focus:ring-[#ee1c24]/15 rounded-xl px-3 py-2 text-xs font-semibold text-neutral-800 outline-none transition-all"
+                                            className="w-full bg-white border border-neutral-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 rounded-xl px-3 py-2 text-xs font-semibold text-neutral-800 outline-none transition-all"
                                         />
                                     </div>
                                 </div>
@@ -311,11 +311,11 @@ export default function LateUploadReasonModal({
                                             onClick={() => toggleSelectIndex(idx)}
                                             className={`p-3 rounded-2xl border-2 cursor-pointer transition-all flex items-center gap-3 select-none ${
                                                 isChecked
-                                                    ? 'border-[#ee1c24] bg-red-50/40 shadow-sm'
+                                                    ? 'border-blue-600 bg-blue-50/40 shadow-sm'
                                                     : 'border-neutral-200 bg-neutral-50/60 hover:border-neutral-300'
                                             }`}
                                         >
-                                            <div className={`shrink-0 ${isChecked ? 'text-[#ee1c24]' : 'text-neutral-400'}`}>
+                                            <div className={`shrink-0 ${isChecked ? 'text-blue-600' : 'text-neutral-400'}`}>
                                                 {isChecked ? <CheckSquare size={20} /> : <Square size={20} />}
                                             </div>
 
@@ -350,7 +350,7 @@ export default function LateUploadReasonModal({
                             {/* Single Shared Textbox for Group Mode */}
                             <div className="pt-2 space-y-1.5">
                                 <label className="text-xs font-black text-neutral-700 flex items-center gap-1.5">
-                                    <MessageSquare size={13} className="text-[#ee1c24]" />
+                                    <MessageSquare size={13} className="text-blue-600" />
                                     Reason for Delay (applies to {selectedIndices.length} ticked slip{selectedIndices.length === 1 ? '' : 's'})
                                 </label>
                                 <textarea
@@ -361,7 +361,7 @@ export default function LateUploadReasonModal({
                                         setGroupComment(e.target.value);
                                     }}
                                     placeholder="Type the delay reason for the ticked slip(s)..."
-                                    className="w-full bg-white border border-neutral-200 focus:border-[#ee1c24] focus:ring-2 focus:ring-[#ee1c24]/15 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-neutral-800 outline-none transition-all resize-none"
+                                    className="w-full bg-white border border-neutral-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-neutral-800 outline-none transition-all resize-none"
                                 />
                             </div>
                         </div>
@@ -382,7 +382,7 @@ export default function LateUploadReasonModal({
                         <button
                             type="button"
                             onClick={handleIndividualSubmit}
-                            className="px-5 py-2.5 rounded-xl bg-[#ee1c24] hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md"
+                            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm"
                         >
                             Save Reason & Upload {files.length === 1 ? 'Slip' : `All (${files.length})`}
                         </button>
@@ -390,7 +390,7 @@ export default function LateUploadReasonModal({
                         <button
                             type="button"
                             onClick={handleGroupStepSubmit}
-                            className="px-5 py-2.5 rounded-xl bg-[#ee1c24] hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md"
+                            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-sm"
                         >
                             {selectedIndices.length > 0 && selectedIndices.length === uncommentedPreviews.length
                                 ? `Save Reason & Upload All (${files.length})`

@@ -67,7 +67,7 @@ export async function GET(request, context) {
             submitted_branches: submittedMerged,
             created_at: refSession.created_at,
             updated_at: refSession.updated_at,
-            auditor_id: `${branch}@kth`,
+            auditor_id: `${branch}@demo`,
             totals: { expected_revenue: 0, declared_ledger: 0, verified_ocr: 0, variance: 0 },
             breakdown: mergedBreakdown,
             uploaded_slips: [],

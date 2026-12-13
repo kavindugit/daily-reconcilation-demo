@@ -28,10 +28,10 @@ export function guessContentType(filename) {
  */
 export async function purgeExpiredFiles({ force = false } = {}) {
   const now = Date.now();
-  if (!force && globalThis.__kthLastPurgeAt && now - globalThis.__kthLastPurgeAt < PURGE_THROTTLE_MS) {
+  if (!force && globalThis.__appLastPurgeAt && now - globalThis.__appLastPurgeAt < PURGE_THROTTLE_MS) {
     return 0;
   }
-  globalThis.__kthLastPurgeAt = now;
+  globalThis.__appLastPurgeAt = now;
   try {
     const res = await query(
       `DELETE FROM demo_files WHERE expires_at IS NOT NULL AND expires_at < NOW()`

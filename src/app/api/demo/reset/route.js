@@ -22,15 +22,15 @@ export async function POST(request) {
     );
   }
 
-  if (globalThis.__kthResetInFlight) {
+  if (globalThis.__appResetInFlight) {
     return NextResponse.json({ detail: 'Demo reset is already in progress.' }, { status: 409 });
   }
 
-  globalThis.__kthResetInFlight = true;
+  globalThis.__appResetInFlight = true;
   try {
     resetDbSeedCache();
     const result = await seedDemo({ reset: true });
-    globalThis.__kthDbSeeded = true;
+    globalThis.__appDbSeeded = true;
     return NextResponse.json({
       status: 'ok',
       message: 'Demo database and sample slips have been reset.',
@@ -39,6 +39,6 @@ export async function POST(request) {
   } catch (err) {
     return NextResponse.json({ detail: `Reset failed: ${err.message}` }, { status: 500 });
   } finally {
-    globalThis.__kthResetInFlight = false;
+    globalThis.__appResetInFlight = false;
   }
 }

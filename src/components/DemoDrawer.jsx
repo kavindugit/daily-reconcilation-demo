@@ -104,13 +104,13 @@ const DemoDrawer = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between bg-neutral-900 text-white">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#ee1c24] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
               <FlaskConical size={16} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-sm font-black uppercase tracking-tight">Sales Summary Demo Toolkit</h2>
-              <p className="text-[11px] text-neutral-300 font-medium">
-                Fictional environment Â· No live ERP, bank, or e-mail connections
+              <h2 className="text-sm font-extrabold uppercase tracking-tight">Sales Reconciliation Demo Toolkit</h2>
+              <p className="text-[11px] text-slate-300 font-medium">
+                Fictional environment · No live ERP, bank, or e-mail connections
               </p>
             </div>
           </div>
@@ -132,8 +132,8 @@ const DemoDrawer = ({ isOpen, onClose }) => {
               onClick={() => setActiveTab('samples')}
               className={`px-3.5 py-2 text-xs font-bold border-b-2 transition-colors inline-flex items-center gap-1.5 ${
                 activeTab === 'samples'
-                  ? 'border-[#ee1c24] text-neutral-900'
-                  : 'border-transparent text-neutral-500 hover:text-neutral-800'
+                  ? 'border-blue-600 text-slate-900'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               <Download size={13} aria-hidden="true" />
@@ -144,8 +144,8 @@ const DemoDrawer = ({ isOpen, onClose }) => {
               onClick={() => setActiveTab('accounts')}
               className={`px-3.5 py-2 text-xs font-bold border-b-2 transition-colors inline-flex items-center gap-1.5 ${
                 activeTab === 'accounts'
-                  ? 'border-[#ee1c24] text-neutral-900'
-                  : 'border-transparent text-neutral-500 hover:text-neutral-800'
+                  ? 'border-blue-600 text-slate-900'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
               <Users size={13} aria-hidden="true" />
@@ -226,18 +226,18 @@ const DemoDrawer = ({ isOpen, onClose }) => {
                         key={slip.filename}
                         href={slip.url}
                         download={slip.filename}
-                        className="flex items-center justify-between gap-3 p-3 rounded-lg border border-neutral-200 hover:border-[#ee1c24] hover:bg-red-50/30 transition-colors group"
+                        className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-200 hover:border-blue-600 hover:bg-blue-50/30 transition-colors group"
                       >
                         <div className="min-w-0">
-                          <span className="inline-block text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-700 mb-1">
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mb-1">
                             {METHOD_LABELS[slip.method] || slip.method}
                           </span>
-                          <div className="text-xs font-bold text-neutral-900 truncate">{slip.filename}</div>
-                          <div className="text-[11px] font-bold text-neutral-500">
+                          <div className="text-xs font-bold text-slate-900 truncate">{slip.filename}</div>
+                          <div className="text-[11px] font-semibold text-slate-500 tabular-nums">
                             LKR {Number(slip.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </div>
                         </div>
-                        <span className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#ee1c24] group-hover:text-white text-neutral-600 flex items-center justify-center shrink-0 transition-colors">
+                        <span className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-600 flex items-center justify-center shrink-0 transition-colors">
                           <Download size={14} aria-hidden="true" />
                         </span>
                       </a>
@@ -270,7 +270,7 @@ const DemoDrawer = ({ isOpen, onClose }) => {
                         {acc.role}
                       </span>
                     </div>
-                    <div className="font-mono text-[11px] font-bold text-[#ee1c24]">{acc.username}</div>
+                    <div className="font-mono text-[11px] font-bold text-blue-600">{acc.username}</div>
                     <p className="text-[11px] text-neutral-500 leading-snug">{acc.description}</p>
                   </div>
                 ))}
@@ -301,8 +301,8 @@ const DemoDrawer = ({ isOpen, onClose }) => {
                 onClick={handleReset}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 ${
                   confirmReset
-                    ? 'bg-[#ee1c24] text-white hover:bg-[#d0141b]'
-                    : 'bg-white border border-neutral-300 text-neutral-800 hover:border-red-300 hover:text-[#ee1c24]'
+                    ? 'bg-rose-600 text-white hover:bg-rose-700'
+                    : 'bg-white border border-slate-300 text-slate-800 hover:border-rose-300 hover:text-rose-600'
                 }`}
               >
                 <RefreshCw size={13} className={resetting ? 'animate-spin' : ''} aria-hidden="true" />

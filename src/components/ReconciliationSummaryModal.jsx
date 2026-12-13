@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, AlertTriangle, CheckCircle2, Download, ShieldCheck } from 'lucide-react';
+import BrandLogoMark from './BrandLogo';
 import { jsPDF } from 'jspdf';
 import { applyPlugin } from 'jspdf-autotable';
 
@@ -52,21 +53,21 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
             const fileName = `Audit_Report_${auditMetadata?.selectedDate || 'Statement'}.pdf`;
 
             const formatAccounting = (val) => {
-                if (!val || val === 0) return 'â€“';
+                if (!val || val === 0) return '-';
                 return val < 0 ? `(${(Math.abs(val)).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})})` : val.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
             };
 
             // --- 1. CORPORATE HEADER ---
-            doc.setFillColor(0, 0, 0);
-            doc.roundedRect(14, 15, 10, 10, 1, 1, 'F');
+            doc.setFillColor(30, 58, 138);
+            doc.roundedRect(14, 15, 10, 10, 1.5, 1.5, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(14);
-            doc.text('K', 16.5, 22.5);
+            doc.setFontSize(13);
+            doc.text('A', 16.5, 22.2);
 
-            doc.setTextColor(0, 0, 0);
+            doc.setTextColor(15, 23, 42);
             doc.setFontSize(16);
-            doc.text('KANDY TYRE HOUSE', 27, 21.5);
+            doc.text('AUTOLEDGER', 27, 21.5);
 
             doc.setTextColor(100, 100, 100);
             doc.setFontSize(8);
@@ -328,7 +329,7 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
                 doc.setFontSize(5);
                 doc.setFont('helvetica', 'bold');
                 doc.setTextColor(120, 120, 120);
-                doc.text('STRICTLY CONFIDENTIAL â€¢ FOR INTERNAL AUDIT PURPOSES ONLY', 14, 286);
+                doc.text('STRICTLY CONFIDENTIAL · FOR INTERNAL AUDIT PURPOSES ONLY', 14, 286);
                 doc.text(`GENERATED: ${timestamp}`, 105, 286, { align: 'center' });
                 doc.text(`PAGE ${i} OF ${pageCount}`, 196, 286, { align: 'right' });
             }
@@ -365,107 +366,112 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
                     className="bg-white w-full max-w-4xl h-auto max-h-[95vh] rounded-[1.5rem] shadow-2xl overflow-hidden flex flex-col border border-neutral-200"
                 >
                     {/* Compact Header */}
-                    <div className="px-6 py-4 border-b border-neutral-100 flex items-center justify-between bg-white shrink-0">
+                    <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
                         <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 bg-[#ee1c24] flex items-center justify-center rounded-lg shadow-sm">
-                                <span className="text-white font-black text-lg">K</span>
-                            </div>
+                            <BrandLogoMark size={34} />
                             <div>
-                                <h1 className="text-lg font-black text-neutral-900 tracking-tight uppercase leading-none">
-                                    KTH <span className="text-neutral-400">Automation</span>
+                                <h1 className="text-base font-extrabold text-slate-900 tracking-tight leading-none">
+                                    AutoLedger <span className="text-slate-400 font-semibold">Reconciliation</span>
                                 </h1>
-                                <h2 className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest mt-0.5">
+                                <h2 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">
                                     {auditMetadata.selectedSbu} &bull; {auditMetadata.selectedDate} &bull; {auditId}
                                 </h2>
                             </div>
                         </div>
-                        <button 
+                        <button
+                            type="button"
                             onClick={onClose}
-                            className="p-2 rounded-xl text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+                            aria-label="Close summary modal"
+                            className="p-2 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors app-focus-ring"
                         >
-                            <X size={20} />
+                            <X size={18} />
                         </button>
                     </div>
 
                     {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-auto bg-neutral-50/50 p-4 md:p-6 space-y-6 custom-scrollbar-professional">
-                        
+                    <div className="flex-1 overflow-y-auto bg-slate-50/70 p-4 md:p-6 space-y-5 custom-scrollbar">
+
                         {/* Compact KPI Dashboard Grid */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            <div className="bg-white border border-neutral-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
-                                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1">Total Ledger</p>
-                                <p className="text-2xl font-black text-neutral-900 tracking-tight font-mono">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Ledger</p>
+                                <p className="text-xl font-extrabold text-slate-900 tracking-tight font-mono tabular-nums">
                                     {(totalExpected || 0).toLocaleString()}
                                 </p>
                             </div>
-                            <div className={`bg-white border border-neutral-200 rounded-xl p-4 shadow-sm flex flex-col justify-center border-b-4 ${isPerfectMatch ? 'border-b-emerald-500' : 'border-b-red-500'}`}>
-                                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1">Evidence Total</p>
-                                <p className={`text-2xl font-black tracking-tight font-mono ${isPerfectMatch ? 'text-emerald-600' : 'text-[#ee1c24]'}`}>
+                            <div className={`bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center border-b-4 ${isPerfectMatch ? 'border-b-emerald-500' : 'border-b-rose-500'}`}>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Evidence Total</p>
+                                <p className={`text-xl font-extrabold tracking-tight font-mono tabular-nums ${isPerfectMatch ? 'text-emerald-600' : 'text-rose-600'}`}>
                                     {(totalVerified || 0).toLocaleString()}
                                 </p>
                             </div>
-                            <div className="bg-white border border-neutral-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
-                                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1">System Variance</p>
-                                <p className={`text-2xl font-black tracking-tight font-mono ${netVariance === 0 ? 'text-neutral-400' : 'text-[#ee1c24]'}`}>
+                            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">System Variance</p>
+                                <p className={`text-xl font-extrabold tracking-tight font-mono tabular-nums ${netVariance === 0 ? 'text-slate-400' : 'text-rose-600'}`}>
                                     {netVariance === 0 ? '0' : ((netVariance > 0 ? '+' : '') + netVariance.toLocaleString())}
                                 </p>
                             </div>
-                            <div className={`${isPerfectMatch ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'} border rounded-xl p-4 shadow-sm flex flex-col justify-center items-center text-center`}>
-                                <p className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${isPerfectMatch ? 'text-emerald-600' : 'text-[#ee1c24]'}`}>Audit Status</p>
-                                <p className={`text-lg md:text-xl font-black tracking-tight flex items-center gap-2 ${isPerfectMatch ? 'text-emerald-700' : 'text-red-700'}`}>
-                                    {isPerfectMatch ? <ShieldCheck size={20} /> : <AlertTriangle size={20} />}
-                                    {isPerfectMatch ? 'CERTIFIED' : 'BRAKE DETECTED'}
+                            <div className={`${isPerfectMatch ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border rounded-xl p-4 shadow-sm flex flex-col justify-center items-center text-center`}>
+                                <p className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${isPerfectMatch ? 'text-emerald-700' : 'text-rose-700'}`}>Audit Status</p>
+                                <p className={`text-sm md:text-base font-extrabold tracking-tight flex items-center gap-1.5 ${isPerfectMatch ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                    {isPerfectMatch ? <ShieldCheck size={18} /> : <AlertTriangle size={18} />}
+                                    {isPerfectMatch ? 'CERTIFIED' : 'VARIANCE DETECTED'}
                                 </p>
                             </div>
                         </div>
 
                         {/* Single Full-Width Table Layout */}
-                        <div className="bg-white border border-neutral-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
-                            <div className="px-4 py-3 bg-neutral-900 text-white flex justify-between items-center shrink-0">
-                                <h3 className="text-[10px] font-bold uppercase tracking-widest">Channel Reconciliation Analysis</h3>
+                        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+                            <div className="px-4 py-3 bg-slate-900 text-white flex justify-between items-center shrink-0">
+                                <h3 className="text-[10px] font-bold uppercase tracking-wider">Channel Reconciliation Analysis</h3>
                             </div>
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
-                                    <thead className="bg-neutral-50 text-[9px] font-bold text-neutral-500 uppercase tracking-widest border-b border-neutral-200">
-                                        <tr>
-                                            <th className="py-3 px-6 whitespace-nowrap">Payment Channel</th>
-                                            <th className="py-3 px-6 text-right whitespace-nowrap">Ledger Expected</th>
-                                            <th className="py-3 px-6 text-right whitespace-nowrap">Evidence Uploaded</th>
-                                            <th className="py-3 px-6 text-right bg-neutral-100/50 whitespace-nowrap">Variance</th>
-                                            <th className="py-3 px-6 text-center whitespace-nowrap">Audit Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-neutral-100 text-[11px] font-medium text-neutral-700">
-                                        {activeMethods.map(m => {
-                                            const ledgerVal = ledgerTotals[m.id] || 0;
-                                            const ocrVal = ocrTotals[m.id] || 0;
-                                            const diff = ocrVal - ledgerVal;
-                                            const isBalanced = diff === 0;
-                                            const isMissing = ledgerVal > 0 && ocrVal === 0;
+                            <table className="w-full table-fixed text-left border-collapse">
+                                <colgroup>
+                                    <col className="w-[24%]" />
+                                    <col className="w-[20%]" />
+                                    <col className="w-[20%]" />
+                                    <col className="w-[18%]" />
+                                    <col className="w-[18%]" />
+                                </colgroup>
+                                <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                                    <tr>
+                                        <th scope="col" className="py-3 px-4">Payment Channel</th>
+                                        <th scope="col" className="py-3 px-4 text-right">Ledger Expected</th>
+                                        <th scope="col" className="py-3 px-4 text-right">Evidence Uploaded</th>
+                                        <th scope="col" className="py-3 px-4 text-right bg-slate-100/60">Variance</th>
+                                        <th scope="col" className="py-3 px-4 text-center">Audit Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                                    {activeMethods.map(m => {
+                                        const ledgerVal = ledgerTotals[m.id] || 0;
+                                        const ocrVal = ocrTotals[m.id] || 0;
+                                        const diff = ocrVal - ledgerVal;
+                                        const isBalanced = diff === 0;
+                                        const isMissing = ledgerVal > 0 && ocrVal === 0;
 
-                                            return (
-                                                <tr key={m.id} className="hover:bg-neutral-50">
-                                                    <td className="py-3 px-6 font-black uppercase whitespace-nowrap">{m.label}</td>
-                                                    <td className="py-3 px-6 text-right font-mono text-neutral-400 whitespace-nowrap">{ledgerVal.toLocaleString()}</td>
-                                                    <td className={`py-3 px-6 text-right font-black font-mono whitespace-nowrap ${isBalanced ? 'text-emerald-600' : 'text-[#ee1c24]'}`}>
-                                                        {ocrVal.toLocaleString()}
-                                                    </td>
-                                                    <td className={`py-3 px-6 text-right font-black font-mono whitespace-nowrap ${isBalanced ? 'text-neutral-300 bg-neutral-50/50' : (diff > 0 ? 'text-emerald-600 bg-emerald-50/30' : 'text-[#ee1c24] bg-red-50/30')}`}>
-                                                        {isBalanced ? '0.00' : (diff > 0 ? '+' : '') + diff.toLocaleString()}
-                                                    </td>
-                                                    <td className="py-3 px-6 text-center whitespace-nowrap">
-                                                        <span className={`px-2 py-1 rounded text-[9px] font-bold uppercase tracking-widest ${
-                                                            isBalanced ? 'bg-emerald-50 text-emerald-600' : isMissing ? 'bg-red-50 text-[#ee1c24]' : (diff > 0 ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-[#ee1c24]')
-                                                        }`}>
-                                                            {isBalanced ? 'Balanced' : isMissing ? 'Missing' : (diff > 0 ? 'Surplus' : 'Shortfall')}
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
+                                        return (
+                                            <tr key={m.id} className="hover:bg-slate-50/80">
+                                                <td className="py-3 px-4 font-bold uppercase text-slate-900 truncate">{m.label}</td>
+                                                <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-500">{ledgerVal.toLocaleString()}</td>
+                                                <td className={`py-3 px-4 text-right font-bold font-mono tabular-nums ${isBalanced ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                                    {ocrVal.toLocaleString()}
+                                                </td>
+                                                <td className={`py-3 px-4 text-right font-bold font-mono tabular-nums ${isBalanced ? 'text-slate-400 bg-slate-50/60' : (diff > 0 ? 'text-emerald-600 bg-emerald-50/40' : 'text-rose-600 bg-rose-50/40')}`}>
+                                                    {isBalanced ? '0.00' : (diff > 0 ? '+' : '') + diff.toLocaleString()}
+                                                </td>
+                                                <td className="py-3 px-4 text-center">
+                                                    <span className={`erp-badge ${
+                                                        isBalanced ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : isMissing ? 'bg-rose-50 text-rose-700 border-rose-200' : (diff > 0 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200')
+                                                    }`}>
+                                                        {isBalanced ? 'Balanced' : isMissing ? 'Missing' : (diff > 0 ? 'Surplus' : 'Shortfall')}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
                         </div>
 
                         {/* Sleek Acknowledgment Banner (If Variance) */}
@@ -520,7 +526,7 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
                                     ? 'bg-neutral-800 text-neutral-400 cursor-wait'
                                     : (!isPerfectMatch && !acknowledged)
                                         ? 'bg-neutral-800 text-neutral-600 cursor-not-allowed opacity-50'
-                                        : 'bg-[#ee1c24] hover:bg-[#d01920] text-white shadow-red-500/20 active:scale-95'
+                                        : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm active:scale-95'
                                 }`}
                             >
                                 {isSubmitting ? (

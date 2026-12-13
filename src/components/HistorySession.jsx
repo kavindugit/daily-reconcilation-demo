@@ -336,7 +336,7 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                                 return (
                                     <div className="flex items-center gap-2 text-emerald-400 font-mono text-[11px] font-bold">
                                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        <span>{currentItem.manuallyApproved ? "Manually Approved âœ“" : `Verified Account: ${validation.account || currentItem.accountNo || "Match"}`}</span>
+                                        <span>{currentItem.manuallyApproved ? "Manually Approved ✓" : `Verified Account: ${validation.account || currentItem.accountNo || "Match"}`}</span>
                                     </div>
                                 );
                             } else {
@@ -373,13 +373,13 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                                                 }}
                                                 className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                             >
-                                                Accept Slip âœ“
+                                                Accept Slip ✓
                                             </button>
                                             <button
                                                 onClick={() => onDelete(currentIndex)}
-                                                className="px-4 py-2 bg-[#ee1c24] hover:bg-red-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
+                                                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                             >
-                                                Reject & Delete âœ—
+                                                Reject & Delete ✕
                                             </button>
                                         </div>
                                     </div>
@@ -403,7 +403,7 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                             <button
                                 key={idx}
                                 onClick={() => setCurrentIndex(idx)}
-                                className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentIndex ? 'w-12 bg-[#ee1c24]' : 'w-2 bg-white/20'}`}
+                                className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentIndex ? 'w-12 bg-blue-500' : 'w-2 bg-white/20'}`}
                             ></button>
                         ))}
                     </div>
@@ -433,7 +433,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
 
                 <div className="text-center mb-6 z-[260] flex flex-col items-center">
                     <h3 className="text-white text-lg font-black uppercase tracking-widest">{slip.filename}</h3>
-                    <p className="text-white/40 text-[9px] font-black uppercase tracking-wider mt-1">Category: {slip.payment_method} Â· Amount: LKR {slip.extracted_amount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                    <p className="text-white/40 text-[9px] font-black uppercase tracking-wider mt-1">Category: {slip.payment_method} · Amount: LKR {slip.extracted_amount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                     {slip.payment_method?.toLowerCase() === 'cancel' && (
                         <div className="mt-2 px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-4 text-[10px] font-mono font-bold text-amber-400">
                             <span>Vehicle: {slip.vehicle_no || 'Missing'}</span>
@@ -450,7 +450,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                                     if (isTransfer) {
                                         return (
                                             <span className="text-emerald-400 font-mono text-[10px] font-bold">
-                                                Internal Transfer: {slip.account_no} âœ“
+                                                Internal Transfer: {slip.account_no} ✓
                                             </span>
                                         );
                                     }
@@ -458,7 +458,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                                     if ((validation.isValid && !validation.isFuzzy) || slip.manuallyApproved) {
                                         return (
                                             <span className="text-emerald-400 font-mono text-[10px] font-bold">
-                                                {slip.manuallyApproved ? 'Manually Approved âœ“' : `Verified Account: ${validation.account || slip.account_no} âœ“`}
+                                                {slip.manuallyApproved ? 'Manually Approved ✓' : `Verified Account: ${validation.account || slip.account_no} ✓`}
                                             </span>
                                         );
                                     } else {
@@ -495,16 +495,16 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                                                         }}
                                                         className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                                     >
-                                                        Accept Slip âœ“
+                                                        Accept Slip ✓
                                                     </button>
                                                     <button
                                                         onClick={() => {
                                                             onDelete();
                                                             onClose();
                                                         }}
-                                                        className="px-4 py-2 bg-[#ee1c24] hover:bg-red-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
+                                                        className="px-4 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
                                                     >
-                                                        Reject & Delete âœ—
+                                                        Reject & Delete ✕
                                                     </button>
                                                 </div>
                                             </div>
@@ -569,10 +569,10 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
     // Determine allowed SBUs based on user
     const getAllowedSbus = () => {
         if (!user || hasFullAccess(user)) return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
-        if (user === 'spareparts@kth') return ['spareparts'];
-        if (user === 'borella@kth') return ['borella', 'spareparts'];
-        if (user === 'maradana@kth') return ['maradana', 'spareparts'];
-        if (user === 'panchikawaththa@kth' || user === 'panchikawatta@kth') return ['panchikawaththa'];
+        if (user === 'spareparts@demo') return ['spareparts'];
+        if (user === 'borella@demo') return ['borella', 'spareparts'];
+        if (user === 'maradana@demo') return ['maradana', 'spareparts'];
+        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') return ['panchikawaththa'];
         return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
     };
 
@@ -586,9 +586,9 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
         if (!match) return true;
         const num = parseInt(match[0], 10);
 
-        if (user === 'borella@kth' && num >= 1 && num <= 10) return true;
-        if (user === 'maradana@kth' && num >= 11 && num <= 20) return true;
-        if (user === 'spareparts@kth' && num >= 21 && num <= 30) return true; // update range once fully-spareparts range confirmed
+        if (user === 'borella@demo' && num >= 1 && num <= 10) return true;
+        if (user === 'maradana@demo' && num >= 11 && num <= 20) return true;
+        if (user === 'spareparts@demo' && num >= 21 && num <= 30) return true;
 
         return false;
     };
@@ -665,17 +665,17 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
         if (!managerMatch) return false;
         const num = parseInt(managerMatch[0], 10);
 
-        if (user === 'borella@kth') {
+        if (user === 'borella@demo') {
             return num >= 1 && num <= 10;
         }
-        if (user === 'maradana@kth') {
+        if (user === 'maradana@demo') {
             return num >= 11 && num <= 20;
         }
-        if (user === 'panchikawaththa@kth' || user === 'panchikawatta@kth') {
+        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') {
             return false;
         }
-        if (user === 'spareparts@kth') {
-            return num >= 21 && num <= 30; // update range once fully-spareparts range confirmed
+        if (user === 'spareparts@demo') {
+            return num >= 21 && num <= 30;
         }
         return false;
     };
@@ -946,7 +946,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
             // Check if deleting the slip resolved the issue or the entire session
             const matchingIssue = updatedSession.issues?.find(i => i.payment_method.toLowerCase() === paymentMethod);
             if (updatedSession.status === 'SETTLED' || updatedSession.status === 'RECONCILED') {
-                showToast(`Success: Slip deleted. The entire session is now fully SETTLED! ðŸ†`, 'success');
+                showToast('Success: Slip deleted. The entire session is now fully SETTLED.', 'success');
             } else if (matchingIssue && matchingIssue.status === 'RESOLVED') {
                 showToast(`Success: Slip deleted. ${matchingIssue.payment_method} category is now fully RESOLVED!`, 'success');
             } else {
@@ -1182,7 +1182,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
             // Session status (DRAFT / PENDING / SUBMITTED) is intentionally ignored here:
             // data must persist and be visible every time the user comes back, until they
             // explicitly click "Finalize Audit" to lock the session.
-            // The redundant second fetch has been removed â€” committedSession was already
+            // The redundant second fetch has been removed — committedSession was already
             // fetched above (line ~1132) and is reused here directly.
             const restoredSession = committedSession;
 
@@ -1200,7 +1200,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                             || userBranch.includes(uploader)
                             || uploader.includes(userBranch);
                     }
-                    return true; // no uploader_sbu tag â€” include it (legacy slip)
+                    return true; // no uploader_sbu tag — include it (legacy slip)
                 });
 
                 const restoredFiles = {};
@@ -1233,7 +1233,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                 }
 
             } else {
-                // No backend session or session has no slips yet â€” fall back to localStorage draft.
+                // No backend session or session has no slips yet — fall back to localStorage draft.
                 const savedFiles = localStorage.getItem(`draft_files_${selectedDate}_${selectedSbu}`);
                 let initialFiles = {};
                 if (savedFiles) {
@@ -1457,7 +1457,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                     let vehicleNo = res.extracted_data?.vehicle_no;
                     if (!vehicleNo && res.extracted_data?.description) {
                         const desc = res.extracted_data.description;
-                        const pattern = /\b([a-zA-Z]{1,3}[-â€“\s]*[a-zA-Z]{1,3}[-â€“\s]*\d{4})\b|\b([a-zA-Z]{1,3}[-â€“\s]*\d{4})\b|\b(\d{2,3}[-â€“\s]*\d{4})\b/i;
+                        const pattern = /\b([a-zA-Z]{1,3}[-–\s]*[a-zA-Z]{1,3}[-–\s]*\d{4})\b|\b([a-zA-Z]{1,3}[-–\s]*\d{4})\b|\b(\d{2,3}[-–\s]*\d{4})\b/i;
                         const match = desc.match(pattern);
                         if (match) {
                             vehicleNo = match[0].trim();
@@ -1504,7 +1504,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                     } else if (r.error === "CREDIT_SEAL_OR_SIGNATURE_MISSING") {
                         showToast(`Rejected (${r.filename}): ${r.message}`, 'error');
                     } else if (r.error === "HANDWRITTEN_DATA_REJECTED") {
-                        showToast(`${r.filename} rejected â€” ${r.message} The slip has been sent to the auditor for review.`, 'error');
+                        showToast(`${r.filename} rejected — ${r.message} The slip has been sent to the auditor for review.`, 'error');
                     } else {
                         showToast(`Error processing ${r.filename}: ${r.message || r.error || 'Invalid slip.'}`, 'error');
                     }
@@ -2025,127 +2025,125 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                 {/* Audit History Sessions Table */}
                 <div className="erp-panel overflow-hidden">
                     {loadingHistory ? (
-                        <div className="p-20 flex flex-col items-center gap-4">
-                            <div className="w-10 h-10 border-4 border-[#ee1c24] border-t-transparent rounded-full animate-spin" />
-                            <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Loading history...</p>
+                        <div className="p-16 flex flex-col items-center gap-3">
+                            <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                            <p className="text-xs font-semibold text-slate-400">Loading reconciliation history...</p>
                         </div>
                     ) : history.length === 0 ? (
-                        <div className="p-20 text-center flex flex-col items-center gap-5">
-                            <div className="w-14 h-14 bg-neutral-100 border border-neutral-200 rounded-xl flex items-center justify-center text-neutral-400">
-                                <FileText size={24} aria-hidden="true" />
+                        <div className="p-16 text-center flex flex-col items-center gap-4">
+                            <div className="w-12 h-12 bg-slate-100 border border-slate-200 rounded-xl flex items-center justify-center text-slate-400">
+                                <FileText size={22} aria-hidden="true" />
                             </div>
                             <div>
-                                <p className="text-neutral-900 font-black uppercase tracking-tight text-lg">No History Records Yet</p>
-                                <p className="text-[10px] text-neutral-400 font-black uppercase tracking-widest mt-2 max-w-xs leading-relaxed">
-                                    Complete a daily audit and verify deposit slips to log the results here.
-                                </p>
-                            </div>
-                        </div>
-                    ) : history.length === 0 ? (
-                        <div className="p-20 text-center flex flex-col items-center gap-5">
-                            <div className="w-14 h-14 bg-neutral-100 border border-neutral-200 rounded-xl flex items-center justify-center text-neutral-400">
-                                <Eye size={24} aria-hidden="true" />
-                            </div>
-                            <div>
-                                <p className="text-neutral-900 font-black uppercase tracking-tight text-lg">No Matching Records</p>
-                                <p className="text-[10px] text-neutral-400 font-black uppercase tracking-widest mt-2 max-w-xs leading-relaxed">
-                                    No history records matched your selected date range.
+                                <p className="text-slate-900 font-bold text-base">No History Records Found</p>
+                                <p className="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">
+                                    Adjust your filters or complete a daily audit and verify deposit slips to view sessions here.
                                 </p>
                             </div>
                         </div>
                     ) : (
-                        <div className="overflow-x-auto w-full">
-                            <table className="w-full text-left min-w-[600px]">
-                                <thead className="bg-neutral-50 border-b border-neutral-100">
-                                    <tr>
-                                        {['Audited Date', 'SBU', 'Expected Total', 'Verified OCR', 'Variance', 'Status', 'Actions'].map((label, i) => (
-                                            <th key={label} className={`px-7 py-5 font-black text-neutral-400 uppercase tracking-wider text-[10px] ${i === 6 ? 'text-right' : ''}`}>
-                                                {label}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-neutral-50">
-                                    {/* Removed Admin/Accountant placeholder rows per user request */}
-                                    {currentHistories.map((session, i) => {
-                                        const varVal = session.totals.variance;
-                                        const isNegative = varVal < 0;
-                                        const isPositive = varVal > 0;
-                                        const hasDelayedSlips = (session.uploaded_slips || []).some(s => s.is_delayed);
+                        <table className="w-full table-fixed text-left border-collapse">
+                            <colgroup>
+                                <col className="w-[17%]" />
+                                <col className="w-[15%]" />
+                                <col className="w-[15%]" />
+                                <col className="w-[15%]" />
+                                <col className="w-[14%]" />
+                                <col className="w-[11%]" />
+                                <col className="w-[13%]" />
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th scope="col" className="erp-th px-3.5 py-3">Audited Date</th>
+                                    <th scope="col" className="erp-th px-3.5 py-3">SBU</th>
+                                    <th scope="col" className="erp-th px-3.5 py-3 text-right">Expected Total</th>
+                                    <th scope="col" className="erp-th px-3.5 py-3 text-right">Verified OCR</th>
+                                    <th scope="col" className="erp-th px-3.5 py-3 text-right">Variance</th>
+                                    <th scope="col" className="erp-th px-3.5 py-3">Status</th>
+                                    <th scope="col" className="erp-th px-3.5 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {currentHistories.map((session, i) => {
+                                    const varVal = session.totals.variance;
+                                    const isNegative = varVal < 0;
+                                    const isPositive = varVal > 0;
+                                    const hasDelayedSlips = (session.uploaded_slips || []).some(s => s.is_delayed);
 
-                                        return (
-                                            <tr key={`${session.date}_${session.sbu}_${i}`} className="hover:bg-neutral-50/50 transition-colors">
-                                                <td className="px-7 py-5">
-                                                    <div className="flex items-center gap-2 flex-wrap">
-                                                        <p className="font-black text-neutral-900 text-sm tracking-tight">{session.date}</p>
-                                                        {hasDelayedSlips && (
-                                                            <span
-                                                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 text-[#ee1c24] border border-red-200 rounded-md text-[9px] font-black uppercase tracking-wider shadow-sm"
-                                                                title="This session contains late-uploaded slips"
-                                                            >
-                                                                <Flag size={10} className="fill-current text-[#ee1c24]" />
-                                                                Late Slips
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <p className="text-[9px] text-neutral-400 font-black uppercase tracking-wider mt-0.5">Auditor: {session.auditor_id}</p>
-                                                </td>
-                                                <td className="px-7 py-5">
-                                                    <span className={`inline-flex items-center px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg border ${getSbuBadgeStyle(session)}`}>
-                                                        {getSbuLabel(session)}
+                                    return (
+                                        <tr key={`${session.date}_${session.sbu}_${i}`} className="hover:bg-slate-50/80 transition-colors">
+                                            <td className="px-3.5 py-3">
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <p className="font-bold text-slate-900 text-xs font-mono tabular-nums">{session.date}</p>
+                                                    {hasDelayedSlips && (
+                                                        <span
+                                                            className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded text-[9px] font-bold uppercase"
+                                                            title="This session contains late-uploaded slips"
+                                                        >
+                                                            <Flag size={9} className="fill-current text-rose-600" />
+                                                            Late
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="text-[10px] text-slate-400 font-medium truncate mt-0.5" title={session.auditor_id}>
+                                                    Auditor: {session.auditor_id}
+                                                </p>
+                                            </td>
+                                            <td className="px-3.5 py-3">
+                                                <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md border truncate max-w-full ${getSbuBadgeStyle(session)}`}>
+                                                    {getSbuLabel(session)}
+                                                </span>
+                                            </td>
+                                            <td className="px-3.5 py-3 text-right text-xs font-bold text-slate-900 font-mono tabular-nums">
+                                                LKR {(session.totals?.declared_ledger ?? session.totals?.expected_revenue ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </td>
+                                            <td className="px-3.5 py-3 text-right text-xs font-semibold text-slate-600 font-mono tabular-nums">
+                                                LKR {(session.totals?.verified_ocr || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </td>
+                                            <td className={`px-3.5 py-3 text-right text-xs font-bold font-mono tabular-nums ${isNegative ? 'text-rose-600' : isPositive ? 'text-emerald-600' : 'text-slate-400'}`}>
+                                                {isPositive && "+"}LKR {(varVal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                            </td>
+                                            <td className="px-3.5 py-3">
+                                                {session.status === 'RECONCILED' && (
+                                                    <span className="erp-badge bg-emerald-50 text-emerald-700 border-emerald-200">
+                                                        <CheckCircle2 size={11} aria-hidden="true" /> Verified
                                                     </span>
-                                                </td>
-                                                <td className="px-7 py-5 text-sm font-black text-neutral-900 font-mono">
-                                                    LKR {(session.totals?.declared_ledger ?? session.totals?.expected_revenue ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                </td>
-                                                <td className="px-7 py-5 text-sm font-bold text-neutral-600 font-mono">
-                                                    LKR {(session.totals?.verified_ocr || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                </td>
-                                                <td className={`px-7 py-5 text-sm font-black font-mono ${isNegative ? 'text-[#ee1c24]' : isPositive ? 'text-emerald-600' : 'text-neutral-400'}`}>
-                                                    {isPositive && "+"}LKR {(varVal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                </td>
-                                                <td className="px-7 py-5">
-                                                    {session.status === 'RECONCILED' && (
-                                                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] font-black uppercase tracking-wider rounded-lg">
-                                                            <CheckCircle2 size={11} aria-hidden="true" /> Verified
-                                                        </span>
-                                                    )}
-                                                    {session.status === 'DISCREPANCY' && (
-                                                        <span className="erp-badge bg-red-50 text-[#ee1c24] border-red-200">
-                                                            <AlertTriangle size={11} aria-hidden="true" /> Discrepancy
-                                                        </span>
-                                                    )}
-                                                    {session.status === 'SETTLED' && (
-                                                        <span className="erp-badge bg-neutral-100 text-neutral-800 border-neutral-300">
-                                                            <CheckCircle2 size={11} aria-hidden="true" /> Settled
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="px-7 py-5 text-right">
-                                                    <button
-                                                        onClick={() => {
-                                                            const initialPayments = {};
-                                                            (session.breakdown || []).forEach(inv => {
-                                                                initialPayments[inv.invoice_id] = inv.allocations || {};
-                                                            });
-                                                            setHistoryPayments(initialPayments);
-                                                            setSelectedSession(session);
-                                                        }}
-                                                        className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-black text-[10px] uppercase tracking-widest transition-colors shadow-sm"
-                                                    >
-                                                        Review Session
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
+                                                )}
+                                                {session.status === 'DISCREPANCY' && (
+                                                    <span className="erp-badge bg-rose-50 text-rose-700 border-rose-200">
+                                                        <AlertTriangle size={11} aria-hidden="true" /> Discrepancy
+                                                    </span>
+                                                )}
+                                                {session.status === 'SETTLED' && (
+                                                    <span className="erp-badge bg-blue-50 text-blue-700 border-blue-200">
+                                                        <CheckCircle2 size={11} aria-hidden="true" /> Settled
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="px-3.5 py-3 text-right">
+                                                <button
+                                                    onClick={() => {
+                                                        const initialPayments = {};
+                                                        (session.breakdown || []).forEach(inv => {
+                                                            initialPayments[inv.invoice_id] = inv.allocations || {};
+                                                        });
+                                                        setHistoryPayments(initialPayments);
+                                                        setSelectedSession(session);
+                                                    }}
+                                                    className="px-3 py-1.5 bg-slate-900 hover:bg-blue-600 text-white rounded-lg font-semibold text-[11px] transition-colors shadow-sm app-focus-ring whitespace-nowrap"
+                                                >
+                                                    Review
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
                     )}
 
                     {totalHistoryPages > 1 && (
-                        <div className="flex items-center justify-center gap-2 mt-8">
+                        <div className="flex items-center justify-center gap-2 py-3.5 border-t border-slate-200 bg-slate-50/70">
                             <button
                                 onClick={() => { setHistoryCurrentPage(prev => Math.max(prev - 1, 1)); fetchHistory(Math.max(historyCurrentPage - 1, 1)); }}
                                 disabled={historyCurrentPage === 1}
@@ -2240,7 +2238,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                             </div>
 
                             {/* Tab Navigation */}
-                            <div className="bg-white border-b border-slate-200 px-6 pt-2 flex overflow-x-auto custom-scrollbar shrink-0 gap-2">
+                            <div className="bg-white border-b border-slate-200 px-6 pt-2 flex flex-wrap shrink-0 gap-2">
                                 <button
                                     onClick={() => setActiveModalTab('breakdown')}
                                     className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeModalTab === 'breakdown' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'}`}
@@ -2283,106 +2281,115 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                                                 {isHistorySaving && <span className="text-xs text-blue-600 animate-pulse normal-case">Saving...</span>}
                                             </h2>
                                             <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                                                <div className="overflow-x-auto custom-scrollbar">
-                                                    <table className="w-full text-left text-sm whitespace-nowrap">
-                                                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
-                                                            <tr>
-                                                                <th className="px-4 py-3 font-semibold">Invoice No</th>
-                                                                <th className="px-4 py-3 font-semibold">Manager</th>
-                                                                <th className="px-4 py-3 font-semibold text-right">Cash</th>
-                                                                <th className="px-4 py-3 font-semibold text-right">Card</th>
-                                                                <th className="px-4 py-3 font-semibold text-right">AMEX</th>
-                                                                <th className="px-4 py-3 font-semibold text-right">Credit</th>
-                                                                <th className="px-4 py-3 font-semibold text-right flex-shrink-0 min-w-[90px]">Driver Comm.</th>
-                                                                <th className="px-4 py-3 font-semibold text-right">Cancel</th>
-                                                                <th className="px-4 py-3 font-semibold text-right text-slate-900">Total</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody className="divide-y divide-slate-100">
-                                                            {(selectedSession.breakdown || [])
-                                                                .filter(inv => {
-                                                                    if (selectedSession.sbu === 'spareparts' && !hasFullAccess(user) && user !== 'spareparts@kth') {
-                                                                        return isInvoiceEditable(inv.manager_name);
-                                                                    }
-                                                                    return true;
-                                                                })
-                                                                .map(inv => {
-                                                                    const isEditable = (selectedSession.status === 'DISCREPANCY' || selectedSession.status === 'DRAFT' || selectedSession.status === 'LOCKED') && isInvoiceEditable(inv.manager_name);
-                                                                    const handleInputChange = (method, val) => {
-                                                                        setHistoryPayments(prev => ({
-                                                                            ...prev,
-                                                                            [inv.invoice_id]: {
-                                                                                ...(prev[inv.invoice_id] || {}),
-                                                                                [method]: val
-                                                                            }
-                                                                        }));
-                                                                    };
-                                                                    const renderCell = (method) => {
-                                                                        if (!isEditable) {
-                                                                            return (historyPayments[inv.invoice_id]?.[method] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+                                                <table className="w-full table-fixed text-left text-xs border-collapse">
+                                                    <colgroup>
+                                                        <col className="w-[10%]" />
+                                                        <col className="w-[12%]" />
+                                                        <col className="w-[10.5%]" />
+                                                        <col className="w-[10.5%]" />
+                                                        <col className="w-[10.5%]" />
+                                                        <col className="w-[10.5%]" />
+                                                        <col className="w-[10.5%]" />
+                                                        <col className="w-[10.5%]" />
+                                                        <col className="w-[15%]" />
+                                                    </colgroup>
+                                                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                                                        <tr>
+                                                            <th scope="col" className="erp-th px-3 py-3">Invoice</th>
+                                                            <th scope="col" className="erp-th px-3 py-3">Manager</th>
+                                                            <th scope="col" className="erp-th px-2 py-3 text-right">Cash</th>
+                                                            <th scope="col" className="erp-th px-2 py-3 text-right">Card</th>
+                                                            <th scope="col" className="erp-th px-2 py-3 text-right">AMEX</th>
+                                                            <th scope="col" className="erp-th px-2 py-3 text-right">Credit</th>
+                                                            <th scope="col" className="erp-th px-2 py-3 text-right truncate" title="Driver Commission">Driver Comm.</th>
+                                                            <th scope="col" className="erp-th px-2 py-3 text-right">Cancel</th>
+                                                            <th scope="col" className="erp-th px-3 py-3 text-right text-slate-900">Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-slate-100">
+                                                        {(selectedSession.breakdown || [])
+                                                            .filter(inv => {
+                                                                if (selectedSession.sbu === 'spareparts' && !hasFullAccess(user) && user !== 'spareparts@demo') {
+                                                                    return isInvoiceEditable(inv.manager_name);
+                                                                }
+                                                                return true;
+                                                            })
+                                                            .map(inv => {
+                                                                const isEditable = (selectedSession.status === 'DISCREPANCY' || selectedSession.status === 'DRAFT' || selectedSession.status === 'LOCKED') && isInvoiceEditable(inv.manager_name);
+                                                                const handleInputChange = (method, val) => {
+                                                                    setHistoryPayments(prev => ({
+                                                                        ...prev,
+                                                                        [inv.invoice_id]: {
+                                                                            ...(prev[inv.invoice_id] || {}),
+                                                                            [method]: val
                                                                         }
-                                                                        return (
-                                                                            <input
-                                                                                type="number"
-                                                                                min="0"
-                                                                                step="0.01"
-                                                                                className="w-16 sm:w-[72px] text-right bg-transparent border border-transparent hover:border-neutral-200 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 rounded-lg px-2 py-1.5 outline-none transition-all no-spinner font-bold shadow-sm"
-                                                                                value={historyPayments[inv.invoice_id]?.[method] || ''}
-                                                                                onChange={(e) => handleInputChange(method, e.target.value)}
-                                                                                placeholder="0.00"
-                                                                            />
-                                                                        );
-                                                                    };
-
+                                                                    }));
+                                                                };
+                                                                const renderCell = (method) => {
+                                                                    if (!isEditable) {
+                                                                        return (historyPayments[inv.invoice_id]?.[method] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
+                                                                    }
                                                                     return (
-                                                                        <tr key={inv.invoice_id} className="hover:bg-neutral-50/80 transition-colors group">
-                                                                            <td className="px-3 py-3.5 font-mono">{inv.invoice_id}</td>
-                                                                            <td className="px-3 py-3.5 font-bold text-neutral-500 uppercase">{inv.manager_name || 'N/A'}</td>
-                                                                            <td className="px-3 py-3.5 text-right font-mono">{renderCell('cash')}</td>
-                                                                            <td className="px-3 py-3.5 text-right font-mono">{renderCell('card')}</td>
-                                                                            <td className="px-3 py-3.5 text-right font-mono">{renderCell('amex')}</td>
-                                                                            <td className="px-3 py-3.5 text-right font-mono">{renderCell('credit')}</td>
-                                                                            <td className="px-3 py-3.5 text-right font-mono">{renderCell('driver_commission')}</td>
-                                                                            <td className="px-3 py-3.5 text-right font-mono">{renderCell('cancel')}</td>
-                                                                            <td className={`px-3 py-3.5 text-right font-mono text-xs font-black transition-colors ${(() => {
-                                                                                const p = historyPayments[inv.invoice_id] || {};
-                                                                                const rowTotal = (
-                                                                                    (parseFloat(p.cash) || 0) +
-                                                                                    (parseFloat(p.card) || 0) +
-                                                                                    (parseFloat(p.amex) || 0) +
-                                                                                    (parseFloat(p.credit) || 0) +
-                                                                                    (parseFloat(p.driver_commission) || 0) +
-                                                                                    (parseFloat(p.cancel) || 0)
-                                                                                );
-                                                                                return Math.abs(rowTotal - inv.total_amount) <= 0.01;
-                                                                            })() ? 'text-emerald-600 bg-emerald-50/30' : 'text-neutral-400'}`}>
-                                                                                <div className="flex items-center justify-end gap-2">
-                                                                                    {(() => {
-                                                                                        const p = historyPayments[inv.invoice_id] || {};
-                                                                                        const rowTotal = (
-                                                                                            (parseFloat(p.cash) || 0) +
-                                                                                            (parseFloat(p.card) || 0) +
-                                                                                            (parseFloat(p.amex) || 0) +
-                                                                                            (parseFloat(p.credit) || 0) +
-                                                                                            (parseFloat(p.driver_commission) || 0) +
-                                                                                            (parseFloat(p.cancel) || 0)
-                                                                                        );
-                                                                                        return Math.abs(rowTotal - inv.total_amount) <= 0.01;
-                                                                                    })() && <span className="text-emerald-500 animate-in zoom-in duration-300">âœ“</span>}
-                                                                                    {(inv.total_amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                                                </div>
-                                                                            </td>
-                                                                        </tr>
+                                                                        <input
+                                                                            type="number"
+                                                                            min="0"
+                                                                            step="0.01"
+                                                                            className="w-full text-right bg-transparent border border-transparent hover:border-slate-200 focus:border-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-600/15 rounded-lg px-1.5 py-1 outline-none transition-all no-spinner font-semibold tabular-nums"
+                                                                            value={historyPayments[inv.invoice_id]?.[method] || ''}
+                                                                            onChange={(e) => handleInputChange(method, e.target.value)}
+                                                                            placeholder="0.00"
+                                                                        />
                                                                     );
-                                                                })}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
+                                                                };
+
+                                                                return (
+                                                                    <tr key={inv.invoice_id} className="hover:bg-slate-50/80 transition-colors group">
+                                                                        <td className="px-3 py-2.5 font-mono font-bold text-slate-900 tabular-nums truncate">{inv.invoice_id}</td>
+                                                                        <td className="px-3 py-2.5 font-semibold text-slate-500 uppercase truncate" title={inv.manager_name || 'N/A'}>{inv.manager_name || 'N/A'}</td>
+                                                                        <td className="px-1.5 py-2 text-right font-mono tabular-nums">{renderCell('cash')}</td>
+                                                                        <td className="px-1.5 py-2 text-right font-mono tabular-nums">{renderCell('card')}</td>
+                                                                        <td className="px-1.5 py-2 text-right font-mono tabular-nums">{renderCell('amex')}</td>
+                                                                        <td className="px-1.5 py-2 text-right font-mono tabular-nums">{renderCell('credit')}</td>
+                                                                        <td className="px-1.5 py-2 text-right font-mono tabular-nums">{renderCell('driver_commission')}</td>
+                                                                        <td className="px-1.5 py-2 text-right font-mono tabular-nums">{renderCell('cancel')}</td>
+                                                                        <td className={`px-3 py-2.5 text-right font-mono text-xs font-bold tabular-nums transition-colors ${(() => {
+                                                                            const p = historyPayments[inv.invoice_id] || {};
+                                                                            const rowTotal = (
+                                                                                (parseFloat(p.cash) || 0) +
+                                                                                (parseFloat(p.card) || 0) +
+                                                                                (parseFloat(p.amex) || 0) +
+                                                                                (parseFloat(p.credit) || 0) +
+                                                                                (parseFloat(p.driver_commission) || 0) +
+                                                                                (parseFloat(p.cancel) || 0)
+                                                                            );
+                                                                            return Math.abs(rowTotal - inv.total_amount) <= 0.01;
+                                                                        })() ? 'text-emerald-700 bg-emerald-50/40' : 'text-slate-600'}`}>
+                                                                            <div className="flex items-center justify-end gap-1.5">
+                                                                                {(() => {
+                                                                                    const p = historyPayments[inv.invoice_id] || {};
+                                                                                    const rowTotal = (
+                                                                                        (parseFloat(p.cash) || 0) +
+                                                                                        (parseFloat(p.card) || 0) +
+                                                                                        (parseFloat(p.amex) || 0) +
+                                                                                        (parseFloat(p.credit) || 0) +
+                                                                                        (parseFloat(p.driver_commission) || 0) +
+                                                                                        (parseFloat(p.cancel) || 0)
+                                                                                    );
+                                                                                    return Math.abs(rowTotal - inv.total_amount) <= 0.01;
+                                                                                })() && <CheckCircle2 size={13} className="text-emerald-600 shrink-0" aria-hidden="true" />}
+                                                                                <span>{(inv.total_amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                    </tbody>
+                                                </table>
                                                 <SparepartsTable breakdown={selectedSession.spareparts_breakdown} getSbuLabel={getSbuLabel} session={selectedSession} />
                                                 {(selectedSession.status === 'DISCREPANCY' || selectedSession.status === 'DRAFT' || selectedSession.status === 'LOCKED') && (() => {
                                                     const hasHistoryTableMismatch = (selectedSession.breakdown || [])
                                                         .filter(inv => {
-                                                            if (selectedSession.sbu === 'spareparts' && !hasFullAccess(user) && user !== 'spareparts@kth') {
+                                                            if (selectedSession.sbu === 'spareparts' && !hasFullAccess(user) && user !== 'spareparts@demo') {
                                                                 return isInvoiceEditable(inv.manager_name);
                                                             }
                                                             return true;
@@ -2611,8 +2618,8 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                                             <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wider mb-2">Exceptions Registry</h2>
                                             {getFilteredIssues(selectedSession).length === 0 ? (
                                                 <div className="flex items-center gap-2 text-emerald-600">
-                                                    <span>âœ“</span>
-                                                    <p className="text-xs font-black uppercase tracking-wide">No discrepancy issues found.</p>
+                                                    <CheckCircle2 size={14} aria-hidden="true" />
+                                                    <p className="text-xs font-bold uppercase tracking-wide">No discrepancy issues found.</p>
                                                 </div>
                                             ) : (
                                                 <div className="space-y-6 max-h-[58vh] overflow-y-auto pr-2 custom-scrollbar">
@@ -2789,7 +2796,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                                                                             <div className="mt-2 space-y-0.5">
                                                                                 {issue.settlement_log.map((log, li) => (
                                                                                     <p key={li} className="text-[8px] font-mono text-neutral-400">
-                                                                                        {new Date(log.at).toLocaleString()} â€¢ {log.by_name || log.by} â€¢ {log.action}{log.amount_added ? ` â€¢ +LKR ${Number(log.amount_added).toLocaleString()}` : ''}
+                                                                                        {new Date(log.at).toLocaleString()} · {log.by_name || log.by} · {log.action}{log.amount_added ? ` · +LKR ${Number(log.amount_added).toLocaleString()}` : ''}
                                                                                     </p>
                                                                                 ))}
                                                                             </div>
@@ -2814,7 +2821,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                                                         <div key={`${t.transaction_id}-${ti}`} className="text-[10px] font-bold text-neutral-600 bg-neutral-50 border border-neutral-100 rounded-lg px-3 py-2">
                                                             <span className={`font-black uppercase mr-2 ${t.direction === 'OUT' ? 'text-rose-600' : 'text-emerald-600'}`}>{t.direction === 'OUT' ? 'Sent to' : 'Received from'} {t.direction === 'OUT' ? t.to_date : t.from_date}</span>
                                                             {(t.items || []).map(it => `${String(it.method).toUpperCase()} LKR ${Number(it.amount).toLocaleString()}`).join(', ')}
-                                                            <span className="block text-[9px] text-neutral-400 mt-0.5">By {t.performed_by_name || t.performed_by} â€¢ {t.performed_at ? new Date(t.performed_at).toLocaleString() : ''}</span>
+                                                            <span className="block text-[9px] text-slate-400 mt-0.5">By {t.performed_by_name || t.performed_by} · {t.performed_at ? new Date(t.performed_at).toLocaleString() : ''}</span>
                                                         </div>
                                                     ))}
                                                 </div>

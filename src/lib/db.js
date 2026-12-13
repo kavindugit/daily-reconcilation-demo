@@ -34,10 +34,10 @@ function sanitizeConnectionString(raw) {
 }
 
 export function getPool() {
-  if (!globalThis.__kthPgPool) {
+  if (!globalThis.__appPgPool) {
     const rawUrl = getConnectionString();
     const useSsl = shouldUseSsl(rawUrl);
-    globalThis.__kthPgPool = new Pool({
+    globalThis.__appPgPool = new Pool({
       connectionString: useSsl ? sanitizeConnectionString(rawUrl) : rawUrl,
       ssl: useSsl,
       max: 3, // Serverless-friendly ceiling for Supabase pooler
@@ -45,7 +45,7 @@ export function getPool() {
       connectionTimeoutMillis: 15000,
     });
   }
-  return globalThis.__kthPgPool;
+  return globalThis.__appPgPool;
 }
 
 export async function query(text, params = []) {
@@ -58,12 +58,12 @@ export async function query(text, params = []) {
  * Safe under concurrent Vercel serverless cold starts via a Postgres advisory lock.
  */
 export async function ensureDbReady({ skipSeed = false } = {}) {
-  if (globalThis.__kthDbInitialized && (skipSeed || globalThis.__kthDbSeeded)) {
+  if (globalThis.__appDbInitialized && (skipSeed || globalThis.__appDbSeeded)) {
     return;
   }
 
-  if (!globalThis.__kthDbInitPromise) {
-    globalThis.__kthDbInitPromise = (async () => {
+  if (!globalThis.__appDbInitPromise) {
+    globalThis.__appDbInitPromise = (async () => {
       const pool = getPool();
       await pool.query(SCHEMA_SQL);
 
@@ -84,27 +84,27 @@ export async function ensureDbReady({ skipSeed = false } = {}) {
       // Purge audit logs older than 30 days
       await pool.query(`DELETE FROM audit_logs WHERE timestamp < NOW() - INTERVAL '30 days'`);
 
-      globalThis.__kthDbInitialized = true;
+      globalThis.__appDbInitialized = true;
     })().catch((err) => {
-      globalThis.__kthDbInitPromise = null;
+      globalThis.__appDbInitPromise = null;
       throw err;
     });
   }
 
-  await globalThis.__kthDbInitPromise;
+  await globalThis.__appDbInitPromise;
 
-  if (skipSeed || globalThis.__kthDbSeeded) return;
+  if (skipSeed || globalThis.__appDbSeeded) return;
 
-  if (!globalThis.__kthSeedPromise) {
-    globalThis.__kthSeedPromise = (async () => {
+  if (!globalThis.__appSeedPromise) {
+    globalThis.__appSeedPromise = (async () => {
       const pool = getPool();
       const [uRes, sRes, sessRes] = await Promise.all([
-        pool.query(`SELECT 1 FROM users WHERE username = 'admin@kth' LIMIT 1`),
+        pool.query(`SELECT 1 FROM users WHERE username = 'admin@demo' LIMIT 1`),
         pool.query(`SELECT 1 FROM demo_sales_invoices LIMIT 1`),
         pool.query(`SELECT 1 FROM sales_reconciliation_sessions LIMIT 1`),
       ]);
       if (uRes.rowCount > 0 && sRes.rowCount > 0 && sessRes.rowCount > 0) {
-        globalThis.__kthDbSeeded = true;
+        globalThis.__appDbSeeded = true;
         return;
       }
 
@@ -119,7 +119,7 @@ export async function ensureDbReady({ skipSeed = false } = {}) {
             // Re-check once lock is acquired
             const recheck = await client.query(
               `SELECT
-                 (SELECT COUNT(*) FROM users WHERE username = 'admin@kth') AS u,
+                 (SELECT COUNT(*) FROM users WHERE username = 'admin@demo') AS u,
                  (SELECT COUNT(*) FROM sales_reconciliation_sessions) AS s`
             );
             if (Number(recheck.rows[0].u) === 0 || Number(recheck.rows[0].s) === 0) {
@@ -134,17 +134,17 @@ export async function ensureDbReady({ skipSeed = false } = {}) {
         client.release();
       }
 
-      globalThis.__kthDbSeeded = true;
+      globalThis.__appDbSeeded = true;
     })().catch((err) => {
-      globalThis.__kthSeedPromise = null;
+      globalThis.__appSeedPromise = null;
       throw err;
     });
   }
 
-  await globalThis.__kthSeedPromise;
+  await globalThis.__appSeedPromise;
 }
 
 export function resetDbSeedCache() {
-  globalThis.__kthDbSeeded = false;
-  globalThis.__kthSeedPromise = null;
+  globalThis.__appDbSeeded = false;
+  globalThis.__appSeedPromise = null;
 }

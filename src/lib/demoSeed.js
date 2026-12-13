@@ -26,7 +26,7 @@ const CUSTOMERS = [
   'Perera & Sons',
   'Silva Motors',
   'Island Logistics',
-  'Kandy Bus Services',
+  'Central Transit Services',
   'Rajarata Freight',
   'Fernando Auto Care',
 ];
@@ -651,7 +651,7 @@ async function buildSession({
           mismatch_note: `Vehicle mismatch: ${veh1} vs ${veh2}.`,
           uploaded_slips: cleanPair,
           status: age <= RECENT_DAYS ? 'PENDING' : 'REVIEWED',
-          reviewed_by: age <= RECENT_DAYS ? null : 'accountant_higher@kth',
+          reviewed_by: age <= RECENT_DAYS ? null : 'accountant_higher@demo',
           reviewed_at: age <= RECENT_DAYS ? null : colomboIso(addDaysStr(dayStr, 1), 10, 15),
         });
       }
@@ -719,7 +719,7 @@ async function buildSession({
         uploaded_at: settleIso,
         is_settlement: true,
         url: null,
-        uploaded_by: 'accountant@kth',
+        uploaded_by: 'accountant@demo',
         uploaded_by_name: 'Demo Accountant',
       });
       const note = srng.choice(VARIANCE_NOTES);
@@ -731,11 +731,11 @@ async function buildSession({
         resolution_documents: [],
         verified_amount: iss.expected_amount,
         variance: 0,
-        resolved_by: 'accountant@kth',
+        resolved_by: 'accountant@demo',
         resolved_by_name: 'Demo Accountant',
         settlement_log: [
           {
-            by: 'accountant@kth',
+            by: 'accountant@demo',
             by_name: 'Demo Accountant',
             at: settleIso,
             action: 'MANUAL_ADJUSTMENT',
@@ -788,7 +788,7 @@ async function applyDemoTransfer(sender, receiver, method, amount, txDayStr) {
   });
   const atIso = colomboIso(txDayStr, 11, 20);
   const performed = {
-    performed_by: 'accountant_higher@kth',
+    performed_by: 'accountant_higher@demo',
     performed_by_name: 'Demo Accountant (Higher)',
     performed_at: atIso,
   };
@@ -1151,17 +1151,17 @@ export async function seedDemo({ reset = false } = {}) {
 
   // 4. Seed initial audit logs
   const seedAudits = [
-    ['borella@kth', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 35), { sbu: 'borella', date: lastSessionStr }],
-    ['maradana@kth', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 42), { sbu: 'maradana', date: lastSessionStr }],
-    ['accountant@kth', 'DATA_MODIFICATION', 'SETTLE_DISCREPANCY', '/api/v2/reconciliation/history/settle', colomboIso(openDayStr, 10, 15), { sbu: 'panchikawaththa', action: 'MANUAL_ADJUSTMENT' }],
-    ['accountant_higher@kth', 'DATA_MODIFICATION', 'SHARE_SURPLUS', '/api/v2/reconciliation/history/share', colomboIso(addDaysStr(txSenderDay, 1), 11, 20), { sbu: 'borella', from: txSenderDay, to: txReceiverDay, amount: 3000 }],
-    ['superadmin@kth', 'AUTHENTICATION', 'DEMO_SEED_READY', '/api/demo/info', new Date().toISOString(), { sessions: sessionsMap.size }],
+    ['borella@demo', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 35), { sbu: 'borella', date: lastSessionStr }],
+    ['maradana@demo', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 42), { sbu: 'maradana', date: lastSessionStr }],
+    ['accountant@demo', 'DATA_MODIFICATION', 'SETTLE_DISCREPANCY', '/api/v2/reconciliation/history/settle', colomboIso(openDayStr, 10, 15), { sbu: 'panchikawaththa', action: 'MANUAL_ADJUSTMENT' }],
+    ['accountant_higher@demo', 'DATA_MODIFICATION', 'SHARE_SURPLUS', '/api/v2/reconciliation/history/share', colomboIso(addDaysStr(txSenderDay, 1), 11, 20), { sbu: 'borella', from: txSenderDay, to: txReceiverDay, amount: 3000 }],
+    ['superadmin@demo', 'AUTHENTICATION', 'DEMO_SEED_READY', '/api/demo/info', new Date().toISOString(), { sessions: sessionsMap.size }],
   ];
   for (const [uid, cat, act, res, ts, meta] of seedAudits) {
     await query(
       `INSERT INTO audit_logs
          (id, timestamp, correlation_id, user_id, ip_address, user_agent, event_category, event_action, action_status, resource_accessed, payload)
-       VALUES ($1, $2, $3, $4, '127.0.0.1', 'KTH Demo Seeder', $5, $6, 'SUCCESS', $7, $8::jsonb)`,
+       VALUES ($1, $2, $3, $4, '127.0.0.1', 'AutoLedger Demo Seeder', $5, $6, 'SUCCESS', $7, $8::jsonb)`,
       [crypto.randomUUID(), ts, shortId('demo'), uid, cat, act, res, JSON.stringify(meta)]
     );
   }

@@ -14,7 +14,7 @@ export async function GET() {
     const purged = await purgeExpiredFiles({ force: true });
     return NextResponse.json({
       status: 'healthy',
-      service: 'KTH Sales Summary Demo (Next.js + Supabase)',
+      service: 'AutoLedger Sales Reconciliation Demo (Next.js + Supabase)',
       database: 'connected',
       db_latency_ms: Date.now() - start,
       expired_temp_files_purged: purged,
@@ -24,7 +24,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: 'unhealthy',
-        service: 'KTH Sales Summary Demo (Next.js + Supabase)',
+        service: 'AutoLedger Sales Reconciliation Demo (Next.js + Supabase)',
         database: 'disconnected',
         error: err.message,
         timestamp: nowIso,

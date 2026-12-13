@@ -10,8 +10,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: 'Kandy Tyre House | Sales Summary Demo',
-  description: 'Daily Sales Summary & Reconciliation Demo (Vercel + Supabase)',
+  title: 'AutoLedger | Daily Sales Reconciliation Demo',
+  description: 'Daily Sales Summary & Reconciliation Platform Demo',
   icons: {
     icon: '/favicon.svg',
   },

@@ -1,6 +1,6 @@
-# KTH Daily Sales Reconciliation — Demo App (Next.js + Supabase)
+# AutoLedger — Daily Sales Reconciliation Demo (Next.js + Supabase)
 
-Full-stack **Next.js (App Router)** demo of the Kandy Tyre House **Sales Summary Report & Daily Reconciliation** module, built for **\$0/month deployment on Vercel + Supabase Postgres** (no Docker, no VM, no external file bucket).
+Full-stack **Next.js (App Router)** demo of the **Sales Summary Report & Daily Reconciliation** platform, built for **$0/month deployment on Vercel + Supabase Postgres** (no Docker, no VM, no external file bucket).
 
 ## Highlights
 - **Single Next.js codebase:** Frontend UI + all 27 API Route Handlers live in one project (`src/app/`).
@@ -11,14 +11,14 @@ Full-stack **Next.js (App Router)** demo of the Kandy Tyre House **Sales Summary
 ## Demo Accounts (default password: `Demo@2026`)
 | Username | Role | Access |
 |---|---|---|
-| `borella@kth` | `branch_user` | Borella + Borella Spareparts |
-| `maradana@kth` | `branch_user` | Maradana + Maradana Spareparts |
-| `panchikawaththa@kth` | `branch_user` | Panchikawaththa |
-| `spareparts@kth` | `branch_user` | Spareparts division |
-| `accountant@kth` | `accountant` | All branches, discrepancy settlement & surplus transfer |
-| `accountant_higher@kth` | `accountant_higher` | Approver for Handwriting & Cancel queues + surplus transfer |
-| `admin@kth` | `admin` | All-branch oversight, Accountant Activity & Demo Reset |
-| `superadmin@kth` | `superadmin` | Full Sales Summary access, Audit Logs & Demo Reset |
+| `borella@demo` | `branch_user` | Borella + Borella Spareparts |
+| `maradana@demo` | `branch_user` | Maradana + Maradana Spareparts |
+| `panchikawaththa@demo` | `branch_user` | Panchikawaththa |
+| `spareparts@demo` | `branch_user` | Spareparts division |
+| `accountant@demo` | `accountant` | All branches, discrepancy settlement & surplus transfer |
+| `accountant_higher@demo` | `accountant_higher` | Approver for Handwriting & Cancel queues + surplus transfer |
+| `admin@demo` | `admin` | All-branch oversight, Accountant Activity & Demo Reset |
+| `superadmin@demo` | `superadmin` | Full Sales Summary access, Audit Logs & Demo Reset |
 
 ## Deploy to Vercel + Supabase
 See [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md) for the 4-minute deployment checklist.

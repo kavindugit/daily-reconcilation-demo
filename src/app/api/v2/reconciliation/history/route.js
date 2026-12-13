@@ -23,7 +23,7 @@ export async function GET(request) {
     let isAdmin = false;
     if (user) {
       const u = user.toLowerCase();
-      isAdmin = ['admin@kth', 'accountant@kth', 'accountant_higher@kth', 'superadmin@kth'].includes(u);
+      isAdmin = ['admin@demo', 'accountant@demo', 'accountant_higher@demo', 'superadmin@demo'].includes(u);
       if (!isAdmin) {
         const uRes = await query(`SELECT role FROM users WHERE username = $1 LIMIT 1`, [user]);
         if (uRes.rows[0] && FULL_ACCESS_ROLES.includes(uRes.rows[0].role)) {
@@ -45,23 +45,23 @@ export async function GET(request) {
       // RBAC
       if (user && !isAdmin) {
         const u = user.toLowerCase();
-        if (u === 'borella@kth') {
+        if (u === 'borella@demo') {
           if (
             sessSbu !== 'borella' &&
             !(sessSbu === 'spareparts' && (submittedBranches.includes('borella') || sessAuditor.includes('borella')))
           ) {
             return false;
           }
-        } else if (u === 'maradana@kth') {
+        } else if (u === 'maradana@demo') {
           if (
             sessSbu !== 'maradana' &&
             !(sessSbu === 'spareparts' && (submittedBranches.includes('maradana') || sessAuditor.includes('maradana')))
           ) {
             return false;
           }
-        } else if (u === 'panchikawaththa@kth' || u === 'panchikawatta@kth') {
+        } else if (u === 'panchikawaththa@demo' || u === 'panchikawatta@demo') {
           if (sessSbu !== 'panchikawaththa') return false;
-        } else if (u === 'spareparts@kth') {
+        } else if (u === 'spareparts@demo') {
           if (
             sessSbu !== 'spareparts' ||
             (!submittedBranches.includes('spareparts') && !sessAuditor.includes('spareparts'))

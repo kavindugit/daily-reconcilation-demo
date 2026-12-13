@@ -8,7 +8,7 @@ import MainLayout from './MainLayout';
 const AdminRoute = ({ children }) => {
   const { token, user, role, authReady } = useContext(AuthContext);
   const router = useRouter();
-  const allowed = user === 'superadmin@kth' || role === 'superadmin';
+  const allowed = user === 'superadmin@demo' || role === 'superadmin';
 
   useEffect(() => {
     if (!authReady) return;
@@ -18,8 +18,8 @@ const AdminRoute = ({ children }) => {
 
   if (!authReady || !token || !allowed) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
-        <span className="w-6 h-6 border-2 border-neutral-300 border-t-[#ee1c24] rounded-full animate-spin" />
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <span className="w-6 h-6 border-2 border-slate-300 border-t-blue-600 rounded-full animate-spin" />
       </div>
     );
   }

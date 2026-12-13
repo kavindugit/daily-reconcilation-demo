@@ -1,5 +1,5 @@
 /**
- * PostgreSQL schema for KTH Sales Summary Demo on Supabase.
+ * PostgreSQL schema for AutoLedger Sales Reconciliation Demo on Supabase.
  * Uses standard Postgres types and explicit indexes; UUIDs are generated in Node
  * so no Postgres extension privileges are required.
  */

@@ -80,7 +80,7 @@ export default function ConfirmActionModal({
                                         {d.label}
                                     </span>
                                     <span className="font-black text-neutral-800 font-mono text-right truncate max-w-[220px]">
-                                        {d.value || 'â€”'}
+                                        {d.value || '—'}
                                     </span>
                                 </div>
                             ))}

@@ -8,8 +8,8 @@ function InstallFetchAuthAndAudit({ children }) {
   useGlobalAudit();
 
   useEffect(() => {
-    if (typeof window === 'undefined' || window.__kthFetchPatched) return;
-    window.__kthFetchPatched = true;
+    if (typeof window === 'undefined' || window.__appFetchPatched) return;
+    window.__appFetchPatched = true;
 
     const originalFetch = window.fetch.bind(window);
     window.fetch = async (url, options = {}) => {
