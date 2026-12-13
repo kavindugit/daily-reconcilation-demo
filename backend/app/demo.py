@@ -6,7 +6,6 @@ When DEMO_MODE=true the application never talks to the live ERP:
     (and deterministically backfills any date not yet seeded so the demo
     continues working months after initial deploy)
   * e-mail sending is a no-op
-  * supplier / payment / admin DB-control routers are not mounted
   * /api/demo/info exposes demo accounts and downloadable sample slips
   * /api/demo/reset lets an Admin / Super Admin restore fresh demo data
 """

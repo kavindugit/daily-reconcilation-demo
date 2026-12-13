@@ -15,8 +15,6 @@ FULL_ACCESS_ROLES = ["admin", "accountant", "accountant_higher", "superadmin"]
 ACCOUNTANT_ROLES = ["accountant", "accountant_higher"]
 # Roles that may transfer surplus funds.
 SURPLUS_TRANSFER_ROLES = ["accountant", "accountant_higher", "superadmin"]
-# Roles that may approve supplier invoices (Owner Approvals).
-INVOICE_APPROVER_ROLES = ["admin", "accountant_higher", "superadmin"]
 
 
 def display_name(user) -> str:
@@ -83,7 +81,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     return user
 
 # Roles allowed to ACCEPT / REJECT / APPROVE (handwriting queue, cancel mismatches,
-# supplier invoice approval, surplus transfer). Plain accountants and admins are read-only here.
+# surplus transfer). Plain accountants and admins are read-only here.
 APPROVER_ROLES = ["accountant_higher", "superadmin"]
 
 def require_approver(current_user: models.User = Depends(get_current_user)):
