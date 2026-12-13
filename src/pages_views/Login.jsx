@@ -252,7 +252,7 @@ const Login = () => {
               </div>
 
               <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
-                Isolated demo sandbox with synthetic sales data, fictional bank accounts, live OCR slip verification, and 2-hour temporary upload storage.
+                Isolated demo sandbox with synthetic sales data, live OCR slip verification, and 2-hour temporary upload storage.
               </div>
             </div>
           )}
