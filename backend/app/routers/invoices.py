@@ -5,6 +5,8 @@ from datetime import datetime
 import httpx
 from fastapi import APIRouter, HTTPException
 
+from app.demo import DEMO_MODE, get_demo_invoices
+
 router = APIRouter()
 
 INVOICE_API_URL = os.getenv("INVOICE_API_URL")
@@ -54,6 +56,10 @@ async def get_invoices(
         datetime.strptime(date, "%Y-%m-%d")
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+
+    # Demo build: serve synthetic sales from the local demo table, never the live ERP.
+    if DEMO_MODE:
+        return get_demo_invoices(sbu, date)
 
     # Map 'spareparts' frontend SBU to 'legacy_old_spareparts' for external API
     mapped_sbu = sbu

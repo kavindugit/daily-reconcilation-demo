@@ -1,57 +1,25 @@
-# KTH ERP Enhancement
+# KTH Daily Sales Reconciliation — Demo App
 
-This project aims to automate core ERP processes for KTH Tyre House, focusing on Sales Summary Reporting and Supplier Invoice Matching.
+Standalone demo build of the Kandy Tyre House **Sales Summary Report & Daily Reconciliation** module.
+Supplier Invoice Processing, Supplier Payments, Admin DB Control, live ERP calls, and SMTP e-mails are excluded/disabled.
 
-## Project Structure
+## Highlights
+- **Direct Sales Summary showcase**: lands straight on Daily Sales Reconciliation with quick-fill role cards on the login screen.
+- **Zero live dependencies**: `/api/invoices` serves synthetic daily sales from a local demo Postgres table (with automatic date backfill so any selected date works), fictional bank accounts are used in `allowed_accounts.py`, and SMTP is completely disabled.
+- **Live OCR ready**: includes a built-in **Sample Slips & Demo Toolkit** drawer with downloadable synthetic bank deposit, card settlement, AMEX, credit bill (stamped & signed), and commission slips so presenters can test live OCR upload end-to-end.
+- **Pre-seeded realistic scenarios**: ~30 days of reconciled sessions, shortages, surpluses, settled discrepancies, a completed surplus transfer (with PDF vouchers), pending Handwriting Review Queue items, pending Cancellation Discrepancies, Accountant Activity, and Audit Logs.
 
-- `frontend/`: React application (Vite + Tailwind CSS)
-- `backend/`: FastAPI application
+## Demo Accounts (default password: `Demo@2026`)
+| Username | Role | Access |
+|---|---|---|
+| `borella@kth` | `branch_user` | Borella + Borella Spareparts |
+| `maradana@kth` | `branch_user` | Maradana + Maradana Spareparts |
+| `panchikawaththa@kth` | `branch_user` | Panchikawaththa |
+| `spareparts@kth` | `branch_user` | Spareparts division |
+| `accountant@kth` | `accountant` | All branches, discrepancy settlement & surplus transfer |
+| `accountant_higher@kth` | `accountant_higher` | Approver for Handwriting & Cancel queues + surplus transfer |
+| `admin@kth` | `admin` | All-branch oversight, Accountant Activity & Demo Reset |
+| `superadmin@kth` | `superadmin` | Full Sales Summary access, Audit Logs & Demo Reset |
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v18+)
-- Python (v3.10+)
-
-### Backend Setup
-
-1. Navigate to the `backend` directory:
-   ```powershell
-   cd backend
-   ```
-2. Create a virtual environment:
-   ```powershell
-   python -m venv venv
-   ```
-3. Activate the virtual environment:
-   - Windows: `.\venv\Scripts\activate`
-   - Linux/macOS: `source venv/bin/activate`
-4. Install dependencies:
-   ```powershell
-   pip install -r requirements.txt
-   ```
-5. Run the backend:
-   ```powershell
-   python app/main.py
-   ```
-
-### Frontend Setup
-
-1. Navigate to the `frontend` directory:
-   ```powershell
-   cd frontend
-   ```
-2. Install dependencies:
-   ```powershell
-   npm install
-   ```
-3. Run the development server:
-   ```powershell
-   npm run dev
-   ```
-
-## Key Features
-
-### Sales Summary Report (SSR)
-Automates the verification of daily sales totals against payment slips using manual entry and simulated OCR.
+## Deploying to a Server / VM
+See [DEPLOY_DEMO.md](DEPLOY_DEMO.md) for full Docker Compose, Caddy HTTPS, and host-nginx deployment instructions.

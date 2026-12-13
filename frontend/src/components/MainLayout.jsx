@@ -1,24 +1,25 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { hasFullAccess, isAdminRole } from '../utils/permissions';
-import { LogOut, ShieldAlert, User } from 'lucide-react';
+import { LogOut, ShieldAlert, User, FlaskConical } from 'lucide-react';
+import DemoDrawer from './DemoDrawer';
 
 const navLinks = [
-    { to: '/',                     label: 'Home' },
-    { to: '/supplier-invoices-v2', label: 'Supplier Invoices' },
     { to: '/sales-summary',        label: 'Sales Summary' },
 ];
 
 const MainLayout = ({ children }) => {
     const { user, role, fullName, logout } = useContext(AuthContext);
+    const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
 
     const getDisplayName = (username) => {
         if (fullName) return fullName;
         switch(username) {
             case 'borella@kth':       return 'Borella Branch';
             case 'maradana@kth':      return 'Maradana Branch';
-            case 'panchikawatta@kth': return 'Panchikawaththa Branch';
+            case 'panchikawatta@kth':
+            case 'panchikawaththa@kth': return 'Panchikawaththa Branch';
             case 'spareparts@kth':    return 'Spare Parts Division';
             case 'accountant@kth':    return 'Accountant';
             case 'accountant_higher@kth': return 'Accountant (Higher)';
@@ -36,6 +37,26 @@ const MainLayout = ({ children }) => {
             {/* Top Header Branding */}
             <header className="bg-white border-b border-neutral-200 sticky top-0 z-50">
                 <div className="bg-[#ee1c24] h-1"></div> {/* Brand Stripe */}
+                {/* Demo Environment Bar */}
+                <div className="bg-neutral-900 text-neutral-200 px-4 md:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="flex items-center gap-2 font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#ee1c24] text-white text-[10px] font-black uppercase tracking-wider">
+                            <FlaskConical size={11} aria-hidden="true" />
+                            Demo Mode
+                        </span>
+                        <span className="text-neutral-300 font-medium">
+                            Sales Summary Showcase · Fictional demo data (isolated from live ERP)
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setDemoDrawerOpen(true)}
+                        className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] transition-colors inline-flex items-center gap-1.5"
+                    >
+                        <FlaskConical size={12} aria-hidden="true" />
+                        Sample Slips &amp; Demo Toolkit
+                    </button>
+                </div>
                 <div className="w-full px-4 md:px-6 py-2 md:py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-6">
                     <div className="flex items-center justify-between w-full md:w-auto">
                         {/* Logo */}
@@ -48,7 +69,7 @@ const MainLayout = ({ children }) => {
                             </div>
                             <div>
                                 <h1 className="text-sm font-black text-neutral-900 tracking-tight leading-none uppercase">Kandy Tyre House</h1>
-                                <p className="text-[9px] text-neutral-500 font-bold uppercase tracking-widest mt-0.5">Enterprise ERP</p>
+                                <p className="text-[9px] text-neutral-500 font-bold uppercase tracking-widest mt-0.5">Sales Summary · Demo</p>
                             </div>
                         </div>
                         {/* User (Mobile view only - integrated in logo row) */}
@@ -198,6 +219,8 @@ const MainLayout = ({ children }) => {
                     </div>
                 </div>
             </footer>
+
+            <DemoDrawer isOpen={demoDrawerOpen} onClose={() => setDemoDrawerOpen(false)} />
         </div>
     );
 };

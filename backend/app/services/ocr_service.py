@@ -20,10 +20,20 @@ load_dotenv()
 SALES_OCR_PRIMARY_MODEL = os.getenv("SALES_OCR_PRIMARY_MODEL", "gpt-6-luna")
 SALES_OCR_FALLBACK_MODEL = os.getenv("SALES_OCR_FALLBACK_MODEL", "gpt-6-sol")
 
-client = AsyncOpenAI(
-    api_key=os.getenv("OPENAI_API_KEY"),
-    timeout=httpx.Timeout(90.0, connect=30.0),
-)
+_client: Optional[AsyncOpenAI] = None
+
+
+def _get_openai_client() -> AsyncOpenAI:
+    global _client
+    if _client is None:
+        api_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+        if not api_key:
+            raise RuntimeError("OPENAI_API_KEY is not configured. Set it in backend/.env to use live OCR.")
+        _client = AsyncOpenAI(
+            api_key=api_key,
+            timeout=httpx.Timeout(90.0, connect=30.0),
+        )
+    return _client
 
 
 def _is_reasoning_model(model: str) -> bool:
@@ -249,9 +259,10 @@ async def _call_vision_model(
 ) -> dict:
     """Invoke an OpenAI vision model and return parsed JSON with rate-limit retries and empty-content guard."""
     max_tokens = 8000 if _is_reasoning_model(model) else 3000
+    ai_client = _get_openai_client()
     for attempt in range(max_retries):
         try:
-            response = await client.chat.completions.create(
+            response = await ai_client.chat.completions.create(
                 model=model,
                 messages=[
                     {

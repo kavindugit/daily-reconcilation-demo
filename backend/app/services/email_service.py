@@ -14,6 +14,11 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 load_dotenv()
 
+
+def _demo_mode_on() -> bool:
+    return os.getenv("DEMO_MODE", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 class EmailService:
     def __init__(self):
         self.smtp_server = os.getenv("SMTP_SERVER", "smtp-relay.brevo.com")
@@ -232,6 +237,9 @@ class EmailService:
 
     def send_audit_report(self, audit_data: Dict[str, Any]):
         """Transmits the professional PDF and multi-part HTML report."""
+        if _demo_mode_on():
+            print("[DEMO_MODE] e-mail sending disabled: send_audit_report skipped.")
+            return
         
         msg = MIMEMultipart("alternative")
         msg["From"] = f"KTH ERP Notifications <{self.sender_email}>"
@@ -1061,6 +1069,9 @@ class EmailService:
         return pdf_bytes
 
     def send_consolidated_audit_report(self, audit_data: Dict[str, Any]):
+        if _demo_mode_on():
+            print("[DEMO_MODE] e-mail sending disabled: send_consolidated_audit_report skipped.")
+            return
         msg = MIMEMultipart("alternative")
         msg["From"] = f"KTH ERP Notifications <{self.sender_email}>"
         msg["To"] = self.owner_email

@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 from app.config import BASE_UPLOADS_DIR
 from app.config.allowed_accounts import ALLOWED_ACCOUNTS
+from app.demo import DEMO_MODE
 from datetime import datetime, timezone, timedelta
 from app.services.ocr_service import extract_invoice_data
 from app.services.receipt_generator import generate_transfer_receipt
@@ -155,6 +156,11 @@ def get_public_system_settings():
             result["email_trigger_time"] = f"{h:02d}:{m:02d}"
         except Exception:
             result["email_trigger_time"] = "11:00"
+        result["demo_mode"] = DEMO_MODE
+        if DEMO_MODE:
+            result["email_paused"] = True
+            result["lock_date_paused"] = True
+            result["auto_set_yesterday_date"] = False
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -954,7 +960,7 @@ async def commit_reconciliation_audit(payload: CommitAuditRequest, background_ta
                         session_data["spareparts_breakdown"].append(inv)
                         
     # ── EMAIL TRIGGER ──
-    if not payload.is_draft and not payload.is_history_edit and payload.submission_status == "SUBMITTED":
+    if not DEMO_MODE and not payload.is_draft and not payload.is_history_edit and payload.submission_status == "SUBMITTED":
         async def delayed_email(target_date, t_sbu):
             import asyncio
             from app.scheduler import generate_daily_consolidated_email_task

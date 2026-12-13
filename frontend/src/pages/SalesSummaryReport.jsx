@@ -733,6 +733,7 @@ const SalesSummaryReport = () => {
                         setIsAutoDateEnforced(true);
                     } else {
                         setIsAutoDateEnforced(false);
+                        _setSelectedDate(getYesterdayDateString());
                     }
                 } else {
                     // Fallback to true if API fails

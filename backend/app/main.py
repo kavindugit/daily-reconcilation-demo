@@ -8,7 +8,11 @@ from fastapi import Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from app.routers import invoices, ocr, supplier_invoice, reconciliation, daily_slips, auth as auth_router, admin as admin_router, suppliers, auditor_review, audit
+from app.demo import DEMO_MODE
+from app import demo as demo_module  # registers the demo_sales_invoices table with SQLAlchemy
+from app.routers import invoices, ocr, reconciliation, daily_slips, auth as auth_router, auditor_review, audit
+if not DEMO_MODE:
+    from app.routers import supplier_invoice, admin as admin_router, suppliers
 from app.core.audit_middleware import AuditMiddleware
 from app.core.metrics import PrometheusMetricsMiddleware, get_prometheus_metrics_response
 import time
@@ -59,17 +63,31 @@ async def lifespan(app: FastAPI):
         # Seed system settings
         db = SessionLocal()
         settings_to_seed = [
-            {"key": "email_paused", "value": False},
-            {"key": "lock_date_paused", "value": False},
+            {"key": "email_paused", "value": True if DEMO_MODE else False},
+            {"key": "lock_date_paused", "value": True if DEMO_MODE else False},
         ]
+        if DEMO_MODE:
+            settings_to_seed.append({"key": "auto_set_yesterday_date", "value": False})
         for s_data in settings_to_seed:
             existing_setting = db.query(models.SystemSetting).filter(models.SystemSetting.key == s_data["key"]).first()
             if not existing_setting:
                 new_setting = models.SystemSetting(key=s_data["key"], value=s_data["value"])
                 db.add(new_setting)
                 print(f"Created system setting: {s_data['key']} = {s_data['value']}")
+            elif DEMO_MODE:
+                existing_setting.value = s_data["value"]
         db.commit()
         db.close()
+
+        # Demo build: make sure users + synthetic sales data exist (first boot).
+        if DEMO_MODE:
+            try:
+                import threading
+                from app.demo_seed import seed_if_empty
+                # Run in the background so the API is reachable immediately
+                threading.Thread(target=seed_if_empty, name="demo-seed", daemon=True).start()
+            except Exception as seed_err:
+                print(f"[DEMO_MODE] automatic seeding failed to start: {seed_err}")
     except Exception as e:
         print(f"Failed to connect to database: {e}")
     yield
@@ -109,14 +127,20 @@ app.add_middleware(PrometheusMetricsMiddleware)
 # Active routers
 app.include_router(invoices.router, prefix="/api", tags=["Invoices"])           # Sales Summary
 app.include_router(ocr.router, prefix="/api", tags=["OCR"])                     # Sales Summary OCR
-app.include_router(supplier_invoice.router, prefix="/api", tags=["Supplier Invoice V2"])
+if not DEMO_MODE:
+    # Supplier modules are not part of the demo
+    app.include_router(supplier_invoice.router, prefix="/api", tags=["Supplier Invoice V2"])
 app.include_router(reconciliation.router, prefix="/api", tags=["Reconciliation"])
 app.include_router(daily_slips.router, prefix="/api", tags=["Sales Summary Daily Slips"])
 app.include_router(auth_router.router, prefix="/api/auth", tags=["Auth"])
-app.include_router(admin_router.router, prefix="/api/admin", tags=["Admin DB Control"])
-app.include_router(suppliers.router, prefix="/api", tags=["Suppliers"])
+if not DEMO_MODE:
+    # DB-control admin tools and supplier master data must never be exposed on a public demo
+    app.include_router(admin_router.router, prefix="/api/admin", tags=["Admin DB Control"])
+    app.include_router(suppliers.router, prefix="/api", tags=["Suppliers"])
 app.include_router(auditor_review.router, prefix="/api", tags=["Auditor Handwriting Review"])
 app.include_router(audit.router, prefix="/api/audit", tags=["Audit Logs"])
+if DEMO_MODE:
+    app.include_router(demo_module.router, prefix="/api", tags=["Demo"])
 
 
 

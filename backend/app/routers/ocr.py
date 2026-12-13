@@ -7,14 +7,13 @@ import os
 import uuid
 import shutil
 
+from app.config import BASE_UPLOADS_DIR
 from app.database import get_db
 from app.models import ReconciliationSlip, HandwritingReviewQueue
 
 router = APIRouter()
 
-RECON_SLIPS_DIR = os.path.join(
-    os.path.dirname(__file__), "..", "..", "uploads", "reconciliation_slips"
-)
+RECON_SLIPS_DIR = str(BASE_UPLOADS_DIR / "reconciliation_slips")
 
 @router.post("/ocr/extract-bulk")
 async def extract_bulk_invoices(
