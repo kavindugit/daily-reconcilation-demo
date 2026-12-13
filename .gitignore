@@ -140,7 +140,7 @@ coverage/
 # ===============================
 # Docker (future)
 # ===============================
-.dockerignore
+# Keep .dockerignore files tracked so Docker builds stay clean & fast
 
 # ===============================
 # Optional future DB files
