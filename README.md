@@ -1,13 +1,12 @@
-# KTH Daily Sales Reconciliation — Demo App
+# KTH Daily Sales Reconciliation — Demo App (Next.js + Supabase)
 
-Standalone demo build of the Kandy Tyre House **Sales Summary Report & Daily Reconciliation** module.
-Supplier Invoice Processing, Supplier Payments, Admin DB Control, live ERP calls, and SMTP e-mails are excluded/disabled.
+Full-stack **Next.js (App Router)** demo of the Kandy Tyre House **Sales Summary Report & Daily Reconciliation** module, built for **\$0/month deployment on Vercel + Supabase Postgres** (no Docker, no VM, no external file bucket).
 
 ## Highlights
-- **Direct Sales Summary showcase**: lands straight on Daily Sales Reconciliation with quick-fill role cards on the login screen.
-- **Zero live dependencies**: `/api/invoices` serves synthetic daily sales from a local demo Postgres table (with automatic date backfill so any selected date works), fictional bank accounts are used in `allowed_accounts.py`, and SMTP is completely disabled.
-- **Live OCR ready**: includes a built-in **Sample Slips & Demo Toolkit** drawer with downloadable synthetic bank deposit, card settlement, AMEX, credit bill (stamped & signed), and commission slips so presenters can test live OCR upload end-to-end.
-- **Pre-seeded realistic scenarios**: ~30 days of reconciled sessions, shortages, surpluses, settled discrepancies, a completed surplus transfer (with PDF vouchers), pending Handwriting Review Queue items, pending Cancellation Discrepancies, Accountant Activity, and Audit Logs.
+- **Single Next.js codebase:** Frontend UI + all 27 API Route Handlers live in one project (`src/app/`).
+- **Zero live dependencies:** Serves synthetic daily sales from Supabase Postgres (with on-the-fly backfill for any date), uses fictional bank account numbers, and has zero SMTP/ERP connections.
+- **Temporary 2-hour DB file storage:** Uploaded slip images and generated PDF vouchers are stored in Supabase Postgres (`demo_files`) with a 2-hour TTL (`TEMP_FILE_TTL_HOURS=2`) and auto-purged. Images are resized client-side and uploaded 1-by-1 so they stay well under Vercel's 4.5 MB request body limit.
+- **Auto-seeded on first visit:** Automatically creates schema + 30 days of realistic sessions (`RECONCILED`, `DISCREPANCY`, `SETTLED`, surplus transfers with PDF vouchers, pending Handwriting Review Queue, pending Cancellation Discrepancies, Accountant Activity, Audit Logs) plus downloadable PNG sample slips for live OCR testing.
 
 ## Demo Accounts (default password: `Demo@2026`)
 | Username | Role | Access |
@@ -21,5 +20,5 @@ Supplier Invoice Processing, Supplier Payments, Admin DB Control, live ERP calls
 | `admin@kth` | `admin` | All-branch oversight, Accountant Activity & Demo Reset |
 | `superadmin@kth` | `superadmin` | Full Sales Summary access, Audit Logs & Demo Reset |
 
-## Deploying to a Server / VM
-See [DEPLOY_DEMO.md](DEPLOY_DEMO.md) for full Docker Compose, Caddy HTTPS, and host-nginx deployment instructions.
+## Deploy to Vercel + Supabase
+See [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md) for the 4-minute deployment checklist.

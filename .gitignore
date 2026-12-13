@@ -1,157 +1,30 @@
-# ===============================
-# OS generated files
-# ===============================
-.DS_Store
-Thumbs.db
+# Dependencies
+node_modules/
 
-# ===============================
-# Python
-# ===============================
-__pycache__/
-*.py[cod]
-*$py.class
+# Next.js build output
+.next/
+out/
 
-# virtual environments
-venv/
-.env/
-.venv/
-ENV/
-env/
+# Vercel
+.vercel
 
-# distribution / packaging
-build/
-dist/
-*.egg-info/
-
-# logs
-*.log
-
-# pytest
-.pytest_cache/
-
-# mypy
-.mypy_cache/
-
-# coverage
-.coverage
-htmlcov/
-
-# Jupyter notebook checkpoints
-.ipynb_checkpoints/
-
-# ===============================
-# Environment variables
-# ===============================
+# Environment variables (NEVER commit secrets)
 .env
 .env.local
 .env.*.local
 
-# ===============================
-# FastAPI uploads (local files)
-# ===============================
-uploads/
-data/
-temp_uploads/
-*.tmp
-*.temp
-
-
-# ===============================
-# JSON mock data (optional ignore)
-# keep invoices.json tracked, but ignore generated test files
-data/*.generated.json
-
-# ===============================
-# Node / React
-# ===============================
-node_modules/
-
-# production builds
-dist/
-build/
-dist-ssr/
-
-# local environment files
-*.local
-
-# logs
+# Logs & caches
+*.log
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
+.eslintcache
 
-# Vite cache
-.vite/
-
-# ===============================
-# VS Code
-# ===============================
+# OS / IDE
+.DS_Store
+Thumbs.db
 .vscode/*
 !.vscode/extensions.json
-!.vscode/settings.json
-
-# ===============================
-# IDEs
-# ===============================
 .idea/
-*.iml
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-
-# ===============================
-# TypeScript cache
-# ===============================
-*.tsbuildinfo
-
-# ===============================
-# Mac/Linux hidden files
-# ===============================
-.AppleDouble
-.LSOverride
-
-# ===============================
-# temporary files
-# ===============================
 *.swp
 *.swo
-*~
-*.bak
-
-# ===============================
-# localStorage backup exports (if any)
-# ===============================
-*.localstorage
-*.db
-
-# ===============================
-# optional logs
-# ===============================
-logs/
-*.log
-
-# ===============================
-# test outputs
-# ===============================
-coverage/
-
-# ===============================
-# Docker (future)
-# ===============================
-# Keep .dockerignore files tracked so Docker builds stay clean & fast
-
-# ===============================
-# Optional future DB files
-# ===============================
-*.sqlite3
-*.db
-
-# ===============================
-# Agent skills & local test/QA files
-# ===============================
-.agents/
-skills-lock.json
-tests/
-/scratch/

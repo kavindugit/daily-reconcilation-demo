@@ -1,0 +1,35 @@
+import { NextResponse } from 'next/server';
+import { ensureDbReady, query } from '@/lib/db';
+import { purgeExpiredFiles } from '@/lib/files';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  const start = Date.now();
+  const nowIso = new Date().toISOString();
+  try {
+    await ensureDbReady({ skipSeed: true });
+    await query('SELECT 1');
+    const purged = await purgeExpiredFiles({ force: true });
+    return NextResponse.json({
+      status: 'healthy',
+      service: 'KTH Sales Summary Demo (Next.js + Supabase)',
+      database: 'connected',
+      db_latency_ms: Date.now() - start,
+      expired_temp_files_purged: purged,
+      timestamp: nowIso,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        status: 'unhealthy',
+        service: 'KTH Sales Summary Demo (Next.js + Supabase)',
+        database: 'disconnected',
+        error: err.message,
+        timestamp: nowIso,
+      },
+      { status: 503 }
+    );
+  }
+}
