@@ -1,0 +1,47 @@
+# Use this when the demo runs on the SAME server as the live product.
+# The live nginx already owns 80/443, so it just forwards the demo domain
+# to the demo stack, which listens on 127.0.0.1:8081 (DEMO_BIND default).
+#
+# 1. Point a DNS A record for the demo domain at this server.
+# 2. Get a certificate:   sudo certbot certonly --nginx -d demo.example.com
+#    (or --webroot, whichever method the live site already uses)
+# 3. Save this file as /etc/nginx/conf.d/kth-demo.conf  (host nginx), replacing
+#    demo.example.com, then:  sudo nginx -t && sudo systemctl reload nginx
+#
+# NOTE: if the live nginx runs inside a Docker container, use the host's
+# docker bridge address instead of 127.0.0.1 (e.g. http://172.17.0.1:8081)
+# and set DEMO_BIND=0.0.0.0:8081 in the demo .env + firewall that port.
+
+server {
+    listen 80;
+    server_name demo.example.com;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name demo.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/demo.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/demo.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 50m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300;
+        proxy_connect_timeout 300;
+        proxy_send_timeout 300;
+    }
+}

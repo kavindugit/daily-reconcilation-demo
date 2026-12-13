@@ -1,0 +1,28 @@
+# OPTIONAL overlay for a DEDICATED demo VM that owns ports 80/443.
+# Caddy gets and renews the Let's Encrypt certificate automatically.
+#
+# Enable by adding this to the root .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.caddy.yml
+#   DEMO_DOMAIN=demo.example.com
+#
+# Do NOT use this on the live server (it already owns 80/443); use
+# deploy/host-nginx-demo.conf.example there instead.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?Set DEMO_DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
+volumes:
+  caddy_data:
+  caddy_config:

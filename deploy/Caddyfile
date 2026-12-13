@@ -1,0 +1,7 @@
+{$DEMO_DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 50MB
+	}
+	reverse_proxy frontend:80
+}

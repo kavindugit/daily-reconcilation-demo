@@ -1,30 +1,31 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Deploy / update the DEMO stack on the server.
+#   ./deploy.sh            pull latest main, rebuild, restart
+#   ./deploy.sh --no-pull  rebuild and restart the code already on disk
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# Exit immediately if a command exits with a non-zero status
-set -e
+[ -f .env ]         || { echo "Missing .env         -> cp .env.example .env and edit it"; exit 1; }
+[ -f backend/.env ] || { echo "Missing backend/.env -> cp backend/.env.example backend/.env and edit it"; exit 1; }
 
 echo "======================================"
-echo "Starting Deployment Process..."
+echo " KTH DEMO deployment"
 echo "======================================"
 
-# 1. Fetch latest changes from remote
-echo "Fetching latest changes from origin..."
-git fetch origin
+if [ "${1:-}" != "--no-pull" ]; then
+  echo "Pulling latest code..."
+  git fetch origin
+  git checkout main
+  git pull --ff-only origin main
+fi
 
-# 2. Reset local branch to match remote main branch exactly (Warning: discards local changes!)
-echo "Pulling latest code from main branch..."
-git checkout main
-git reset --hard origin/main
+echo "Building and starting containers (project: kth_demo)..."
+docker compose up -d --build --remove-orphans
 
-# 3. Rebuild and restart the Docker containers
-echo "Rebuilding and restarting Docker containers..."
-docker compose down
-docker compose up -d --build
-
-# 4. Clean up old unused Docker images to save disk space
-echo "Cleaning up old Docker images..."
+echo "Cleaning up unused images..."
 docker image prune -f
 
-echo "======================================"
-echo "Deployment Completed Successfully!"
-echo "======================================"
+echo
+docker compose ps
+echo
+echo "Done. Health check:  curl -s http://127.0.0.1:8081/api/health"
