@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tire tread badge favicon">
+  <rect width="64" height="64" rx="12" fill="#0a0f1a"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#f8fafc" stroke-width="3"/>
+  <circle cx="32" cy="32" r="19" fill="#111827" stroke="#334155" stroke-width="2"/>
+  <g fill="#22c55e">
+    <path d="M21 16 h6 l-4 8 h-6 z"/>
+    <path d="M29 16 h6 l-4 8 h-6 z"/>
+    <path d="M37 16 h6 l-4 8 h-6 z"/>
+    <path d="M21 28 h6 l-4 8 h-6 z"/>
+    <path d="M29 28 h6 l-4 8 h-6 z"/>
+    <path d="M37 28 h6 l-4 8 h-6 z"/>
+    <path d="M21 40 h6 l-4 8 h-6 z"/>
+    <path d="M29 40 h6 l-4 8 h-6 z"/>
+    <path d="M37 40 h6 l-4 8 h-6 z"/>
+  </g>
+  <circle cx="32" cy="32" r="4" fill="#f8fafc"/>
+</svg>

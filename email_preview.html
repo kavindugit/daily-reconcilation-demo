@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>KTH Email Template Scenarios</title>
+<style>
+body { background: #e2e8f0; padding: 40px; font-family: 'Segoe UI', sans-serif; }
+.scenario-title { text-align: center; margin-top: 60px; font-size: 20px; font-weight: 900; letter-spacing: 0.05em; }
+.scenario-desc { text-align: center; color: #64748B; font-size: 13px; margin-bottom: 20px; }
+.email-wrapper { margin: 20px auto; max-width: 750px; }
+hr.divider { margin: 60px auto; max-width: 750px; border: 2px dashed #94a3b8; }
+</style>
+</head>
+<body>
+<h1 style="text-align:center;color:#0f172a;font-size:28px;margin-bottom:10px;">KTH Email Template - All Scenarios</h1>
+<p style="text-align:center;color:#64748B;font-size:12px;font-weight:700;letter-spacing:0.1em;">GENERATED PREVIEW FOR REVIEW</p>
+
+<h2 class="scenario-title" style="color:#dc2626;">SCENARIO 1: Nobody Submitted (Simple Alert)</h2>
+<p class="scenario-desc">When ALL branches did NOT fill out or submit the table - sends a clean, simple alert email.</p>
+<div class="email-wrapper"><!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KTH Audit Alert</title></head>
+<body style="margin:0;padding:30px 0;background:#F1F5F9;font-family:'Segoe UI',Arial,sans-serif;">
+<div style="max-width:700px;margin:0 auto;background:#FFFFFF;border-radius:4px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+  <div style="background:#0F172A;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #EE1C24;">
+    <div>
+      <div style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.03em;">KTH <span style="color:#94A3B8;font-weight:700;">AUTOMATION</span></div>
+      <div style="font-size:9px;font-weight:800;color:#64748B;letter-spacing:0.12em;margin-top:3px;">CORPORATE AUDIT DIVISION</div>
+    </div>
+  </div>
+  <div style="padding:40px 32px;text-align:center;">
+    <div style="font-size:40px;margin-bottom:20px;">⚠️</div>
+    <div style="font-size:18px;font-weight:900;color:#0F172A;margin-bottom:10px;">ACTION REQUIRED: MISSING DATA</div>
+    <p style="font-size:14px;color:#334155;line-height:1.7;">
+      The branch user(s) for <strong>Borella, Maradana, Panchikawaththa</strong> did <strong>NOT</strong> submit or fill out the daily sales allocation table for the fiscal date <strong>2026-07-29</strong>.
+    </p>
+    <p style="font-size:14px;color:#334155;line-height:1.7;">
+      No financial data is available to audit. Immediate management attention is required to ensure compliance.
+    </p>
+  </div>
+</div>
+</body>
+</html></div>
+
+<hr class="divider">
+
+<h2 class="scenario-title" style="color:#d97706;">SCENARIO 2: Partial Submission</h2>
+<p class="scenario-desc">Some branches submitted, some did NOT - shows full report with NOT SUBMITTED warnings for missing branches.</p>
+<div class="email-wrapper"><!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KTH Financial Reconciliation Report</title></head>
+<body style="margin:0;padding:30px 0;background:#F1F5F9;font-family:'Segoe UI',Arial,sans-serif;">
+<div style="max-width:700px;margin:0 auto;background:#FFFFFF;border-radius:4px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+
+  <!-- HEADER STRIP -->
+  <div style="background:#0F172A;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #EE1C24;">
+    <div>
+      <div style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.03em;">KTH <span style="color:#94A3B8;font-weight:700;">AUTOMATION</span></div>
+      <div style="font-size:9px;font-weight:800;color:#64748B;letter-spacing:0.12em;margin-top:3px;">CORPORATE AUDIT DIVISION</div>
+    </div>
+    <div style="background:#EE1C24;color:#FFFFFF;font-size:8px;font-weight:900;letter-spacing:0.1em;padding:6px 14px;border-radius:4px;">
+      CONFIDENTIAL &mdash; BOARD &amp; EXECUTIVE DISTRIBUTION
+    </div>
+  </div>
+
+  <!-- REPORT TITLE + META -->
+  <div style="padding:28px 32px 0 32px;border-bottom:1px solid #E2E8F0;background:#FAFAFA;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;">
+      <div>
+        <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:6px;">DAILY FINANCIAL RECONCILIATION REPORT</div>
+        <div style="font-size:22px;font-weight:900;color:#0F172A;">Fiscal Date: 2026-07-29</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.08em;margin-bottom:3px;">AUDIT REFERENCE</div>
+        <div style="font-size:11px;font-weight:800;color:#1E293B;font-family:monospace;">AUD-CONS-20260729</div>
+        <div style="font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.08em;margin-top:8px;margin-bottom:3px;">GENERATED</div>
+        <div style="font-size:11px;font-weight:700;color:#1E293B;">30 July 2026, 09:29 PM</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:28px 32px;">
+
+    <!-- EXECUTIVE SUMMARY BOX -->
+    <div style="border-left:4px solid #DC2626;background:#F8FAFC;padding:18px 22px;margin-bottom:28px;border-radius:0 6px 6px 0;">
+      <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:8px;">EXECUTIVE FINANCIAL SUMMARY</div>
+      <p style="margin:0;font-size:13px;color:#334155;line-height:1.7;">⚠️ <strong>AUDIT ALERT &mdash; NON-SUBMISSION:</strong> Branch user(s) for <strong>Maradana</strong> did NOT submit or fill out daily sales allocation table data for fiscal date 2026-07-29. Immediate management attention and auditing intervention is required.</p>
+    </div>
+
+    <!-- STATUS BANNER -->
+    <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:6px;padding:14px 20px;margin-bottom:28px;display:flex;align-items:center;gap:12px;">
+      <div style="width:10px;height:10px;border-radius:50%;background:#DC2626;flex-shrink:0;"></div>
+      <div style="font-size:11px;font-weight:900;color:#DC2626;letter-spacing:0.1em;">BREACH DETECTED</div>
+    </div>
+
+    <!-- TOP KPI SCORECARD -->
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:20px;">
+      <tr>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">TOTAL LEDGER SALES</div>
+          <div style="font-size:24px;font-weight:900;color:#0F172A;font-family:monospace;">130,000</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR &bull; Gross</div>
+        </td>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">EVIDENCE VERIFIED</div>
+          <div style="font-size:24px;font-weight:900;color:#16A34A;font-family:monospace;">125,000</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR</div>
+        </td>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">NET VARIANCE</div>
+          <div style="font-size:24px;font-weight:900;color:#64748B;font-family:monospace;">0</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR</div>
+        </td>
+        <td style="padding:20px;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">SYSTEM INTEGRITY</div>
+          <div style="font-size:24px;font-weight:900;color:#16A34A;font-family:monospace;">100.0%</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">OVERALL</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- PROMINENT LARGE TEXT: NET REALIZED SALES RECONCILIATION SUMMARY BOX -->
+    <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:6px;padding:20px 24px;margin-bottom:32px;">
+      <div style="font-size:10px;font-weight:900;color:#64748B;letter-spacing:0.12em;margin-bottom:14px;border-bottom:1px solid #E2E8F0;padding-bottom:8px;">NET REALIZED SALES AUDIT CALCULATION</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:33.3%;vertical-align:top;padding-right:12px;">
+            <div style="font-size:11px;font-weight:800;color:#64748B;margin-bottom:4px;">1. GROSS LEDGER SALES</div>
+            <div style="font-size:20px;font-weight:900;color:#0F172A;font-family:monospace;">130,000.00</div>
+            <div style="font-size:10px;color:#94A3B8;font-weight:700;margin-top:2px;">LKR</div>
+          </td>
+          <td style="width:33.3%;vertical-align:top;padding-right:12px;border-left:1px solid #E2E8F0;padding-left:16px;">
+            <div style="font-size:11px;font-weight:800;color:#DC2626;margin-bottom:4px;">2. CANCEL DEDUCTIONS</div>
+            <div style="font-size:20px;font-weight:900;color:#DC2626;font-family:monospace;">5,000.00</div>
+            <div style="font-size:10px;color:#DC2626;font-weight:700;margin-top:2px;">LKR &bull; Total Cancels</div>
+          </td>
+          <td style="width:33.3%;vertical-align:top;border-left:2px solid #16A34A;padding-left:16px;background:#F0FDF4;padding:12px 16px;border-radius:4px;">
+            <div style="font-size:11px;font-weight:900;color:#15803D;margin-bottom:4px;">3. ACTUAL NET REALIZED SALES</div>
+            <div style="font-size:22px;font-weight:900;color:#166534;font-family:monospace;">125,000.00</div>
+            <div style="font-size:10px;color:#15803D;font-weight:800;margin-top:2px;">LKR &bull; (Gross &minus; Cancels)</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- MAIN BRANCH PERFORMANCE TABLE -->
+    <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:12px;">BRANCH PERFORMANCE BREAKDOWN</div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:36px;">
+      <thead>
+        <tr style="background:#0F172A;">
+          <th style="padding:12px 20px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">BRANCH</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">LEDGER SALES</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">EVIDENCE (OCR)</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">VARIANCE</th>
+          <th style="padding:12px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+            <tr style="background:#FFFFFF;">
+                <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">BORELLA</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">125,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">125,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#64748B;border-bottom:1px solid #F1F5F9;">0.00</td>
+                <td style="padding:14px 20px;text-align:center;border-bottom:1px solid #F1F5F9;"><span style="background:#16A34A;color:#fff;padding:3px 10px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:0.08em;">RECONCILED</span></td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+                <td colspan="5" style="padding:0;border-bottom:1px solid #E2E8F0;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">PAYMENT CHANNEL</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">LEDGER</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCE</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">VARIANCE</th>
+                                <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CASH</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">50,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">50,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CARD</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">45,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">45,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">AMEX</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">30,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">30,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr></tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+                <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">MARADANA</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">0.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">0.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#64748B;border-bottom:1px solid #F1F5F9;">0.00</td>
+                <td style="padding:14px 20px;text-align:center;border-bottom:1px solid #F1F5F9;"><span style="background:#DC2626;color:#fff;padding:3px 10px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:0.08em;">NOT SUBMITTED</span></td>
+            </tr>
+            <tr style="background:#FFF7F7;">
+                <td colspan="5" style="padding:10px 20px 14px 40px;font-size:11px;color:#DC2626;font-weight:800;font-style:italic;border-bottom:1px solid #F1F5F9;">
+                    ⚠️ Branch user did not enter or submit payment allocation data for this fiscal date.
+                </td>
+            </tr>
+      </tbody>
+    </table>
+
+    <!-- CANCELED INVOICES AUDIT REGISTRY -->
+    
+    <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:12px;">CANCELED INVOICES AUDIT REGISTRY</div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:32px;">
+      <thead>
+        <tr style="background:#0F172A;">
+          <th style="padding:12px 20px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">BRANCH</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">CANCELED INVOICES</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">TOTAL CANCEL DEDUCTION</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr style="background:#FFFFFF;">
+          <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">BORELLA</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">1 Invoice(s)</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#DC2626;border-bottom:1px solid #F1F5F9;">5,000.00</td>
+        </tr>
+        <tr style="background:#F8FAFC;">
+          <td colspan="3" style="padding:0;border-bottom:1px solid #E2E8F0;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">INVOICE NO</th>
+                  <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">CANCEL AMOUNT</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCES</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;font-family:monospace;color:#1E293B;font-weight:800;">INV-001</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:800;color:#DC2626;">5,000.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:900;color:#16A34A;">VERIFIED</td>
+                    <td style="padding:6px 20px;text-align:center;"><a href="#" target="_blank" style="display:inline-block;background:#0F172A;color:#FFFFFF;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:0.08em;">View 2 Slips &rarr;</a></td>
+                </tr></tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div style="background:#F8FAFC;border-top:1px solid #E2E8F0;padding:20px 32px;text-align:center;">
+    <div style="font-size:9px;font-weight:700;color:#94A3B8;letter-spacing:0.08em;line-height:1.8;">
+      KTH ERP Automated Notification &nbsp;&bull;&nbsp; Classification: Confidential<br>
+      For Board &amp; Executive Distribution Only &nbsp;&bull;&nbsp; Do not reply to this email.
+    </div>
+  </div>
+
+</div>
+</body>
+</html></div>
+
+<hr class="divider">
+
+<h2 class="scenario-title" style="color:#16a34a;">SCENARIO 3: All Submitted &amp; Fully Reconciled</h2>
+<p class="scenario-desc">All branches submitted and all evidence matches - clean reconciliation report.</p>
+<div class="email-wrapper"><!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KTH Financial Reconciliation Report</title></head>
+<body style="margin:0;padding:30px 0;background:#F1F5F9;font-family:'Segoe UI',Arial,sans-serif;">
+<div style="max-width:700px;margin:0 auto;background:#FFFFFF;border-radius:4px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+
+  <!-- HEADER STRIP -->
+  <div style="background:#0F172A;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #EE1C24;">
+    <div>
+      <div style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.03em;">KTH <span style="color:#94A3B8;font-weight:700;">AUTOMATION</span></div>
+      <div style="font-size:9px;font-weight:800;color:#64748B;letter-spacing:0.12em;margin-top:3px;">CORPORATE AUDIT DIVISION</div>
+    </div>
+    <div style="background:#EE1C24;color:#FFFFFF;font-size:8px;font-weight:900;letter-spacing:0.1em;padding:6px 14px;border-radius:4px;">
+      CONFIDENTIAL &mdash; BOARD &amp; EXECUTIVE DISTRIBUTION
+    </div>
+  </div>
+
+  <!-- REPORT TITLE + META -->
+  <div style="padding:28px 32px 0 32px;border-bottom:1px solid #E2E8F0;background:#FAFAFA;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;">
+      <div>
+        <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:6px;">DAILY FINANCIAL RECONCILIATION REPORT</div>
+        <div style="font-size:22px;font-weight:900;color:#0F172A;">Fiscal Date: 2026-07-29</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.08em;margin-bottom:3px;">AUDIT REFERENCE</div>
+        <div style="font-size:11px;font-weight:800;color:#1E293B;font-family:monospace;">AUD-CONS-20260729</div>
+        <div style="font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.08em;margin-top:8px;margin-bottom:3px;">GENERATED</div>
+        <div style="font-size:11px;font-weight:700;color:#1E293B;">30 July 2026, 09:29 PM</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:28px 32px;">
+
+    <!-- EXECUTIVE SUMMARY BOX -->
+    <div style="border-left:4px solid #16A34A;background:#F8FAFC;padding:18px 22px;margin-bottom:28px;border-radius:0 6px 6px 0;">
+      <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:8px;">EXECUTIVE FINANCIAL SUMMARY</div>
+      <p style="margin:0;font-size:13px;color:#334155;line-height:1.7;">Total Gross Ledger Sales across all branches recorded LKR 360,000.00. After deducting LKR 10,000.00 in Canceled Invoices, the <strong>Actual Net Realized Sales is LKR 350,000.00</strong>. All branch units have fully reconciled daily sales for fiscal date 2026-07-29 with zero outstanding variance.</p>
+    </div>
+
+    <!-- STATUS BANNER -->
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:14px 20px;margin-bottom:28px;display:flex;align-items:center;gap:12px;">
+      <div style="width:10px;height:10px;border-radius:50%;background:#16A34A;flex-shrink:0;"></div>
+      <div style="font-size:11px;font-weight:900;color:#16A34A;letter-spacing:0.1em;">RECONCILED</div>
+    </div>
+
+    <!-- TOP KPI SCORECARD -->
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:20px;">
+      <tr>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">TOTAL LEDGER SALES</div>
+          <div style="font-size:24px;font-weight:900;color:#0F172A;font-family:monospace;">360,000</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR &bull; Gross</div>
+        </td>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">EVIDENCE VERIFIED</div>
+          <div style="font-size:24px;font-weight:900;color:#16A34A;font-family:monospace;">350,000</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR</div>
+        </td>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">NET VARIANCE</div>
+          <div style="font-size:24px;font-weight:900;color:#64748B;font-family:monospace;">0</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR</div>
+        </td>
+        <td style="padding:20px;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">SYSTEM INTEGRITY</div>
+          <div style="font-size:24px;font-weight:900;color:#16A34A;font-family:monospace;">100.0%</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">OVERALL</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- PROMINENT LARGE TEXT: NET REALIZED SALES RECONCILIATION SUMMARY BOX -->
+    <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:6px;padding:20px 24px;margin-bottom:32px;">
+      <div style="font-size:10px;font-weight:900;color:#64748B;letter-spacing:0.12em;margin-bottom:14px;border-bottom:1px solid #E2E8F0;padding-bottom:8px;">NET REALIZED SALES AUDIT CALCULATION</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:33.3%;vertical-align:top;padding-right:12px;">
+            <div style="font-size:11px;font-weight:800;color:#64748B;margin-bottom:4px;">1. GROSS LEDGER SALES</div>
+            <div style="font-size:20px;font-weight:900;color:#0F172A;font-family:monospace;">360,000.00</div>
+            <div style="font-size:10px;color:#94A3B8;font-weight:700;margin-top:2px;">LKR</div>
+          </td>
+          <td style="width:33.3%;vertical-align:top;padding-right:12px;border-left:1px solid #E2E8F0;padding-left:16px;">
+            <div style="font-size:11px;font-weight:800;color:#DC2626;margin-bottom:4px;">2. CANCEL DEDUCTIONS</div>
+            <div style="font-size:20px;font-weight:900;color:#DC2626;font-family:monospace;">10,000.00</div>
+            <div style="font-size:10px;color:#DC2626;font-weight:700;margin-top:2px;">LKR &bull; Total Cancels</div>
+          </td>
+          <td style="width:33.3%;vertical-align:top;border-left:2px solid #16A34A;padding-left:16px;background:#F0FDF4;padding:12px 16px;border-radius:4px;">
+            <div style="font-size:11px;font-weight:900;color:#15803D;margin-bottom:4px;">3. ACTUAL NET REALIZED SALES</div>
+            <div style="font-size:22px;font-weight:900;color:#166534;font-family:monospace;">350,000.00</div>
+            <div style="font-size:10px;color:#15803D;font-weight:800;margin-top:2px;">LKR &bull; (Gross &minus; Cancels)</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- MAIN BRANCH PERFORMANCE TABLE -->
+    <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:12px;">BRANCH PERFORMANCE BREAKDOWN</div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:36px;">
+      <thead>
+        <tr style="background:#0F172A;">
+          <th style="padding:12px 20px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">BRANCH</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">LEDGER SALES</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">EVIDENCE (OCR)</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">VARIANCE</th>
+          <th style="padding:12px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+            <tr style="background:#FFFFFF;">
+                <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">BORELLA</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">180,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">180,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#64748B;border-bottom:1px solid #F1F5F9;">0.00</td>
+                <td style="padding:14px 20px;text-align:center;border-bottom:1px solid #F1F5F9;"><span style="background:#16A34A;color:#fff;padding:3px 10px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:0.08em;">RECONCILED</span></td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+                <td colspan="5" style="padding:0;border-bottom:1px solid #E2E8F0;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">PAYMENT CHANNEL</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">LEDGER</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCE</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">VARIANCE</th>
+                                <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CASH</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">80,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">80,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CARD</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">60,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">60,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">AMEX</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">40,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">40,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr></tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+                <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">MARADANA</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">170,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">170,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#64748B;border-bottom:1px solid #F1F5F9;">0.00</td>
+                <td style="padding:14px 20px;text-align:center;border-bottom:1px solid #F1F5F9;"><span style="background:#16A34A;color:#fff;padding:3px 10px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:0.08em;">RECONCILED</span></td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+                <td colspan="5" style="padding:0;border-bottom:1px solid #E2E8F0;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">PAYMENT CHANNEL</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">LEDGER</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCE</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">VARIANCE</th>
+                                <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CASH</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">90,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">90,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CARD</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">50,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">50,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">AMEX</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">30,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">30,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr></tbody>
+                    </table>
+                </td>
+            </tr>
+      </tbody>
+    </table>
+
+    <!-- CANCELED INVOICES AUDIT REGISTRY -->
+    
+    <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:12px;">CANCELED INVOICES AUDIT REGISTRY</div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:32px;">
+      <thead>
+        <tr style="background:#0F172A;">
+          <th style="padding:12px 20px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">BRANCH</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">CANCELED INVOICES</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">TOTAL CANCEL DEDUCTION</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr style="background:#FFFFFF;">
+          <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">BORELLA</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">1 Invoice(s)</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#DC2626;border-bottom:1px solid #F1F5F9;">5,000.00</td>
+        </tr>
+        <tr style="background:#F8FAFC;">
+          <td colspan="3" style="padding:0;border-bottom:1px solid #E2E8F0;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">INVOICE NO</th>
+                  <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">CANCEL AMOUNT</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCES</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;font-family:monospace;color:#1E293B;font-weight:800;">INV-101</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:800;color:#DC2626;">5,000.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:900;color:#16A34A;">VERIFIED</td>
+                    <td style="padding:6px 20px;text-align:center;"><a href="#" target="_blank" style="display:inline-block;background:#0F172A;color:#FFFFFF;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:0.08em;">View 2 Slips &rarr;</a></td>
+                </tr></tbody>
+            </table>
+          </td>
+        </tr>
+        <tr style="background:#FFFFFF;">
+          <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">MARADANA</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">1 Invoice(s)</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#DC2626;border-bottom:1px solid #F1F5F9;">5,000.00</td>
+        </tr>
+        <tr style="background:#F8FAFC;">
+          <td colspan="3" style="padding:0;border-bottom:1px solid #E2E8F0;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">INVOICE NO</th>
+                  <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">CANCEL AMOUNT</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCES</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;font-family:monospace;color:#1E293B;font-weight:800;">INV-201</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:800;color:#DC2626;">5,000.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:900;color:#16A34A;">VERIFIED</td>
+                    <td style="padding:6px 20px;text-align:center;"><a href="#" target="_blank" style="display:inline-block;background:#0F172A;color:#FFFFFF;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:0.08em;">View 2 Slips &rarr;</a></td>
+                </tr></tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div style="background:#F8FAFC;border-top:1px solid #E2E8F0;padding:20px 32px;text-align:center;">
+    <div style="font-size:9px;font-weight:700;color:#94A3B8;letter-spacing:0.08em;line-height:1.8;">
+      KTH ERP Automated Notification &nbsp;&bull;&nbsp; Classification: Confidential<br>
+      For Board &amp; Executive Distribution Only &nbsp;&bull;&nbsp; Do not reply to this email.
+    </div>
+  </div>
+
+</div>
+</body>
+</html></div>
+
+<hr class="divider">
+
+<h2 class="scenario-title" style="color:#dc2626;">SCENARIO 4: Submitted but Has Discrepancy</h2>
+<p class="scenario-desc">Branch submitted table and slips, but evidence amounts don't match - shows EVIDENCE MISSING breakdown.</p>
+<div class="email-wrapper"><!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KTH Financial Reconciliation Report</title></head>
+<body style="margin:0;padding:30px 0;background:#F1F5F9;font-family:'Segoe UI',Arial,sans-serif;">
+<div style="max-width:700px;margin:0 auto;background:#FFFFFF;border-radius:4px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+
+  <!-- HEADER STRIP -->
+  <div style="background:#0F172A;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #EE1C24;">
+    <div>
+      <div style="font-size:22px;font-weight:900;color:#FFFFFF;letter-spacing:-0.03em;">KTH <span style="color:#94A3B8;font-weight:700;">AUTOMATION</span></div>
+      <div style="font-size:9px;font-weight:800;color:#64748B;letter-spacing:0.12em;margin-top:3px;">CORPORATE AUDIT DIVISION</div>
+    </div>
+    <div style="background:#EE1C24;color:#FFFFFF;font-size:8px;font-weight:900;letter-spacing:0.1em;padding:6px 14px;border-radius:4px;">
+      CONFIDENTIAL &mdash; BOARD &amp; EXECUTIVE DISTRIBUTION
+    </div>
+  </div>
+
+  <!-- REPORT TITLE + META -->
+  <div style="padding:28px 32px 0 32px;border-bottom:1px solid #E2E8F0;background:#FAFAFA;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;">
+      <div>
+        <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:6px;">DAILY FINANCIAL RECONCILIATION REPORT</div>
+        <div style="font-size:22px;font-weight:900;color:#0F172A;">Fiscal Date: 2026-07-29</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.08em;margin-bottom:3px;">AUDIT REFERENCE</div>
+        <div style="font-size:11px;font-weight:800;color:#1E293B;font-family:monospace;">AUD-CONS-20260729</div>
+        <div style="font-size:9px;color:#94A3B8;font-weight:700;letter-spacing:0.08em;margin-top:8px;margin-bottom:3px;">GENERATED</div>
+        <div style="font-size:11px;font-weight:700;color:#1E293B;">30 July 2026, 09:29 PM</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:28px 32px;">
+
+    <!-- EXECUTIVE SUMMARY BOX -->
+    <div style="border-left:4px solid #DC2626;background:#F8FAFC;padding:18px 22px;margin-bottom:28px;border-radius:0 6px 6px 0;">
+      <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:8px;">EXECUTIVE FINANCIAL SUMMARY</div>
+      <p style="margin:0;font-size:13px;color:#334155;line-height:1.7;">Total Gross Ledger Sales across all branches recorded LKR 210,000.00. Total Canceled Invoices across branches amounted to LKR 10,000.00, bringing the <strong>Actual Net Realized Sales to LKR 200,000.00</strong>. 1 of 1 branch unit(s) recorded an unreconciled variance of LKR (25,000.00) due to missing evidence slips.</p>
+    </div>
+
+    <!-- STATUS BANNER -->
+    <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:6px;padding:14px 20px;margin-bottom:28px;display:flex;align-items:center;gap:12px;">
+      <div style="width:10px;height:10px;border-radius:50%;background:#DC2626;flex-shrink:0;"></div>
+      <div style="font-size:11px;font-weight:900;color:#DC2626;letter-spacing:0.1em;">BREACH DETECTED</div>
+    </div>
+
+    <!-- TOP KPI SCORECARD -->
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:20px;">
+      <tr>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">TOTAL LEDGER SALES</div>
+          <div style="font-size:24px;font-weight:900;color:#0F172A;font-family:monospace;">210,000</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR &bull; Gross</div>
+        </td>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">EVIDENCE VERIFIED</div>
+          <div style="font-size:24px;font-weight:900;color:#16A34A;font-family:monospace;">175,000</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR</div>
+        </td>
+        <td style="padding:20px;border-right:1px solid #E2E8F0;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">NET VARIANCE</div>
+          <div style="font-size:24px;font-weight:900;color:#DC2626;font-family:monospace;">(25,000)</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">LKR</div>
+        </td>
+        <td style="padding:20px;width:25%;">
+          <div style="font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;margin-bottom:8px;">SYSTEM INTEGRITY</div>
+          <div style="font-size:24px;font-weight:900;color:#D97706;font-family:monospace;">87.5%</div>
+          <div style="font-size:9px;color:#94A3B8;margin-top:4px;font-weight:600;">OVERALL</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- PROMINENT LARGE TEXT: NET REALIZED SALES RECONCILIATION SUMMARY BOX -->
+    <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:6px;padding:20px 24px;margin-bottom:32px;">
+      <div style="font-size:10px;font-weight:900;color:#64748B;letter-spacing:0.12em;margin-bottom:14px;border-bottom:1px solid #E2E8F0;padding-bottom:8px;">NET REALIZED SALES AUDIT CALCULATION</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:33.3%;vertical-align:top;padding-right:12px;">
+            <div style="font-size:11px;font-weight:800;color:#64748B;margin-bottom:4px;">1. GROSS LEDGER SALES</div>
+            <div style="font-size:20px;font-weight:900;color:#0F172A;font-family:monospace;">210,000.00</div>
+            <div style="font-size:10px;color:#94A3B8;font-weight:700;margin-top:2px;">LKR</div>
+          </td>
+          <td style="width:33.3%;vertical-align:top;padding-right:12px;border-left:1px solid #E2E8F0;padding-left:16px;">
+            <div style="font-size:11px;font-weight:800;color:#DC2626;margin-bottom:4px;">2. CANCEL DEDUCTIONS</div>
+            <div style="font-size:20px;font-weight:900;color:#DC2626;font-family:monospace;">10,000.00</div>
+            <div style="font-size:10px;color:#DC2626;font-weight:700;margin-top:2px;">LKR &bull; Total Cancels</div>
+          </td>
+          <td style="width:33.3%;vertical-align:top;border-left:2px solid #16A34A;padding-left:16px;background:#F0FDF4;padding:12px 16px;border-radius:4px;">
+            <div style="font-size:11px;font-weight:900;color:#15803D;margin-bottom:4px;">3. ACTUAL NET REALIZED SALES</div>
+            <div style="font-size:22px;font-weight:900;color:#166534;font-family:monospace;">200,000.00</div>
+            <div style="font-size:10px;color:#15803D;font-weight:800;margin-top:2px;">LKR &bull; (Gross &minus; Cancels)</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- MAIN BRANCH PERFORMANCE TABLE -->
+    <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:12px;">BRANCH PERFORMANCE BREAKDOWN</div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:36px;">
+      <thead>
+        <tr style="background:#0F172A;">
+          <th style="padding:12px 20px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">BRANCH</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">LEDGER SALES</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">EVIDENCE (OCR)</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">VARIANCE</th>
+          <th style="padding:12px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+            <tr style="background:#FFFFFF;">
+                <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">BORELLA</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">200,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">175,000.00</td>
+                <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#DC2626;border-bottom:1px solid #F1F5F9;">(25,000.00)</td>
+                <td style="padding:14px 20px;text-align:center;border-bottom:1px solid #F1F5F9;"><span style="background:#DC2626;color:#fff;padding:3px 10px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:0.08em;">DISCREPANCY</span></td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+                <td colspan="5" style="padding:0;border-bottom:1px solid #E2E8F0;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">PAYMENT CHANNEL</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">LEDGER</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCE</th>
+                                <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">VARIANCE</th>
+                                <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CASH</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">80,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">80,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">CARD</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">70,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">45,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#DC2626;">(25,000.00)</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#DC2626;">EVIDENCE MISSING</td>
+                </tr>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;color:#64748B;font-weight:700;">AMEX</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">50,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;color:#374151;">50,000.00</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:700;color:#64748B;">0.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:800;color:#16A34A;">BALANCED</td>
+                </tr></tbody>
+                    </table>
+                </td>
+            </tr>
+      </tbody>
+    </table>
+
+    <!-- CANCELED INVOICES AUDIT REGISTRY -->
+    
+    <div style="font-size:10px;font-weight:900;color:#94A3B8;letter-spacing:0.12em;margin-bottom:12px;">CANCELED INVOICES AUDIT REGISTRY</div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:6px;overflow:hidden;margin-bottom:32px;">
+      <thead>
+        <tr style="background:#0F172A;">
+          <th style="padding:12px 20px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">BRANCH</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">CANCELED INVOICES</th>
+          <th style="padding:12px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.1em;">TOTAL CANCEL DEDUCTION</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr style="background:#FFFFFF;">
+          <td style="padding:14px 20px;font-weight:800;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">BORELLA</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;color:#1E293B;border-bottom:1px solid #F1F5F9;">1 Invoice(s)</td>
+          <td style="padding:14px 20px;text-align:right;font-family:monospace;font-size:13px;font-weight:800;color:#DC2626;border-bottom:1px solid #F1F5F9;">10,000.00</td>
+        </tr>
+        <tr style="background:#F8FAFC;">
+          <td colspan="3" style="padding:0;border-bottom:1px solid #E2E8F0;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="padding:6px 20px 6px 40px;text-align:left;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">INVOICE NO</th>
+                  <th style="padding:6px 20px;text-align:right;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">CANCEL AMOUNT</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">AUDIT LOGIC</th>
+                  <th style="padding:6px 20px;text-align:center;font-size:9px;font-weight:800;color:#94A3B8;letter-spacing:0.08em;">EVIDENCES</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                    <td style="padding:6px 20px 6px 40px;font-size:11px;font-family:monospace;color:#1E293B;font-weight:800;">INV-301</td>
+                    <td style="padding:6px 20px;text-align:right;font-size:11px;font-family:monospace;font-weight:800;color:#DC2626;">10,000.00</td>
+                    <td style="padding:6px 20px;text-align:center;font-size:10px;font-weight:900;color:#DC2626;">MISSING</td>
+                    <td style="padding:6px 20px;text-align:center;"><span style="font-size:10px;color:#94A3B8;font-style:italic;">No Slips Uploaded</span></td>
+                </tr></tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div style="background:#F8FAFC;border-top:1px solid #E2E8F0;padding:20px 32px;text-align:center;">
+    <div style="font-size:9px;font-weight:700;color:#94A3B8;letter-spacing:0.08em;line-height:1.8;">
+      KTH ERP Automated Notification &nbsp;&bull;&nbsp; Classification: Confidential<br>
+      For Board &amp; Executive Distribution Only &nbsp;&bull;&nbsp; Do not reply to this email.
+    </div>
+  </div>
+
+</div>
+</body>
+</html></div>
+
+</body></html>

@@ -1,0 +1,25 @@
+name: Auto Deploy to Server
+
+# This action runs whenever code is pushed to the 'main' branch
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy to VM
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: 178.128.217.43
+          username: root
+          password: ${{ secrets.SERVER_PASSWORD }}
+          # The command assumes your repository is cloned in a folder named 'kth_automation'
+          # If it's named something else on your server (like 'my-app' or in '/var/www/'), change the 'cd' path below!
+          script: |
+            cd ~/kth_automation
+            bash deploy.sh

@@ -1,0 +1,94 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: kth_postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: kth_admin
+      POSTGRES_PASSWORD: Kth@2026
+      POSTGRES_DB: kth_automation_db
+      TZ: Asia/Colombo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Mount the initialization script so it runs automatically on first boot
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U kth_admin -d kth_automation_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kth_backend
+    restart: always
+    environment:
+      TZ: Asia/Colombo
+    env_file:
+      - ./backend/.env
+    volumes:
+      # Mount data folder so json states persist and can be easily hot-reloaded if needed during transition
+      - ./backend/data:/app/data
+      # Mount uploads folder so all uploaded slips and invoices are saved to the host server
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kth_frontend
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    depends_on:
+      - backend
+
+  certbot:
+    image: certbot/certbot
+    container_name: certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    command: certonly --webroot -w /var/www/certbot --force-renewal --email admin@kth.sltdigitallab.lk -d kth.sltdigitallab.lk --agree-tos
+    # The actual renewal script will be handled by our initialization script, and then we'll rely on a cron or just manual renewal.
+    # Actually, a better approach for automatic renewal is to have an entrypoint that runs certbot renew periodically.
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: kth_prometheus
+    restart: always
+    ports:
+      - "9090:9090"   # Accessible at http://178.128.217.43:9090
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+
+
+
+  # NOTE: node-exporter is installed as a systemd service directly on the VM host.
+  # It runs on port 9100 on the host. Prometheus scrapes it via 172.17.0.1:9100.
+  # See: /etc/systemd/system/node_exporter.service on the VM.
+
+
+
+volumes:
+  pgdata:
+    name: kth_postgres_data
+  prometheus_data:
