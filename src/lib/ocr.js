@@ -322,6 +322,20 @@ export async function extractInvoiceData({ buffer, filename, paymentMethod = nul
       stage1.ocr_escalation_reasons = [...reasons, `fallback_failed:${err2.name || 'Error'}`];
       return stage1;
     }
+    // Safety net: if custom/preview models are unavailable on this OpenAI key, try gpt-4o-mini
+    if (!['gpt-4o-mini', 'gpt-4o'].includes(PRIMARY_MODEL) && !['gpt-4o-mini', 'gpt-4o'].includes(FALLBACK_MODEL)) {
+      try {
+        const raw3 = await callVisionModel('gpt-4o-mini', sysPrompt, contentItem);
+        return normalizeOcrResponse(raw3, allAccountsList, slipId, 'gpt-4o-mini', [
+          ...reasons,
+          `fallback_error:${err2.name || 'Error'}`,
+        ]);
+      } catch (err3) {
+        throw new Error(
+          `OCR extraction failed (${PRIMARY_MODEL}, ${FALLBACK_MODEL}, gpt-4o-mini): ${err3.message}`
+        );
+      }
+    }
     throw new Error(`OCR extraction failed (${PRIMARY_MODEL} & ${FALLBACK_MODEL}): ${err2.message}`);
   }
 }

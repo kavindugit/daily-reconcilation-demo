@@ -116,18 +116,194 @@ function renderSlipSvg({ title, rows, amountText, handwritten = false, creditSta
 </svg>`;
 }
 
-async function svgToPngOrSvg(svg, asPng) {
-  const svgBuf = Buffer.from(svg, 'utf-8');
+async function renderSlipPng({ title, rows, amountText, handwritten = false, creditStamp = false }) {
+  const React = (await import('react')).default;
+  const { ImageResponse } = await import('next/og');
+  const h = React.createElement;
+
+  const validRows = rows.filter(([, v]) => v != null && v !== '');
+
+  const rowElements = validRows.map(([label, value], idx) =>
+    h(
+      'div',
+      {
+        key: String(idx),
+        style: {
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          marginBottom: 14,
+          fontSize: 18,
+        },
+      },
+      h('div', { style: { display: 'flex', width: 205, color: '#555555' } }, String(label)),
+      h('div', { style: { display: 'flex', color: '#111111', fontWeight: 700 } }, String(value))
+    )
+  );
+
+  const stampElement = creditStamp
+    ? h(
+        'div',
+        {
+          style: {
+            display: 'flex',
+            flexDirection: 'column',
+            marginTop: 26,
+            border: '3px solid #b41414',
+            padding: 10,
+          },
+        },
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              justifyContent: 'center',
+              backgroundColor: '#faebeb',
+              border: '1px solid #b41414',
+              color: '#b41414',
+              fontSize: 18,
+              fontWeight: 700,
+              padding: '6px 0',
+            },
+          },
+          'CREDIT / INSURANCE APPROVED'
+        ),
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginTop: 18,
+              paddingLeft: 18,
+              paddingRight: 18,
+            },
+          },
+          h(
+            'div',
+            { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', width: 210 } },
+            h(
+              'svg',
+              { width: 170, height: 38, viewBox: '0 0 170 38' },
+              h('polyline', {
+                points: '8,28 42,10 74,30 112,12 162,24',
+                fill: 'none',
+                stroke: '#192d82',
+                strokeWidth: 3,
+              })
+            ),
+            h('div', { style: { display: 'flex', width: '100%', height: 1, backgroundColor: '#444444' } }),
+            h('div', { style: { display: 'flex', marginTop: 6, fontSize: 15, color: '#222222' } }, 'Branch Manager')
+          ),
+          h(
+            'div',
+            { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', width: 210 } },
+            h(
+              'svg',
+              { width: 170, height: 38, viewBox: '0 0 170 38' },
+              h('polyline', {
+                points: '10,26 48,8 82,29 120,11 164,23',
+                fill: 'none',
+                stroke: '#192d82',
+                strokeWidth: 3,
+              })
+            ),
+            h('div', { style: { display: 'flex', width: '100%', height: 1, backgroundColor: '#444444' } }),
+            h('div', { style: { display: 'flex', marginTop: 6, fontSize: 15, color: '#222222' } }, 'Technical Consultant')
+          )
+        )
+      )
+    : null;
+
+  const tree = h(
+    'div',
+    {
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        width: 600,
+        height: 780,
+        backgroundColor: '#ffffff',
+        padding: 12,
+        fontFamily: 'sans-serif',
+      },
+    },
+    h(
+      'div',
+      {
+        style: {
+          display: 'flex',
+          flexDirection: 'column',
+          flex: 1,
+          border: '2px solid #282828',
+          justifyContent: 'space-between',
+        },
+      },
+      h(
+        'div',
+        { style: { display: 'flex', flexDirection: 'column' } },
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              flexDirection: 'column',
+              backgroundColor: '#14285a',
+              padding: '16px 22px',
+            },
+          },
+          h('div', { style: { display: 'flex', fontSize: 28, fontWeight: 800, color: '#ffffff' } }, 'DEMO BANK PLC'),
+          h('div', { style: { display: 'flex', fontSize: 13, color: '#c8d2f0', marginTop: 4 } }, 'FICTIONAL DOCUMENT - DEMO DATA')
+        ),
+        h(
+          'div',
+          { style: { display: 'flex', flexDirection: 'column', padding: '22px 24px' } },
+          h('div', { style: { display: 'flex', fontSize: 23, fontWeight: 700, color: '#111111', marginBottom: 22 } }, String(title)),
+          ...rowElements,
+          h('div', { style: { display: 'flex', width: '100%', height: 1, backgroundColor: '#787878', marginTop: 10, marginBottom: 18 } }),
+          h('div', { style: { display: 'flex', fontSize: 16, color: '#555555' } }, 'AMOUNT (LKR)'),
+          h(
+            'div',
+            {
+              style: {
+                display: 'flex',
+                fontSize: 40,
+                fontWeight: 800,
+                color: handwritten ? '#1e2bb8' : '#0a0a0a',
+                marginTop: 6,
+              },
+            },
+            String(amountText)
+          ),
+          stampElement
+        )
+      ),
+      h(
+        'div',
+        { style: { display: 'flex', padding: '0 24px 16px 24px', fontSize: 13, color: '#888888' } },
+        'SAMPLE DOCUMENT - NOT A REAL TRANSACTION'
+      )
+    )
+  );
+
+  const imgRes = new ImageResponse(tree, { width: 600, height: 780 });
+  return Buffer.from(await imgRes.arrayBuffer());
+}
+
+async function renderSlipAsset(opts, asPng) {
   if (!asPng) {
-    return { buffer: svgBuf, ext: 'svg', contentType: 'image/svg+xml' };
+    const svg = renderSlipSvg(opts);
+    return { buffer: Buffer.from(svg, 'utf-8'), ext: 'svg', contentType: 'image/svg+xml' };
   }
   try {
-    const sharp = (await import('sharp')).default;
-    const pngBuf = await sharp(svgBuf).png({ compressionLevel: 4 }).toBuffer();
+    const pngBuf = await renderSlipPng(opts);
     return { buffer: pngBuf, ext: 'png', contentType: 'image/png' };
   } catch (err) {
-    console.warn('[demoSeed] sharp SVG->PNG fallback to SVG:', err.message);
-    return { buffer: svgBuf, ext: 'svg', contentType: 'image/svg+xml' };
+    console.warn('[demoSeed] ImageResponse PNG render failed, falling back to SVG:', err.message);
+    const svg = renderSlipSvg(opts);
+    return { buffer: Buffer.from(svg, 'utf-8'), ext: 'svg', contentType: 'image/svg+xml' };
   }
 }
 
@@ -256,8 +432,10 @@ async function buildSession({
 
   async function makeSlip(method, amount, rows, title, extra = {}, creditStamp = false) {
     const slipId = `slip-${crypto.randomBytes(5).toString('hex')}`;
-    const svg = renderSlipSvg({ title, rows, amountText: fmtAmount(amount), creditStamp });
-    const { buffer, ext, contentType } = await svgToPngOrSvg(svg, asPng);
+    const { buffer, ext, contentType } = await renderSlipAsset(
+      { title, rows, amountText: fmtAmount(amount), creditStamp },
+      asPng
+    );
     const filename = `${filePrefix}${method}_${slipId}.${ext}`;
     const relPath = `${folder}/${filename}`;
     const hash = md5Hex(buffer);
@@ -493,17 +671,19 @@ async function buildSession({
       delta = effScenario === 'surplus' ? Math.abs(delta) : -Math.min(Math.abs(delta), victim.extracted_amount / 2);
       victim.extracted_amount = r2(victim.extracted_amount + delta);
 
-      const newSvg = renderSlipSvg({
-        title: victim.payment_method === 'cash' ? 'CASH DEPOSIT SLIP' : 'CARD SETTLEMENT',
-        rows: [
-          ['Date', dayStr],
-          ['Account No', victim.account_no],
-          ['Reference', victim.reference_no],
-          ['Terminal ID', victim.terminal_id],
-        ],
-        amountText: fmtAmount(victim.extracted_amount),
-      });
-      const { buffer, contentType } = await svgToPngOrSvg(newSvg, asPng);
+      const { buffer, contentType } = await renderSlipAsset(
+        {
+          title: victim.payment_method === 'cash' ? 'CASH DEPOSIT SLIP' : 'CARD SETTLEMENT',
+          rows: [
+            ['Date', dayStr],
+            ['Account No', victim.account_no],
+            ['Reference', victim.reference_no],
+            ['Terminal ID', victim.terminal_id],
+          ],
+          amountText: fmtAmount(victim.extracted_amount),
+        },
+        asPng
+      );
       victim.file_hash = md5Hex(buffer);
       filesQueue.push({ path: victim._relPath, contentType, data: buffer });
     }
