@@ -19,7 +19,7 @@ export async function POST(request) {
     await ensureDbReady();
     const payload = await request.json();
 
-    const targetSbu = payload.sbu || 'borella';
+    const targetSbu = payload.sbu || 'harbour';
     const isDraft = Boolean(payload.is_draft);
     const isHistoryEdit = Boolean(payload.is_history_edit);
     const submissionStatus = payload.submission_status || 'PENDING';
@@ -228,7 +228,7 @@ export async function POST(request) {
 
     // Locate existing session for downgrade protection & merge
     const sessionIdx = db.findIndex((s) => {
-      if (s.date !== payload.date || (s.sbu || 'borella') !== targetSbu) return false;
+      if (s.date !== payload.date || (s.sbu || 'harbour') !== targetSbu) return false;
       if (targetSbu === 'spareparts' && submittingBranch !== 'all') {
         return String(s.auditor_id || '').toLowerCase().includes(submittingBranch);
       }
@@ -324,7 +324,7 @@ export async function POST(request) {
 
     await enrichSlipsFromReconDb(sessionData.uploaded_slips);
 
-    // Attach matching spareparts breakdown for borella / maradana
+    // Attach matching spareparts breakdown for harbour / central
     if (targetSbu !== 'spareparts') {
       const spareSession = db.find((s) => s.date === payload.date && s.sbu === 'spareparts');
       if (spareSession) {

@@ -30,7 +30,7 @@ export async function GET(request) {
 
     for (const s of sessions) {
       const sessDate = s.date || '';
-      const sessSbu = s.sbu || 'borella';
+      const sessSbu = s.sbu || 'harbour';
       for (const t of s.transfers || []) {
         if (t.direction !== 'OUT') continue;
         const items = t.items || [];

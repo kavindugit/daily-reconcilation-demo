@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { query } from './db';
+import { query, SEED_VERSION } from './db';
 import { ALLOWED_ACCOUNTS } from './accounts';
 import { hashPassword } from './auth';
 import { saveDemoFile } from './files';
@@ -39,9 +39,9 @@ const VARIANCE_NOTES = [
 ];
 
 const USER_LABELS = {
-  borella: 'Borella Branch',
-  maradana: 'Maradana Branch',
-  panchikawaththa: 'Panchikawaththa Branch',
+  harbour: 'Harbour Branch',
+  central: 'Central Branch',
+  airport: 'Airport Branch',
   spareparts: 'Spareparts Branch',
 };
 
@@ -905,7 +905,10 @@ export async function seedDemo({ reset = false } = {}) {
     await query(`DELETE FROM reconciliation_slips`);
     await query(`DELETE FROM audit_logs`);
     await query(`DELETE FROM demo_files`);
-    await query(`DELETE FROM users`);
+    // Keep the demo users in place so nobody is signed out or refused while data is rebuilt
+    await query(`DELETE FROM users WHERE NOT (username = ANY($1))`, [
+      DEMO_ACCOUNTS.map((a) => a.username),
+    ]);
   }
 
   const todayStr = colomboTodayStr(0);
@@ -960,23 +963,23 @@ export async function seedDemo({ reset = false } = {}) {
           let forcedScn = null;
           let forcedMethod = null;
           let forcedDelta = null;
-          if (stream.key === 'borella' && curDay === liveSurplusDay) {
+          if (stream.key === 'harbour' && curDay === liveSurplusDay) {
             forcedScn = 'surplus';
             forcedMethod = 'cash';
             forcedDelta = 2500;
-          } else if (stream.key === 'borella' && curDay === liveShortDay) {
+          } else if (stream.key === 'harbour' && curDay === liveShortDay) {
             forcedScn = 'short';
             forcedMethod = 'cash';
             forcedDelta = 2500;
-          } else if (stream.key === 'borella' && curDay === txSenderDay) {
+          } else if (stream.key === 'harbour' && curDay === txSenderDay) {
             forcedScn = 'surplus';
             forcedMethod = 'cash';
             forcedDelta = 3000;
-          } else if (stream.key === 'borella' && curDay === txReceiverDay) {
+          } else if (stream.key === 'harbour' && curDay === txReceiverDay) {
             forcedScn = 'short';
             forcedMethod = 'cash';
             forcedDelta = 3000;
-          } else if (stream.key === 'maradana' && curDay === cancelShowcaseDay) {
+          } else if (stream.key === 'central' && curDay === cancelShowcaseDay) {
             forcedScn = 'cancel_mismatch';
           }
 
@@ -1021,16 +1024,16 @@ export async function seedDemo({ reset = false } = {}) {
   }
 
   // Apply seeded surplus transfer (with PDF vouchers saved into demo_files)
-  const sSend = sessionsMap.get(`borella|${txSenderDay}`);
-  const sRecv = sessionsMap.get(`borella|${txReceiverDay}`);
+  const sSend = sessionsMap.get(`harbour|${txSenderDay}`);
+  const sRecv = sessionsMap.get(`harbour|${txReceiverDay}`);
   if (sSend && sRecv) {
     await applyDemoTransfer(sSend, sRecv, 'cash', 3000, addDaysStr(txSenderDay, 1));
   }
 
-  // Attach spareparts_breakdown to borella / maradana sessions
+  // Attach spareparts_breakdown to harbour / central sessions
   for (const [k, sess] of sessionsMap.entries()) {
     const [streamKey, dStr] = k.split('|');
-    if (streamKey === 'borella' || streamKey === 'maradana') {
+    if (streamKey === 'harbour' || streamKey === 'central') {
       const sp = sessionsMap.get(`sp_${streamKey}|${dStr}`);
       if (sp) sess.spareparts_breakdown = [...sp.breakdown];
     }
@@ -1096,9 +1099,9 @@ export async function seedDemo({ reset = false } = {}) {
 
   // 3. Handwriting Review Queue (3 recent pending items anchored to real sessions)
   const hwSpecs = [
-    ['borella', 'cash', recentNonSunday[2], 32500.0],
-    ['maradana', 'card', recentNonSunday[3], 48750.0],
-    ['panchikawaththa', 'cash', recentNonSunday[4], 19400.0],
+    ['harbour', 'cash', recentNonSunday[2], 32500.0],
+    ['central', 'card', recentNonSunday[3], 48750.0],
+    ['airport', 'cash', recentNonSunday[4], 19400.0],
   ];
   for (const [sbu, method, dStr, amount] of hwSpecs) {
     const qid = shortId('hrq');
@@ -1151,10 +1154,10 @@ export async function seedDemo({ reset = false } = {}) {
 
   // 4. Seed initial audit logs
   const seedAudits = [
-    ['borella@demo', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 35), { sbu: 'borella', date: lastSessionStr }],
-    ['maradana@demo', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 42), { sbu: 'maradana', date: lastSessionStr }],
-    ['accountant@demo', 'DATA_MODIFICATION', 'SETTLE_DISCREPANCY', '/api/v2/reconciliation/history/settle', colomboIso(openDayStr, 10, 15), { sbu: 'panchikawaththa', action: 'MANUAL_ADJUSTMENT' }],
-    ['accountant_higher@demo', 'DATA_MODIFICATION', 'SHARE_SURPLUS', '/api/v2/reconciliation/history/share', colomboIso(addDaysStr(txSenderDay, 1), 11, 20), { sbu: 'borella', from: txSenderDay, to: txReceiverDay, amount: 3000 }],
+    ['harbour@demo', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 35), { sbu: 'harbour', date: lastSessionStr }],
+    ['central@demo', 'DATA_MODIFICATION', 'COMMIT_RECONCILIATION', '/api/v2/reconciliation/commit', colomboIso(lastSessionStr, 18, 42), { sbu: 'central', date: lastSessionStr }],
+    ['accountant@demo', 'DATA_MODIFICATION', 'SETTLE_DISCREPANCY', '/api/v2/reconciliation/history/settle', colomboIso(openDayStr, 10, 15), { sbu: 'airport', action: 'MANUAL_ADJUSTMENT' }],
+    ['accountant_higher@demo', 'DATA_MODIFICATION', 'SHARE_SURPLUS', '/api/v2/reconciliation/history/share', colomboIso(addDaysStr(txSenderDay, 1), 11, 20), { sbu: 'harbour', from: txSenderDay, to: txReceiverDay, amount: 3000 }],
     ['superadmin@demo', 'AUTHENTICATION', 'DEMO_SEED_READY', '/api/demo/info', new Date().toISOString(), { sessions: sessionsMap.size }],
   ];
   for (const [uid, cat, act, res, ts, meta] of seedAudits) {
@@ -1217,11 +1220,13 @@ export async function seedDemo({ reset = false } = {}) {
       date: openDayStr,
       cheatsheet_url: `/uploads/demo_samples/${cheatFn}`,
       totals: totalsByMethod,
+      // Lets the practice day be filled in with one click
+      allocations: Object.fromEntries(built.invoices.map((inv) => [inv.invoice_id, inv.allocations])),
       slips: built.sampleManifestSlips,
     });
   }
 
-  const manifestJson = JSON.stringify({ open_date: openDayStr, branches: manifestBranches }, null, 2);
+  const manifestJson = JSON.stringify({ seed_version: SEED_VERSION, open_date: openDayStr, branches: manifestBranches }, null, 2);
   filesQueue.push({
     path: 'demo_samples/manifest.json',
     contentType: 'application/json; charset=utf-8',

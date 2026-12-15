@@ -252,7 +252,7 @@ function getEscalationReasons(result, paymentMethod, sbu) {
   if (result.amount == null || Number(result.amount) <= 0) reasons.push('missing_amount');
   const pm = String(paymentMethod || '').toLowerCase();
   if (['cash', 'card', 'amex'].includes(pm)) {
-    const sbuCfg = ALLOWED_ACCOUNTS[String(sbu || 'borella').toLowerCase()];
+    const sbuCfg = ALLOWED_ACCOUNTS[String(sbu || 'harbour').toLowerCase()];
     if (sbuCfg?.[pm] && !result.account_no) reasons.push('missing_account_no');
   }
   if (pm === 'credit' && (!result.has_credit_seal || !result.has_branch_manager_signature || !result.has_technical_consultant_signature)) {

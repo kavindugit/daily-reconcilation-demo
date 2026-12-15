@@ -46,8 +46,8 @@ In Vercel → **Project Settings → Domains**, add your demo domain (e.g. `demo
 ---
 
 ## 4. Keep-awake & temp file cleanup
-- [vercel.json](vercel.json) registers a free daily Vercel Cron job hitting `/api/health` at `04:00 UTC`. This both prevents Supabase Free from auto-pausing after 7 days of inactivity and purges expired (`> 2 hours`) temporary uploads from `demo_files`.
-- **Reset demo data anytime:** Sign in as `admin@demo` or `superadmin@demo`, open **Sample Slips & Demo Toolkit** in the top demo bar, and click **Reset Demo Data**.
+- [vercel.json](vercel.json) registers a free daily Vercel Cron job hitting `/api/health` just after midnight in Colombo (`19:05 UTC`). This rebuilds the sample data so the open day is always yesterday, prevents Supabase Free from auto-pausing after 7 days of inactivity, and purges expired (`> 2 hours`) temporary uploads from `demo_files`.
+- **Reset demo data anytime:** Sign in as `admin@demo` or `superadmin@demo`, open **Sample slips and help** in the top demo bar, and click **Reset Demo Data**.
 
 ---
 

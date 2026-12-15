@@ -9,8 +9,8 @@ const getSbuLabel = (sbu, branch) => {
   if (sbu === 'spareparts') {
     if (branch && branch !== 'all') {
       const labels = {
-        borella: 'Borella Spareparts',
-        maradana: 'Maradana Spareparts',
+        harbour: 'Harbour Spareparts',
+        central: 'Central Spareparts',
         spareparts: 'Spareparts Branch',
       };
       return labels[branch] || `${branch.charAt(0).toUpperCase() + branch.slice(1)} Spareparts`;
@@ -18,9 +18,9 @@ const getSbuLabel = (sbu, branch) => {
     return 'Spareparts';
   }
   const globalLabels = {
-    borella: 'Borella',
-    maradana: 'Maradana',
-    panchikawaththa: 'Panchikawaththa',
+    harbour: 'Harbour',
+    central: 'Central',
+    airport: 'Airport',
   };
   return globalLabels[sbu] || (sbu ? sbu.charAt(0).toUpperCase() + sbu.slice(1) : '—');
 };

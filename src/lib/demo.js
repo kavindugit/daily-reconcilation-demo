@@ -5,25 +5,25 @@ export const DEMO_PASSWORD = (process.env.DEMO_USER_PASSWORD || 'Demo@2026').tri
 
 export const DEMO_ACCOUNTS = [
   {
-    username: 'borella@demo',
+    username: 'harbour@demo',
     role: 'branch_user',
-    full_name: 'Borella Branch',
+    full_name: 'Harbour Branch',
     group: 'Branch Users',
-    description: 'Daily sales entry & slip upload for Borella + Borella Spareparts',
+    description: 'Daily sales entry & slip upload for Harbour + Harbour Spareparts',
   },
   {
-    username: 'maradana@demo',
+    username: 'central@demo',
     role: 'branch_user',
-    full_name: 'Maradana Branch',
+    full_name: 'Central Branch',
     group: 'Branch Users',
-    description: 'Daily sales entry & slip upload for Maradana + Maradana Spareparts',
+    description: 'Daily sales entry & slip upload for Central + Central Spareparts',
   },
   {
-    username: 'panchikawaththa@demo',
+    username: 'airport@demo',
     role: 'branch_user',
-    full_name: 'Panchikawaththa Branch',
+    full_name: 'Airport Branch',
     group: 'Branch Users',
-    description: 'Daily sales entry & slip upload for Panchikawaththa',
+    description: 'Daily sales entry & slip upload for Airport',
   },
   {
     username: 'spareparts@demo',
@@ -63,11 +63,11 @@ export const DEMO_ACCOUNTS = [
 ];
 
 export const STREAMS = [
-  { key: 'borella', label: 'Borella', sbu: 'borella', branch: null, auditor: 'borella@demo', mgrMin: 1, mgrMax: 6, nMin: 14, nMax: 22, amtMin: 6000, amtMax: 150000, base: 210000 },
-  { key: 'maradana', label: 'Maradana', sbu: 'maradana', branch: null, auditor: 'maradana@demo', mgrMin: 1, mgrMax: 6, nMin: 12, nMax: 18, amtMin: 5000, amtMax: 130000, base: 220000 },
-  { key: 'panchikawaththa', label: 'Panchikawaththa', sbu: 'panchikawaththa', branch: null, auditor: 'panchikawaththa@demo', mgrMin: 1, mgrMax: 5, nMin: 10, nMax: 15, amtMin: 4000, amtMax: 110000, base: 230000 },
-  { key: 'sp_borella', label: 'Spareparts (Borella)', sbu: 'spareparts', branch: 'borella', auditor: 'borella@demo', mgrMin: 1, mgrMax: 10, nMin: 8, nMax: 12, amtMin: 1500, amtMax: 60000, base: 240000 },
-  { key: 'sp_maradana', label: 'Spareparts (Maradana)', sbu: 'spareparts', branch: 'maradana', auditor: 'maradana@demo', mgrMin: 11, mgrMax: 20, nMin: 8, nMax: 12, amtMin: 1500, amtMax: 60000, base: 250000 },
+  { key: 'harbour', label: 'Harbour', sbu: 'harbour', branch: null, auditor: 'harbour@demo', mgrMin: 1, mgrMax: 6, nMin: 14, nMax: 22, amtMin: 6000, amtMax: 150000, base: 210000 },
+  { key: 'central', label: 'Central', sbu: 'central', branch: null, auditor: 'central@demo', mgrMin: 1, mgrMax: 6, nMin: 12, nMax: 18, amtMin: 5000, amtMax: 130000, base: 220000 },
+  { key: 'airport', label: 'Airport', sbu: 'airport', branch: null, auditor: 'airport@demo', mgrMin: 1, mgrMax: 5, nMin: 10, nMax: 15, amtMin: 4000, amtMax: 110000, base: 230000 },
+  { key: 'sp_harbour', label: 'Spareparts (Harbour)', sbu: 'spareparts', branch: 'harbour', auditor: 'harbour@demo', mgrMin: 1, mgrMax: 10, nMin: 8, nMax: 12, amtMin: 1500, amtMax: 60000, base: 240000 },
+  { key: 'sp_central', label: 'Spareparts (Central)', sbu: 'spareparts', branch: 'central', auditor: 'central@demo', mgrMin: 11, mgrMax: 20, nMin: 8, nMax: 12, amtMin: 1500, amtMax: 60000, base: 250000 },
   { key: 'sp_spareparts', label: 'Spareparts (Division)', sbu: 'spareparts', branch: 'spareparts', auditor: 'spareparts@demo', mgrMin: 21, mgrMax: 30, nMin: 8, nMax: 12, amtMin: 1500, amtMax: 60000, base: 260000 },
 ];
 
@@ -170,8 +170,7 @@ export function genInvoices(stream, dayStr, startStr = '2026-01-01') {
  */
 export async function getDemoInvoices(sbu, dateStr) {
   await ensureDbReady();
-  let key = String(sbu || 'borella').trim().toLowerCase();
-  if (key === 'panchikawatta') key = 'panchikawaththa';
+  let key = String(sbu || 'harbour').trim().toLowerCase();
   if (key === 'legacy_old_spareparts') key = 'spareparts';
 
   let res = await query(

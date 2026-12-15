@@ -42,12 +42,12 @@ export async function POST(request, context) {
       );
       if (sessionIdx < 0) {
         sessionIdx = db.findIndex(
-          (s) => s.date === mismatch.session_date && (s.sbu || 'borella') === mismatch.sbu
+          (s) => s.date === mismatch.session_date && (s.sbu || 'harbour') === mismatch.sbu
         );
       }
     } else {
       sessionIdx = db.findIndex(
-        (s) => s.date === mismatch.session_date && (s.sbu || 'borella') === mismatch.sbu
+        (s) => s.date === mismatch.session_date && (s.sbu || 'harbour') === mismatch.sbu
       );
     }
 

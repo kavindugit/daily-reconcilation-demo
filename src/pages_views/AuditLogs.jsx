@@ -117,7 +117,7 @@ const AuditLogs = () => {
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
               className="erp-input w-full pl-9 pr-3 py-2 text-xs font-semibold"
-              placeholder="e.g. borella@demo"
+              placeholder="e.g. harbour@demo"
             />
           </div>
         </div>

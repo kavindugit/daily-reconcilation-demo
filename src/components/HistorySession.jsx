@@ -15,32 +15,32 @@ import { compressSlipForUpload } from '../utils/imageCompress';
 
 
 const getSbuLabel = (session) => {
-    const sbu = session.sbu || 'borella';
+    const sbu = session.sbu || 'harbour';
     if (sbu === 'spareparts') {
         const auditor = String(session.auditor_id || '').toLowerCase();
-        if (auditor.includes('borella')) return 'Borella Spareparts';
-        if (auditor.includes('maradana')) return 'Maradana Spareparts';
+        if (auditor.includes('harbour')) return 'Harbour Spareparts';
+        if (auditor.includes('central')) return 'Central Spareparts';
         return 'Spareparts';
     }
-    if (sbu === 'panchikawaththa') return 'Panchikawaththa';
+    if (sbu === 'airport') return 'Airport';
     return sbu.charAt(0).toUpperCase() + sbu.slice(1);
 };
 
 const getSbuBadgeStyle = (session) => {
-    const sbu = session.sbu || 'borella';
+    const sbu = session.sbu || 'harbour';
     const auditor = String(session.auditor_id || '').toLowerCase();
 
     let effectiveSbu = sbu;
     if (sbu === 'spareparts') {
-        if (auditor.includes('borella')) effectiveSbu = 'borella';
-        else if (auditor.includes('maradana')) effectiveSbu = 'maradana';
+        if (auditor.includes('harbour')) effectiveSbu = 'harbour';
+        else if (auditor.includes('central')) effectiveSbu = 'central';
     }
 
-    if (effectiveSbu === 'borella') {
+    if (effectiveSbu === 'harbour') {
         return 'bg-blue-50 text-blue-600 border-blue-100';
-    } else if (effectiveSbu === 'maradana') {
+    } else if (effectiveSbu === 'central') {
         return 'bg-amber-50 text-amber-700 border-amber-100';
-    } else if (effectiveSbu === 'panchikawaththa' || effectiveSbu === 'panchikawatta') {
+    } else if (effectiveSbu === 'airport') {
         return 'bg-neutral-100 text-neutral-700 border-neutral-200';
     }
     return 'bg-rose-50 text-rose-600 border-rose-100';
@@ -48,7 +48,7 @@ const getSbuBadgeStyle = (session) => {
 
 const validateAccount = (sbu, methodId, extractedAcc, allowedAccounts) => {
     const normalizedMethod = methodId.startsWith('cancel_') ? 'cancel' : methodId;
-    const branchAccounts = (allowedAccounts || {})[sbu?.toLowerCase() || 'borella'];
+    const branchAccounts = (allowedAccounts || {})[sbu?.toLowerCase() || 'harbour'];
     if (!branchAccounts) return { isValid: true, allowed: [] };
     const allowed = branchAccounts[normalizedMethod] || [];
     if (!allowed || allowed.length === 0) return { isValid: true, allowed: [] };
@@ -319,7 +319,7 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                     </button>
                 </div>
 
-                {methodId && currentItem && (allowedAccounts[selectedSbu || 'borella']?.[methodId.startsWith('cancel_') ? 'cancel' : methodId] !== undefined) && (
+                {methodId && currentItem && (allowedAccounts[selectedSbu || 'harbour']?.[methodId.startsWith('cancel_') ? 'cancel' : methodId] !== undefined) && (
                     <div className="mt-4 px-6 py-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center gap-2.5 pointer-events-auto max-w-md text-center text-xs">
                         {(() => {
                             const isTransfer = (currentItem.accountNo && (currentItem.accountNo.startsWith('To ') || currentItem.accountNo.startsWith('From '))) || (currentItem.file?.name && currentItem.file.name.includes('transfer_'));
@@ -442,7 +442,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                     )}
                     {slip.account_no && slip.payment_method && (() => {
                         const normMethod = slip.payment_method.toLowerCase();
-                        return (allowedAccounts[selectedSbu || 'borella']?.[normMethod.startsWith('cancel_') ? 'cancel' : normMethod]) !== undefined;
+                        return (allowedAccounts[selectedSbu || 'harbour']?.[normMethod.startsWith('cancel_') ? 'cancel' : normMethod]) !== undefined;
                     })() && (
                             <div className="mt-2 px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2.5 text-center text-xs">
                                 {(() => {
@@ -557,23 +557,23 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
             if (!user || hasFullAccess(user)) return true;
             const userBranch = user.split('@')[0].toLowerCase();
             const pm = (issue.payment_method || '').toLowerCase();
-            const hasAnyBranchSignature = pm.includes('borella') || pm.includes('maradana') || pm.includes('panchikawatta') || pm.includes('panchikawaththa');
+            const hasAnyBranchSignature = pm.includes('harbour') || pm.includes('central') || pm.includes('airport');
             if (!hasAnyBranchSignature) return true;
-            if (userBranch === 'borella') return pm.includes('borella');
-            if (userBranch === 'maradana') return pm.includes('maradana');
-            if (userBranch === 'panchikawatta' || userBranch === 'panchikawaththa') return pm.includes('panchikawatta') || pm.includes('panchikawaththa');
+            if (userBranch === 'harbour') return pm.includes('harbour');
+            if (userBranch === 'central') return pm.includes('central');
+            if (userBranch === 'airport') return pm.includes('airport');
             return true;
         });
     };
 
     // Determine allowed SBUs based on user
     const getAllowedSbus = () => {
-        if (!user || hasFullAccess(user)) return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
+        if (!user || hasFullAccess(user)) return ['harbour', 'central', 'airport', 'spareparts'];
         if (user === 'spareparts@demo') return ['spareparts'];
-        if (user === 'borella@demo') return ['borella', 'spareparts'];
-        if (user === 'maradana@demo') return ['maradana', 'spareparts'];
-        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') return ['panchikawaththa'];
-        return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
+        if (user === 'harbour@demo') return ['harbour', 'spareparts'];
+        if (user === 'central@demo') return ['central', 'spareparts'];
+        if (user === 'airport@demo') return ['airport'];
+        return ['harbour', 'central', 'airport', 'spareparts'];
     };
 
     const isInvoiceEditable = (managerName) => {
@@ -586,8 +586,8 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
         if (!match) return true;
         const num = parseInt(match[0], 10);
 
-        if (user === 'borella@demo' && num >= 1 && num <= 10) return true;
-        if (user === 'maradana@demo' && num >= 11 && num <= 20) return true;
+        if (user === 'harbour@demo' && num >= 1 && num <= 10) return true;
+        if (user === 'central@demo' && num >= 11 && num <= 20) return true;
         if (user === 'spareparts@demo' && num >= 21 && num <= 30) return true;
 
         return false;
@@ -619,7 +619,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
     };
 
     const allowedSbus = getAllowedSbus();
-    const defaultSbu = allowedSbus.length > 0 ? allowedSbus[0] : 'borella';
+    const defaultSbu = allowedSbus.length > 0 ? allowedSbus[0] : 'harbour';
 
     const getYesterdayDateString = () => {
         const d = new Date();
@@ -665,13 +665,13 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
         if (!managerMatch) return false;
         const num = parseInt(managerMatch[0], 10);
 
-        if (user === 'borella@demo') {
+        if (user === 'harbour@demo') {
             return num >= 1 && num <= 10;
         }
-        if (user === 'maradana@demo') {
+        if (user === 'central@demo') {
             return num >= 11 && num <= 20;
         }
-        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') {
+        if (user === 'airport@demo') {
             return false;
         }
         if (user === 'spareparts@demo') {
@@ -700,8 +700,8 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
     const [historyStartDate, setHistoryStartDate] = useState('');
     const [historyEndDate, setHistoryEndDate] = useState('');
     // New filter state
-    const [historySbuFilter, setHistorySbuFilter] = useState('all');    // all | borella | maradana | panchikawaththa | spareparts
-    const [historyBranchFilter, setHistoryBranchFilter] = useState('all'); // all | borella | maradana | spareparts
+    const [historySbuFilter, setHistorySbuFilter] = useState('all');    // all | harbour | central | airport | spareparts
+    const [historyBranchFilter, setHistoryBranchFilter] = useState('all'); // all | harbour | central | spareparts
     const [historyStatusFilter, setHistoryStatusFilter] = useState('all'); // all | RECONCILED | DISCREPANCY | SETTLED
 
     const [historyCurrentPage, setHistoryCurrentPage] = useState(1);
@@ -1012,9 +1012,9 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
     ];
 
     const sbuOptions = [
-        { value: 'borella', label: 'Borella' },
-        { value: 'maradana', label: 'Maradana' },
-        { value: 'panchikawaththa', label: 'Panchikawaththa' },
+        { value: 'harbour', label: 'Harbour' },
+        { value: 'central', label: 'Central' },
+        { value: 'airport', label: 'Airport' },
         { value: 'spareparts', label: 'Spareparts' }
     ];
 
@@ -1190,7 +1190,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                 const userBranch = user ? user.split('@')[0].toLowerCase() : null;
 
                 // For spareparts SBU: each sub-branch user must only see their own slips.
-                // Filter by uploader_sbu so borella/maradana/spareparts users don't see each other's slips.
+                // Filter by uploader_sbu so harbour/central/spareparts users don't see each other's slips.
                 const slipsToRestore = (restoredSession.uploaded_slips || []).filter(slip => {
                     if (selectedSbu !== 'spareparts') return true; // non-spareparts: always include
                     if (!userBranch || hasFullAccess(user)) return true;
@@ -2489,7 +2489,7 @@ const HistorySession = ({ user, token, showToast, activeTab }) => {
                                                                     if (slip.account_no) {
                                                                         const isTransfer = (slip.account_no.startsWith('To ') || slip.account_no.startsWith('From ')) || (slip.filename && slip.filename.includes('transfer_'));
                                                                         if (!isTransfer) {
-                                                                            const validation = validateAccount(selectedSession.sbu || 'borella', category.toLowerCase(), slip.account_no, allowedAccounts);
+                                                                            const validation = validateAccount(selectedSession.sbu || 'harbour', category.toLowerCase(), slip.account_no, allowedAccounts);
                                                                             if (!validation.isValid) {
                                                                                 categoryWarning = `Account Mismatch: Slip "${slip.filename}" is for ${validation.reason.toLowerCase()}`;
                                                                                 break;

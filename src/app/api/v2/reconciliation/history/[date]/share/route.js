@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 function findSessionIndex(db, dateStr, sbu, auditorId, username) {
   if (auditorId) {
     return db.findIndex(
-      (s) => s.date === dateStr && (s.sbu || 'borella') === sbu && s.auditor_id === auditorId
+      (s) => s.date === dateStr && (s.sbu || 'harbour') === sbu && s.auditor_id === auditorId
     );
   }
   if (sbu === 'spareparts' && username) {
@@ -30,7 +30,7 @@ function findSessionIndex(db, dateStr, sbu, auditorId, username) {
     }
     return db.findIndex((s) => s.date === dateStr && s.sbu === sbu);
   }
-  return db.findIndex((s) => s.date === dateStr && (s.sbu || 'borella') === sbu);
+  return db.findIndex((s) => s.date === dateStr && (s.sbu || 'harbour') === sbu);
 }
 
 export async function POST(request, context) {
@@ -48,7 +48,7 @@ export async function POST(request, context) {
     await ensureDbReady();
     const { date: senderDate } = await context.params;
     const { searchParams } = new URL(request.url);
-    const sbu = searchParams.get('sbu') || 'borella';
+    const sbu = searchParams.get('sbu') || 'harbour';
     const auditorId = searchParams.get('auditor_id') || null;
     const payload = await request.json();
 
@@ -197,7 +197,7 @@ export async function POST(request, context) {
     for (const sSess of [senderSession, receiverSession]) {
       const hasUnresolved = (sSess.issues || []).some((i) => i.status === 'UNRESOLVED');
       const isBalanced = Math.abs(sSess.totals?.variance || 0) <= 0.01;
-      const pendingMismatches = await getPendingMismatches(sSess.date, sSess.sbu || 'borella');
+      const pendingMismatches = await getPendingMismatches(sSess.date, sSess.sbu || 'harbour');
       if (hasUnresolved || pendingMismatches > 0 || !isBalanced) {
         sSess.status = 'DISCREPANCY';
       } else if (sSess.status === 'DISCREPANCY') {

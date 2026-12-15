@@ -11,9 +11,9 @@ Full-stack **Next.js (App Router)** demo of the **Sales Summary Report & Daily R
 ## Demo Accounts (default password: `Demo@2026`)
 | Username | Role | Access |
 |---|---|---|
-| `borella@demo` | `branch_user` | Borella + Borella Spareparts |
-| `maradana@demo` | `branch_user` | Maradana + Maradana Spareparts |
-| `panchikawaththa@demo` | `branch_user` | Panchikawaththa |
+| `harbour@demo` | `branch_user` | Harbour + Harbour Spareparts |
+| `central@demo` | `branch_user` | Central + Central Spareparts |
+| `airport@demo` | `branch_user` | Airport |
 | `spareparts@demo` | `branch_user` | Spareparts division |
 | `accountant@demo` | `accountant` | All branches, discrepancy settlement & surplus transfer |
 | `accountant_higher@demo` | `accountant_higher` | Approver for Handwriting & Cancel queues + surplus transfer |

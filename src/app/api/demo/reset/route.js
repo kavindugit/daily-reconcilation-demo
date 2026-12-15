@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth';
-import { resetDbSeedCache } from '@/lib/db';
+import { markSeedReady, resetDbSeedCache } from '@/lib/db';
 import { seedDemo } from '@/lib/demoSeed';
 import { DEMO_MODE } from '@/lib/demo';
 
@@ -30,7 +30,7 @@ export async function POST(request) {
   try {
     resetDbSeedCache();
     const result = await seedDemo({ reset: true });
-    globalThis.__appDbSeeded = true;
+    markSeedReady();
     return NextResponse.json({
       status: 'ok',
       message: 'Demo database and sample slips have been reset.',

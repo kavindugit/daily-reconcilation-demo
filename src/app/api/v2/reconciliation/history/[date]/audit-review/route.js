@@ -16,7 +16,7 @@ export async function POST(request, context) {
     await ensureDbReady();
     const { date } = await context.params;
     const { searchParams } = new URL(request.url);
-    const sbu = searchParams.get('sbu') || 'borella';
+    const sbu = searchParams.get('sbu') || 'harbour';
 
     const formData = await request.formData();
     const issueId = String(formData.get('issue_id') || '');
@@ -33,7 +33,7 @@ export async function POST(request, context) {
               s.sbu === sbu &&
               (s.issues || []).some((iss) => iss.issue_id === issueId)
           )
-        : db.findIndex((s) => s.date === date && (s.sbu || 'borella') === sbu);
+        : db.findIndex((s) => s.date === date && (s.sbu || 'harbour') === sbu);
 
     if (sessionIdx < 0) {
       return NextResponse.json({ detail: `Session for date '${date}' not found.` }, { status: 404 });

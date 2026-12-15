@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AuthContext } from '../context/AuthContext';
@@ -14,7 +14,17 @@ const navLinks = [{ to: '/sales-summary', label: 'Sales Summary' }];
 const MainLayout = ({ children }) => {
   const { user, role, fullName, logout } = useContext(AuthContext);
   const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
+  const [toolkitBranch, setToolkitBranch] = useState(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const openToolkit = (e) => {
+      setToolkitBranch(e.detail?.branch || null);
+      setDemoDrawerOpen(true);
+    };
+    window.addEventListener('open-demo-toolkit', openToolkit);
+    return () => window.removeEventListener('open-demo-toolkit', openToolkit);
+  }, []);
   const router = useRouter();
 
   const handleLogout = () => {
@@ -25,13 +35,12 @@ const MainLayout = ({ children }) => {
   const getDisplayName = (username) => {
     if (fullName) return fullName;
     switch (username) {
-      case 'borella@demo':
-        return 'Borella Branch';
-      case 'maradana@demo':
-        return 'Maradana Branch';
-      case 'panchikawatta@demo':
-      case 'panchikawaththa@demo':
-        return 'Panchikawaththa Branch';
+      case 'harbour@demo':
+        return 'Harbour Branch';
+      case 'central@demo':
+        return 'Central Branch';
+      case 'airport@demo':
+        return 'Airport Branch';
       case 'spareparts@demo':
         return 'Spare Parts Division';
       case 'accountant@demo':
@@ -68,7 +77,7 @@ const MainLayout = ({ children }) => {
               Demo Mode
             </span>
             <span className="text-slate-300 font-medium">
-              Sales Reconciliation Showcase · Fictional demo data (temp uploads expire after 2h)
+              All data here is made up. Uploads are deleted after 2 hours.
             </span>
           </div>
           <button
@@ -77,7 +86,7 @@ const MainLayout = ({ children }) => {
             className="px-3 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-semibold text-[11px] transition-colors inline-flex items-center gap-1.5 app-focus-ring"
           >
             <FlaskConical size={12} aria-hidden="true" />
-            Sample Slips &amp; Demo Toolkit
+            Sample slips and help
           </button>
         </div>
 
@@ -192,7 +201,7 @@ const MainLayout = ({ children }) => {
         </div>
       </footer>
 
-      <DemoDrawer isOpen={demoDrawerOpen} onClose={() => setDemoDrawerOpen(false)} />
+      <DemoDrawer isOpen={demoDrawerOpen} onClose={() => setDemoDrawerOpen(false)} branch={toolkitBranch} />
     </div>
   );
 };

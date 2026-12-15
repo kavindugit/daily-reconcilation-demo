@@ -12,36 +12,36 @@ import { useSalesAudit } from '../hooks/useSalesAudit';
 import { compressSlipForUpload } from '../utils/imageCompress';
 
 // ALLOWED_ACCOUNTS is loaded dynamically from the backend API on component mount.
-// To add or edit account numbers, update: backend/app/config/allowed_accounts.py
+// To add or edit account numbers, update: src/lib/accounts.js (fictional numbers only)
 
 
 const getSbuLabel = (session) => {
-    const sbu = session.sbu || 'borella';
+    const sbu = session.sbu || 'harbour';
     if (sbu === 'spareparts') {
         const auditor = String(session.auditor_id || '').toLowerCase();
-        if (auditor.includes('borella')) return 'Borella Spareparts';
-        if (auditor.includes('maradana')) return 'Maradana Spareparts';
+        if (auditor.includes('harbour')) return 'Harbour Spareparts';
+        if (auditor.includes('central')) return 'Central Spareparts';
         return 'Spareparts';
     }
-    if (sbu === 'panchikawaththa') return 'Panchikawaththa';
+    if (sbu === 'airport') return 'Airport';
     return sbu.charAt(0).toUpperCase() + sbu.slice(1);
 };
 
 const getSbuBadgeStyle = (session) => {
-    const sbu = session.sbu || 'borella';
+    const sbu = session.sbu || 'harbour';
     const auditor = String(session.auditor_id || '').toLowerCase();
 
     let effectiveSbu = sbu;
     if (sbu === 'spareparts') {
-        if (auditor.includes('borella')) effectiveSbu = 'borella';
-        else if (auditor.includes('maradana')) effectiveSbu = 'maradana';
+        if (auditor.includes('harbour')) effectiveSbu = 'harbour';
+        else if (auditor.includes('central')) effectiveSbu = 'central';
     }
 
-    if (effectiveSbu === 'borella') {
+    if (effectiveSbu === 'harbour') {
         return 'bg-blue-50 text-blue-600 border-blue-100';
-    } else if (effectiveSbu === 'maradana') {
+    } else if (effectiveSbu === 'central') {
         return 'bg-amber-50 text-amber-700 border-amber-100';
-    } else if (effectiveSbu === 'panchikawaththa' || effectiveSbu === 'panchikawatta') {
+    } else if (effectiveSbu === 'airport') {
         return 'bg-neutral-100 text-neutral-700 border-neutral-200';
     }
     return 'bg-rose-50 text-rose-600 border-rose-100';
@@ -49,7 +49,7 @@ const getSbuBadgeStyle = (session) => {
 
 const validateAccount = (sbu, methodId, extractedAcc, allowedAccounts) => {
     const normalizedMethod = methodId.startsWith('credit_') ? 'credit' : (methodId.startsWith('cancel_') ? 'cancel' : methodId);
-    const branchAccounts = (allowedAccounts || {})[sbu?.toLowerCase() || 'borella'];
+    const branchAccounts = (allowedAccounts || {})[sbu?.toLowerCase() || 'harbour'];
     if (!branchAccounts) return { isValid: true, allowed: [] };
     const allowed = branchAccounts[normalizedMethod] || [];
     if (!allowed || allowed.length === 0) return { isValid: true, allowed: [] };
@@ -320,7 +320,7 @@ const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, 
                     </button>
                 </div>
 
-                {methodId && currentItem && (allowedAccounts[selectedSbu || 'borella']?.[methodId.startsWith('credit_') ? 'credit' : (methodId.startsWith('cancel_') ? 'cancel' : methodId)] !== undefined) && (
+                {methodId && currentItem && (allowedAccounts[selectedSbu || 'harbour']?.[methodId.startsWith('credit_') ? 'credit' : (methodId.startsWith('cancel_') ? 'cancel' : methodId)] !== undefined) && (
                     <div className="mt-4 px-6 py-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center gap-2.5 pointer-events-auto max-w-md text-center text-xs">
                         {(() => {
                             const isTransfer = (currentItem.accountNo && (currentItem.accountNo.startsWith('To ') || currentItem.accountNo.startsWith('From '))) || (currentItem.file?.name && currentItem.file.name.includes('transfer_'));
@@ -443,7 +443,7 @@ const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApp
                     )}
                     {slip.account_no && slip.payment_method && (() => {
                         const normMethod = slip.payment_method.toLowerCase();
-                        return (allowedAccounts[selectedSbu || 'borella']?.[normMethod.startsWith('credit_') ? 'credit' : (normMethod.startsWith('cancel_') ? 'cancel' : normMethod)]) !== undefined;
+                        return (allowedAccounts[selectedSbu || 'harbour']?.[normMethod.startsWith('credit_') ? 'credit' : (normMethod.startsWith('cancel_') ? 'cancel' : normMethod)]) !== undefined;
                     })() && (
                             <div className="mt-2 px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2.5 text-center text-xs">
                                 {(() => {
@@ -560,23 +560,23 @@ const SalesSummaryReport = () => {
             if (!user || hasFullAccess(user) || user === 'spareparts@demo') return true;
             const userBranch = user.split('@')[0].toLowerCase();
             const pm = (issue.payment_method || '').toLowerCase();
-            const hasAnyBranchSignature = pm.includes('borella') || pm.includes('maradana') || pm.includes('panchikawatta') || pm.includes('panchikawaththa');
+            const hasAnyBranchSignature = pm.includes('harbour') || pm.includes('central') || pm.includes('airport');
             if (!hasAnyBranchSignature) return true;
-            if (userBranch === 'borella') return pm.includes('borella');
-            if (userBranch === 'maradana') return pm.includes('maradana');
-            if (userBranch === 'panchikawatta' || userBranch === 'panchikawaththa') return pm.includes('panchikawatta') || pm.includes('panchikawaththa');
+            if (userBranch === 'harbour') return pm.includes('harbour');
+            if (userBranch === 'central') return pm.includes('central');
+            if (userBranch === 'airport') return pm.includes('airport');
             return true;
         });
     };
 
     // Determine allowed SBUs based on user
     const getAllowedSbus = () => {
-        if (!user || hasFullAccess(user)) return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
+        if (!user || hasFullAccess(user)) return ['harbour', 'central', 'airport', 'spareparts'];
         if (user === 'spareparts@demo') return ['spareparts'];
-        if (user === 'borella@demo') return ['borella', 'spareparts'];
-        if (user === 'maradana@demo') return ['maradana', 'spareparts'];
-        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') return ['panchikawaththa'];
-        return ['borella', 'maradana', 'panchikawaththa', 'spareparts'];
+        if (user === 'harbour@demo') return ['harbour', 'spareparts'];
+        if (user === 'central@demo') return ['central', 'spareparts'];
+        if (user === 'airport@demo') return ['airport'];
+        return ['harbour', 'central', 'airport', 'spareparts'];
     };
 
     const isInvoiceEditable = (managerName) => {
@@ -589,8 +589,8 @@ const SalesSummaryReport = () => {
         if (!match) return true;
         const num = parseInt(match[0], 10);
 
-        if (user === 'borella@demo' && num >= 1 && num <= 10) return true;
-        if (user === 'maradana@demo' && num >= 11 && num <= 20) return true;
+        if (user === 'harbour@demo' && num >= 1 && num <= 10) return true;
+        if (user === 'central@demo' && num >= 11 && num <= 20) return true;
         if (user === 'spareparts@demo' && num >= 21 && num <= 30) return true;
 
         return false;
@@ -622,7 +622,7 @@ const SalesSummaryReport = () => {
     };
 
     const allowedSbus = getAllowedSbus();
-    const defaultSbu = allowedSbus.length > 0 ? allowedSbus[0] : 'borella';
+    const defaultSbu = allowedSbus.length > 0 ? allowedSbus[0] : 'harbour';
 
     const getYesterdayDateString = () => {
         const d = new Date();
@@ -653,6 +653,8 @@ const SalesSummaryReport = () => {
     const [isLocked, setIsLocked] = useState(false);
     const [allowedAccounts, setAllowedAccounts] = useState({});
     const currentLoadedDateRef = useRef(null);
+    const [demoSamples, setDemoSamples] = useState([]);
+    const autoLoadedRef = useRef(false);
 
     // Fetch the authorized account numbers from the backend central config on mount
     useEffect(() => {
@@ -684,13 +686,13 @@ const SalesSummaryReport = () => {
         if (!managerMatch) return false;
         const num = parseInt(managerMatch[0], 10);
 
-        if (user === 'borella@demo') {
+        if (user === 'harbour@demo') {
             return num >= 1 && num <= 10;
         }
-        if (user === 'maradana@demo') {
+        if (user === 'central@demo') {
             return num >= 11 && num <= 20;
         }
-        if (user === 'panchikawaththa@demo' || user === 'panchikawatta@demo') {
+        if (user === 'airport@demo') {
             return false;
         }
         if (user === 'spareparts@demo') {
@@ -700,7 +702,7 @@ const SalesSummaryReport = () => {
     };
 
     // Reconciliation History State
-    const [activeTab, setActiveTab] = useState(isAdminRole(user) ? 'history' : 'reconciliation'); // 'reconciliation' or 'history'
+    const [activeTab, setActiveTab] = useState(hasFullAccess(user) ? 'history' : 'reconciliation'); // 'reconciliation' or 'history'
     const [history, setHistory] = useState([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
     const getFormattedDateString = (date) => {
@@ -724,6 +726,16 @@ const SalesSummaryReport = () => {
 
     useEffect(() => {
         const fetchDateSetting = async () => {
+            // The practice day comes from the server, so it is right in every time zone
+            let openDay = getYesterdayDateString();
+            try {
+                const infoRes = await fetch('/api/demo/info');
+                const info = infoRes.ok ? await infoRes.json() : null;
+                if (info?.open_date) openDay = info.open_date;
+                setDemoSamples(info?.samples || []);
+            } catch {
+                // keep yesterday's date
+            }
             try {
                 const settingsRes = await fetch('/api/system-settings');
                 if (settingsRes.ok) {
@@ -732,21 +744,21 @@ const SalesSummaryReport = () => {
                         setCutoffTimeStr(settingsData.email_trigger_time);
                     }
                     if (settingsData.auto_set_yesterday_date !== false) {
-                        setSelectedDate(getYesterdayDateString());
+                        setSelectedDate(openDay);
                         setIsAutoDateEnforced(true);
                     } else {
                         setIsAutoDateEnforced(false);
-                        _setSelectedDate(getYesterdayDateString());
+                        _setSelectedDate(openDay);
                     }
                 } else {
                     // Fallback to true if API fails
-                    setSelectedDate(getYesterdayDateString());
+                    setSelectedDate(openDay);
                     setIsAutoDateEnforced(true);
                 }
             } catch (error) {
                 console.error("Error fetching date setting:", error);
                 // Fallback to true if API fails
-                setSelectedDate(getYesterdayDateString());
+                setSelectedDate(openDay);
                 setIsAutoDateEnforced(true);
             }
         };
@@ -759,19 +771,6 @@ const SalesSummaryReport = () => {
     const [previewSlip, setPreviewSlip] = useState(null);
     const [isSettlementLoading, setIsSettlementLoading] = useState(false);
     const [settlementFiles, setSettlementFiles] = useState({});
-
-    useEffect(() => {
-        if (selectedSession) {
-            const initial = {};
-            (selectedSession.breakdown || []).forEach(inv => {
-                initial[inv.invoice_id] = { ...(inv.allocations || {}) };
-            });
-            (selectedSession.spareparts_breakdown || []).forEach(inv => {
-                initial[inv.invoice_id] = { ...(inv.allocations || {}) };
-            });
-            setHistoryPayments(initial);
-        }
-    }, [selectedSession]);
 
     const fetchHistory = async () => {
         setLoadingHistory(true);
@@ -1010,9 +1009,9 @@ const SalesSummaryReport = () => {
     ];
 
     const sbuOptions = [
-        { value: 'borella', label: 'Borella' },
-        { value: 'maradana', label: 'Maradana' },
-        { value: 'panchikawaththa', label: 'Panchikawaththa' },
+        { value: 'harbour', label: 'Harbour' },
+        { value: 'central', label: 'Central' },
+        { value: 'airport', label: 'Airport' },
         { value: 'spareparts', label: 'Spareparts' }
     ];
 
@@ -1062,9 +1061,6 @@ const SalesSummaryReport = () => {
                         setActiveTab('history');
                         
                         // Fetch the surrounding history to populate the sidebar list
-                        setHistoryStartDate('');
-                        setHistoryEndDate('');
-                        
                         try {
                             setLoadingHistory(true);
                             const response = await fetch(`/api/v2/reconciliation/history?sbu=all`);
@@ -1110,7 +1106,7 @@ const SalesSummaryReport = () => {
                     showToast('System Notice: No transaction records found for the selected date.', 'error');
                     throw new Error('No invoices found for this date.');
                 }
-                showToast('Network Failure: Unable to establish connection with ERP backend.', 'error');
+                showToast('The sales for this day did not load. Please try again.', 'error');
                 throw new Error('Failed to fetch data from server.');
             }
             const data = await response.json();
@@ -1189,8 +1185,8 @@ const SalesSummaryReport = () => {
                                     const match = managerName.match(/\d+/);
                                     if (match) {
                                         const num = parseInt(match[0], 10);
-                                        if (userBranch === 'borella' && num >= 1 && num <= 10) isOwnBranch = true;
-                                        else if (userBranch === 'maradana' && num >= 11 && num <= 20) isOwnBranch = true;
+                                        if (userBranch === 'harbour' && num >= 1 && num <= 10) isOwnBranch = true;
+                                        else if (userBranch === 'central' && num >= 11 && num <= 20) isOwnBranch = true;
                                         else if (userBranch === 'spareparts' && num >= 21 && num <= 30) isOwnBranch = true;
                                     }
                                     // For own-branch rows: only restore if local state is all-zero (prefer local edits).
@@ -1330,6 +1326,34 @@ const SalesSummaryReport = () => {
             setIsLoading(false);
             isInitialLoadDone.current = true;
         }
+    };
+
+    // A branch user sees the practice day straight away, without pressing Load Data
+    useEffect(() => {
+        if (autoLoadedRef.current || !selectedDate || hasFullAccess(user)) return;
+        autoLoadedRef.current = true;
+        handleLoadInvoices();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedDate]);
+
+    const practiceAmounts = Object.assign(
+        {},
+        ...demoSamples
+            .filter(s => s.sbu === selectedSbu && s.date === selectedDate)
+            .map(s => s.allocations || {})
+    );
+    const hasPracticeAmounts = invoices.some(inv => practiceAmounts[inv.invoice_id]);
+
+    const fillPracticeAmounts = () => {
+        const filled = { ...payments };
+        invoices.forEach(inv => {
+            if (practiceAmounts[inv.invoice_id] && isRowEditable(inv)) {
+                filled[inv.invoice_id] = { ...practiceAmounts[inv.invoice_id] };
+            }
+        });
+        setPayments(filled);
+        localStorage.setItem(`draft_payments_${selectedDate}_${selectedSbu}`, JSON.stringify(filled));
+        showToast('Amounts filled in. Now press Submit for Audit.', 'success');
     };
 
     const handlePaymentChange = (invoiceId, method, value) => {
@@ -1976,56 +2000,6 @@ const SalesSummaryReport = () => {
     };
 
 
-    const handleHistoryEditSubmit = async () => {
-        setIsHistorySaving(true);
-        const breakdownPayload = (selectedSession.breakdown || []).map(inv => ({
-            invoice_id: inv.invoice_id,
-            customer: inv.customer || "CASH CUSTOMER",
-            total_amount: inv.total_amount,
-            manager_name: inv.manager_name || null,
-            allocations: {
-                cash: parseFloat(historyPayments[inv.invoice_id]?.cash) || 0,
-                card: parseFloat(historyPayments[inv.invoice_id]?.card) || 0,
-                amex: parseFloat(historyPayments[inv.invoice_id]?.amex) || 0,
-                credit: parseFloat(historyPayments[inv.invoice_id]?.credit) || 0,
-                driver_commission: parseFloat(historyPayments[inv.invoice_id]?.driver_commission) || 0,
-                cancel: parseFloat(historyPayments[inv.invoice_id]?.cancel) || 0
-            }
-        }));
-
-        try {
-            const response = await fetch(`/api/v2/reconciliation/commit`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    date: selectedSession.date,
-                    breakdown: breakdownPayload,
-                    uploaded_slips: selectedSession.uploaded_slips,
-                    sbu: selectedSession.sbu,
-                    auditor_id: user,
-                    is_draft: false,
-                    is_history_edit: true,
-                    submission_status: 'SUBMITTED'
-                })
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'Failed to save history edits.');
-            }
-
-            const updatedSession = await response.json();
-            setSelectedSession(updatedSession);
-            showToast('History table edits saved successfully.', 'success');
-            fetchHistory();
-        } catch (err) {
-            console.error("History edit error:", err);
-            showToast(err.message, 'error');
-        } finally {
-            setIsHistorySaving(false);
-        }
-    };
-
     const generateReport = () => {
         const ledgerTotals = {};
         const ocrTotalsMap = {};
@@ -2232,6 +2206,32 @@ const SalesSummaryReport = () => {
                     {invoices.length > 0 ? (
                         <div className="flex flex-col gap-8">
                             <div className="space-y-4">
+                                {hasPracticeAmounts && !isSubmitted && !isLocked && (
+                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
+                                        <div>
+                                            <h3 className="text-sm font-bold text-slate-900">This is a practice day</h3>
+                                            <p className="text-sm text-slate-700 mt-0.5 max-w-2xl leading-relaxed">
+                                                Fill in the amounts with one click, press Submit for Audit, then upload the sample slips. The system reads them and compares the totals.
+                                            </p>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={fillPracticeAmounts}
+                                                className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold app-focus-ring"
+                                            >
+                                                Fill in the amounts
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => window.dispatchEvent(new CustomEvent('open-demo-toolkit', { detail: { branch: selectedSbu === 'spareparts' ? `sp_${String(user || '').split('@')[0]}` : selectedSbu } }))}
+                                                className="px-4 py-2.5 rounded-lg border border-blue-600 bg-white hover:bg-blue-100 text-blue-700 text-sm font-semibold app-focus-ring"
+                                            >
+                                                Get the sample slips
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
                                 <div className="erp-panel overflow-hidden">
                                     <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200 flex justify-between items-center">
                                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Daily Transaction Breakdown</h3>
@@ -2538,8 +2538,8 @@ const SalesSummaryReport = () => {
                                     <div className="w-14 h-14 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-500 mb-4">
                                         <FileText size={24} aria-hidden="true" />
                                     </div>
-                                    <h2 className="text-sm font-black text-neutral-900 uppercase tracking-widest mb-2">Initialize Reconciliation</h2>
-                                    <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto leading-relaxed">System state ready. Select a date or switch branches to synchronize the local ledger with the transaction server.</p>
+                                    <h2 className="text-sm font-black text-neutral-900 uppercase tracking-widest mb-2">Choose a day to check</h2>
+                                    <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto leading-relaxed">Pick a date and a branch above, then press Load Data.</p>
                                 </div>
                             </div>
                         )

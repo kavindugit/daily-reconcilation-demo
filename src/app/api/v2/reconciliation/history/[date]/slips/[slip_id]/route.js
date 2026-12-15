@@ -12,7 +12,7 @@ export async function DELETE(request, context) {
     await ensureDbReady();
     const { date, slip_id: slipId } = await context.params;
     const { searchParams } = new URL(request.url);
-    const sbu = searchParams.get('sbu') || 'borella';
+    const sbu = searchParams.get('sbu') || 'harbour';
 
     const db = await loadSessions();
     const sessionIdx =
@@ -23,7 +23,7 @@ export async function DELETE(request, context) {
               s.sbu === sbu &&
               (s.uploaded_slips || []).some((sl) => sl.slip_id === slipId)
           )
-        : db.findIndex((s) => s.date === date && (s.sbu || 'borella') === sbu);
+        : db.findIndex((s) => s.date === date && (s.sbu || 'harbour') === sbu);
 
     if (sessionIdx < 0) {
       return NextResponse.json(
@@ -52,7 +52,7 @@ export async function DELETE(request, context) {
         const isOut = slipId.startsWith('transfer-out-');
         const linkedSlipId = isOut ? `transfer-in-${txId}-${method}` : `transfer-out-${txId}-${method}`;
         const linkedDate = String(primarySlip.account_no || '').replace(isOut ? 'To ' : 'From ', '').trim();
-        const linkedSession = db.find((s) => s.date === linkedDate && (s.sbu || 'borella') === sbu);
+        const linkedSession = db.find((s) => s.date === linkedDate && (s.sbu || 'harbour') === sbu);
         const linkedSlip = linkedSession?.uploaded_slips?.find((s) => s.slip_id === linkedSlipId);
         if (linkedSession && linkedSlip) {
           sessionsToUpdate.push([linkedSession, linkedSlipId, linkedSlip]);
@@ -146,7 +146,7 @@ export async function DELETE(request, context) {
       const isBalanced = Math.abs(currentSession.totals.variance || 0) <= 0.01;
       const pendingMismatches = await getPendingMismatches(
         currentSession.date,
-        currentSession.sbu || 'borella'
+        currentSession.sbu || 'harbour'
       );
 
       if (allResolved && isBalanced && pendingMismatches === 0) {

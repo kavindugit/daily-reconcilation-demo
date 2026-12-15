@@ -137,19 +137,19 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
                      const mgr = (tx.manager_name || '').toLowerCase();
                      
                      let branch = 'all';
-                     if (usr.includes('borella')) branch = 'borella';
-                     else if (usr.includes('maradana')) branch = 'maradana';
+                     if (usr.includes('harbour')) branch = 'harbour';
+                     else if (usr.includes('central')) branch = 'central';
                      else if (usr.includes('spareparts')) branch = 'spareparts';
-                     else if (usr.includes('panchikawatta') || usr.includes('panchikawaththa')) branch = 'panchikawaththa';
+                     else if (usr.includes('airport')) branch = 'airport';
                      
                      if (branch !== 'all') {
                          const match = mgr.match(/\d+/);
                          if (match) {
                              const num = parseInt(match[0], 10);
-                             if (branch === 'borella' && (num < 1 || num > 10)) isScope = false;
-                             else if (branch === 'maradana' && (num < 11 || num > 20)) isScope = false;
+                             if (branch === 'harbour' && (num < 1 || num > 10)) isScope = false;
+                             else if (branch === 'central' && (num < 11 || num > 20)) isScope = false;
                              else if (branch === 'spareparts' && (num < 21 || num > 30)) isScope = false;
-                             // Panchikawatta currently has no distinct numbered manager range in the fallback logic.
+                             // Airport currently has no distinct numbered manager range in the fallback logic.
                          }
                      }
                 }

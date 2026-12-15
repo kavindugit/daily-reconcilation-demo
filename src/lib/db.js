@@ -3,6 +3,39 @@ import { SCHEMA_SQL } from './schema';
 
 const DEMO_SEED_ADVISORY_LOCK_ID = 8842101;
 
+/** Raise this whenever seeded names, accounts or figures change, so the live data is rebuilt once. */
+export const SEED_VERSION = 2;
+const FRESH_CHECK_MS = 10 * 60 * 1000;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function seedIsWarm() {
+  return Boolean(
+    globalThis.__appDbSeeded && Date.now() - (globalThis.__appSeedCheckedAt || 0) < FRESH_CHECK_MS
+  );
+}
+
+export function markSeedReady() {
+  globalThis.__appDbSeeded = true;
+  globalThis.__appSeedCheckedAt = Date.now();
+}
+
+/** True when the sample data exists, matches this version of the code and its open day is yesterday. */
+async function seedIsCurrent(db) {
+  const { rows } = await db.query(
+    `SELECT data FROM demo_files WHERE path = 'demo_samples/manifest.json' LIMIT 1`
+  );
+  if (!rows[0]?.data) return false;
+  try {
+    const manifest = JSON.parse(Buffer.from(rows[0].data).toString('utf-8'));
+    if (manifest.seed_version !== SEED_VERSION) return false;
+    const openDay = Date.parse(`${manifest.open_date}T00:00:00+05:30`);
+    return (Date.now() - openDay) / 86400000 < 2;
+  } catch {
+    return false;
+  }
+}
+
 function getConnectionString() {
   const url =
     process.env.DATABASE_URL ||
@@ -58,7 +91,7 @@ export async function query(text, params = []) {
  * Safe under concurrent Vercel serverless cold starts via a Postgres advisory lock.
  */
 export async function ensureDbReady({ skipSeed = false } = {}) {
-  if (globalThis.__appDbInitialized && (skipSeed || globalThis.__appDbSeeded)) {
+  if (globalThis.__appDbInitialized && (skipSeed || seedIsWarm())) {
     return;
   }
 
@@ -93,38 +126,29 @@ export async function ensureDbReady({ skipSeed = false } = {}) {
 
   await globalThis.__appDbInitPromise;
 
-  if (skipSeed || globalThis.__appDbSeeded) return;
+  if (skipSeed || seedIsWarm()) return;
 
   if (!globalThis.__appSeedPromise) {
     globalThis.__appSeedPromise = (async () => {
       const pool = getPool();
-      const [uRes, sRes, sessRes] = await Promise.all([
-        pool.query(`SELECT 1 FROM users WHERE username = 'admin@demo' LIMIT 1`),
-        pool.query(`SELECT 1 FROM demo_sales_invoices LIMIT 1`),
-        pool.query(`SELECT 1 FROM sales_reconciliation_sessions LIMIT 1`),
-      ]);
-      if (uRes.rowCount > 0 && sRes.rowCount > 0 && sessRes.rowCount > 0) {
-        globalThis.__appDbSeeded = true;
+      if (await seedIsCurrent(pool)) {
+        markSeedReady();
         return;
       }
 
-      // Serialize first-boot seeding across concurrent lambdas using a session advisory lock
+      // One instance rebuilds the data. The others wait for it to finish.
       const client = await pool.connect();
+      let locked = false;
       try {
         const lockRes = await client.query(`SELECT pg_try_advisory_lock($1) AS locked`, [
           DEMO_SEED_ADVISORY_LOCK_ID,
         ]);
-        if (lockRes.rows[0]?.locked) {
+        locked = Boolean(lockRes.rows[0]?.locked);
+        if (locked) {
           try {
-            // Re-check once lock is acquired
-            const recheck = await client.query(
-              `SELECT
-                 (SELECT COUNT(*) FROM users WHERE username = 'admin@demo') AS u,
-                 (SELECT COUNT(*) FROM sales_reconciliation_sessions) AS s`
-            );
-            if (Number(recheck.rows[0].u) === 0 || Number(recheck.rows[0].s) === 0) {
+            if (!(await seedIsCurrent(client))) {
               const { seedDemo } = await import('./demoSeed');
-              await seedDemo({ reset: Number(recheck.rows[0].u) > 0 || Number(recheck.rows[0].s) > 0 });
+              await seedDemo({ reset: true });
             }
           } finally {
             await client.query(`SELECT pg_advisory_unlock($1)`, [DEMO_SEED_ADVISORY_LOCK_ID]);
@@ -134,10 +158,13 @@ export async function ensureDbReady({ skipSeed = false } = {}) {
         client.release();
       }
 
-      globalThis.__appDbSeeded = true;
-    })().catch((err) => {
+      if (!locked) {
+        for (let i = 0; i < 20 && !(await seedIsCurrent(pool)); i++) await sleep(1500);
+      }
+
+      markSeedReady();
+    })().finally(() => {
       globalThis.__appSeedPromise = null;
-      throw err;
     });
   }
 

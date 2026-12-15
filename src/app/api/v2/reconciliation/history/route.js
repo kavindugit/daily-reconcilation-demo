@@ -36,7 +36,7 @@ export async function GET(request) {
     let filtered = db.filter((s) => s.status !== 'DRAFT');
 
     filtered = filtered.filter((session) => {
-      const sessSbu = session.sbu || 'borella';
+      const sessSbu = session.sbu || 'harbour';
       const sessDate = session.date || '';
       const sessStatus = session.status || '';
       const sessAuditor = String(session.auditor_id || '').toLowerCase();
@@ -45,22 +45,22 @@ export async function GET(request) {
       // RBAC
       if (user && !isAdmin) {
         const u = user.toLowerCase();
-        if (u === 'borella@demo') {
+        if (u === 'harbour@demo') {
           if (
-            sessSbu !== 'borella' &&
-            !(sessSbu === 'spareparts' && (submittedBranches.includes('borella') || sessAuditor.includes('borella')))
+            sessSbu !== 'harbour' &&
+            !(sessSbu === 'spareparts' && (submittedBranches.includes('harbour') || sessAuditor.includes('harbour')))
           ) {
             return false;
           }
-        } else if (u === 'maradana@demo') {
+        } else if (u === 'central@demo') {
           if (
-            sessSbu !== 'maradana' &&
-            !(sessSbu === 'spareparts' && (submittedBranches.includes('maradana') || sessAuditor.includes('maradana')))
+            sessSbu !== 'central' &&
+            !(sessSbu === 'spareparts' && (submittedBranches.includes('central') || sessAuditor.includes('central')))
           ) {
             return false;
           }
-        } else if (u === 'panchikawaththa@demo' || u === 'panchikawatta@demo') {
-          if (sessSbu !== 'panchikawaththa') return false;
+        } else if (u === 'airport@demo') {
+          if (sessSbu !== 'airport') return false;
         } else if (u === 'spareparts@demo') {
           if (
             sessSbu !== 'spareparts' ||

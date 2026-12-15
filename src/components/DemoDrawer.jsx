@@ -23,17 +23,21 @@ const METHOD_LABELS = {
   cancel: 'Cancellation',
 };
 
-const DemoDrawer = ({ isOpen, onClose }) => {
+const DemoDrawer = ({ isOpen, onClose, branch }) => {
   const { token, role } = useContext(AuthContext);
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState('borella');
+  const [selectedBranch, setSelectedBranch] = useState('harbour');
   const [activeTab, setActiveTab] = useState('samples');
   const [resetting, setResetting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetMsg, setResetMsg] = useState(null);
 
   const canReset = role === 'admin' || role === 'superadmin';
+
+  useEffect(() => {
+    if (isOpen && branch) setSelectedBranch(branch);
+  }, [isOpen, branch]);
 
   useEffect(() => {
     if (!isOpen) return;

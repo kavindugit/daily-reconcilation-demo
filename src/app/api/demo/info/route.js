@@ -5,6 +5,7 @@ import { DEMO_ACCOUNTS, DEMO_MODE, DEMO_PASSWORD, colomboTodayStr } from '@/lib/
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function GET() {
   if (!DEMO_MODE) {

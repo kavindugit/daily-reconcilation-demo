@@ -84,9 +84,9 @@ const HistoryFilterBar = ({
               className={selectBase}
             >
               <option value="all">All SBUs</option>
-              <option value="borella">Borella</option>
-              <option value="maradana">Maradana</option>
-              <option value="panchikawaththa">Panchikawaththa</option>
+              <option value="harbour">Harbour</option>
+              <option value="central">Central</option>
+              <option value="airport">Airport</option>
               <option value="spareparts">Spareparts</option>
             </select>
           </div>
@@ -105,8 +105,8 @@ const HistoryFilterBar = ({
               className={selectBase}
             >
               <option value="all">All Branches</option>
-              <option value="borella">Borella</option>
-              <option value="maradana">Maradana</option>
+              <option value="harbour">Harbour</option>
+              <option value="central">Central</option>
               <option value="spareparts">Spareparts (Division)</option>
             </select>
           </div>

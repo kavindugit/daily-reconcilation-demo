@@ -27,17 +27,17 @@ export function getManagerBranch(managerName) {
   const m = String(managerName).match(/\d+/);
   if (!m) return null;
   const num = parseInt(m[0], 10);
-  if (num >= 1 && num <= 10) return 'borella';
-  if (num >= 11 && num <= 20) return 'maradana';
+  if (num >= 1 && num <= 10) return 'harbour';
+  if (num >= 11 && num <= 20) return 'central';
   if (num >= 21 && num <= 30) return 'spareparts';
   return null;
 }
 
 export function resolveBranchFromText(text) {
   const s = String(text || '').toLowerCase();
-  if (s.includes('borella')) return 'borella';
-  if (s.includes('maradana')) return 'maradana';
-  if (s.includes('panchikawatta') || s.includes('panchikawaththa')) return 'panchikawaththa';
+  if (s.includes('harbour')) return 'harbour';
+  if (s.includes('central')) return 'central';
+  if (s.includes('airport')) return 'airport';
   if (s.includes('spareparts')) return 'spareparts';
   return null;
 }
@@ -46,20 +46,19 @@ export function matchesBranchAuditor(branch, auditorId) {
   const aud = String(auditorId || '').toLowerCase();
   if (!branch) return false;
   if (aud.includes(branch)) return true;
-  if (branch === 'panchikawaththa' && aud.includes('panchikawatta')) return true;
   return false;
 }
 
 export function sessionDbKey(record) {
   const date = record.date;
-  const sbu = record.sbu || 'borella';
+  const sbu = record.sbu || 'harbour';
   if (sbu === 'spareparts') {
     const submitted = Array.isArray(record.submitted_branches) ? record.submitted_branches : [];
     let branch = 'all';
-    if (submitted.includes('borella')) branch = 'borella';
-    else if (submitted.includes('maradana')) branch = 'maradana';
-    else if (submitted.includes('panchikawaththa') || submitted.includes('panchikawatta'))
-      branch = 'panchikawaththa';
+    if (submitted.includes('harbour')) branch = 'harbour';
+    else if (submitted.includes('central')) branch = 'central';
+    else if (submitted.includes('airport'))
+      branch = 'airport';
     else if (submitted.includes('spareparts')) branch = 'spareparts';
     else {
       branch = resolveBranchFromText(record.auditor_id) || 'all';
@@ -77,7 +76,7 @@ export async function loadSessions() {
 export async function saveSession(record) {
   if (!record || !record.date) return;
   const date = record.date;
-  const sbu = record.sbu || 'borella';
+  const sbu = record.sbu || 'harbour';
   const dbKey = sessionDbKey(record);
 
   const existing = await query(

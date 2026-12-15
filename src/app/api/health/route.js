@@ -4,12 +4,14 @@ import { purgeExpiredFiles } from '@/lib/files';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function GET() {
   const start = Date.now();
   const nowIso = new Date().toISOString();
   try {
-    await ensureDbReady({ skipSeed: true });
+    // The daily Vercel cron calls this, so it also keeps the sample data recent
+    await ensureDbReady();
     await query('SELECT 1');
     const purged = await purgeExpiredFiles({ force: true });
     return NextResponse.json({

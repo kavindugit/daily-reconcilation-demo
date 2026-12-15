@@ -10,8 +10,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: 'AutoLedger | Daily Sales Reconciliation Demo',
-  description: 'Daily Sales Summary & Reconciliation Platform Demo',
+  title: 'AutoLedger live demo: daily branch sales checks',
+  description: 'Try AutoLedger with made-up data. Branches enter daily sales and upload bank slips, AI reads the slips, and the accountant sees any shortage.',
   icons: {
     icon: '/favicon.svg',
   },
