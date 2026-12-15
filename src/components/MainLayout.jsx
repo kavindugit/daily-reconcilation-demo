@@ -187,16 +187,8 @@ const MainLayout = ({ children }) => {
       </main>
 
       <footer className="bg-white border-t border-slate-200/90 py-4">
-        <div className="flex flex-col items-center justify-center gap-1.5 text-[10px] text-slate-400 font-semibold uppercase tracking-widest">
+        <div className="flex flex-col items-center justify-center text-[10px] text-slate-400 font-semibold uppercase tracking-widest">
           <span>&copy; {new Date().getFullYear()} AutoLedger Demo. All Rights Reserved.</span>
-          <div className="flex items-center gap-1.5">
-            <span>Powered by</span>
-            <img
-              src="/sltmobitel_logo.svg"
-              alt="SLTMobitel"
-              className="h-4 w-auto object-contain opacity-70 hover:opacity-100 transition-opacity"
-            />
-          </div>
         </div>
       </footer>
 
