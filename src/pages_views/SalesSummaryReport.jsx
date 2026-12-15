@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useRef, useEffect, useContext } from 'react';
 import { hasFullAccess, isAdminRole } from '../utils/permissions';
