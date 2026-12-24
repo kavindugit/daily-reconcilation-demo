@@ -1,25 +1,16 @@
 'use client';
 
 import React, { useEffect, useState, useContext } from 'react';
-import {
-  X,
-  Download,
-  FileText,
-  RefreshCw,
-  FlaskConical,
-  Users,
-  CheckCircle2,
-  AlertCircle,
-  ExternalLink,
-} from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
+import { formatDay, money } from '../utils/format';
+import { Field, Good, Problem, Tabs, Window, Working } from './ui';
 
 const METHOD_LABELS = {
-  cash: 'Cash Deposit',
-  card: 'Card Settlement',
-  amex: 'AMEX Settlement',
-  credit: 'Credit Bill',
-  driver_commission: 'Driver Commission',
+  cash: 'Cash deposit',
+  card: 'Card settlement',
+  amex: 'AMEX settlement',
+  credit: 'Credit bill',
+  driver_commission: 'Driver commission',
   cancel: 'Cancellation',
 };
 
@@ -64,7 +55,8 @@ const DemoDrawer = ({ isOpen, onClose, branch }) => {
 
   if (!isOpen) return null;
 
-  const activeSample = (info?.samples || []).find((s) => s.key === selectedBranch) || info?.samples?.[0];
+  const samples = info?.samples || [];
+  const activeSample = samples.find((s) => s.key === selectedBranch) || samples[0];
 
   const handleReset = async () => {
     if (!confirmReset) {
@@ -80,254 +72,141 @@ const DemoDrawer = ({ isOpen, onClose, branch }) => {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setResetMsg({ type: 'error', text: data.detail || 'Failed to reset demo data.' });
+        setResetMsg({ type: 'error', text: data.detail || 'The demo data was not reset. Please try again.' });
       } else {
-        setResetMsg({ type: 'ok', text: 'Demo data reset complete. Reloading...' });
+        setResetMsg({ type: 'ok', text: 'Demo data reset. Loading it again.' });
         setTimeout(() => window.location.reload(), 900);
       }
     } catch {
-      setResetMsg({ type: 'error', text: 'Network error while resetting demo data.' });
+      setResetMsg({ type: 'error', text: 'The demo data was not reset. Please check your connection.' });
     } finally {
       setResetting(false);
       setConfirmReset(false);
     }
   };
 
-  return (
-    <div
-      className="fixed inset-0 z-[100] bg-neutral-950/60 backdrop-blur-[2px] flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Demo Sample Slips and Guide"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-xl border border-neutral-200 shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+  const resetPanel = canReset && (
+    <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+      <div className="min-w-0 flex-1 basis-52 text-soft">
+        {resetMsg?.type === 'ok' && <Good>{resetMsg.text}</Good>}
+        {resetMsg?.type === 'error' && <Problem>{resetMsg.text}</Problem>}
+        {!resetMsg && (confirmReset ? 'This clears what every visitor has entered.' : 'Put the made-up data back as it was.')}
+      </div>
+      <button
+        type="button"
+        disabled={resetting}
+        onClick={handleReset}
+        className={`btn max-sm:w-full ${confirmReset ? 'bg-ink text-white' : 'btn-pale'}`}
       >
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between bg-neutral-900 text-white">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
-              <FlaskConical size={16} aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="text-sm font-extrabold uppercase tracking-tight">Sales Reconciliation Demo Toolkit</h2>
-              <p className="text-[11px] text-slate-300 font-medium">
-                Fictional environment · No live ERP, bank, or e-mail connections
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <X size={18} />
-          </button>
-        </div>
+        {resetting ? 'Resetting' : confirmReset ? 'Confirm the reset' : 'Reset demo data'}
+      </button>
+    </div>
+  );
 
-        {/* Tabs */}
-        <div className="px-5 pt-3 border-b border-neutral-200 flex items-center justify-between gap-2 bg-neutral-50">
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab('samples')}
-              className={`px-3.5 py-2 text-xs font-bold border-b-2 transition-colors inline-flex items-center gap-1.5 ${
-                activeTab === 'samples'
-                  ? 'border-blue-600 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Download size={13} aria-hidden="true" />
-              Sample Slips (Live OCR)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('accounts')}
-              className={`px-3.5 py-2 text-xs font-bold border-b-2 transition-colors inline-flex items-center gap-1.5 ${
-                activeTab === 'accounts'
-                  ? 'border-blue-600 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Users size={13} aria-hidden="true" />
-              Demo Roles &amp; Credentials
-            </button>
-          </div>
-          {info?.open_date && (
-            <span className="text-[11px] font-bold text-neutral-600 pb-2">
-              Open Demo Date: <span className="text-neutral-900 font-black">{info.open_date}</span>
-            </span>
-          )}
-        </div>
+  return (
+    <Window
+      title="Sample slips and help"
+      note="Nothing here is connected to a real shop, bank or mailbox."
+      onClose={onClose}
+      footer={resetPanel}
+      width="sm:max-w-[44rem]"
+    >
+      <Tabs
+        label="Help"
+        value={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { id: 'samples', label: 'Sample slips' },
+          { id: 'accounts', label: 'Demo roles' },
+        ]}
+      />
 
-        {/* Body */}
-        <div className="p-5 overflow-y-auto flex-1 space-y-4">
-          {loading ? (
-            <div className="py-12 text-center text-xs font-bold text-neutral-500">
-              Loading demo toolkit...
-            </div>
-          ) : activeTab === 'samples' ? (
+      {loading && !info ? (
+        <div className="py-10">
+          <Working>Loading the sample slips</Working>
+        </div>
+      ) : activeTab === 'samples' ? (
+        <div className="mt-5">
+          <p>
+            Save the slips of one branch. In the sales summary, open{' '}
+            <strong className="whitespace-nowrap font-semibold">{formatDay(info?.open_date)}</strong> for that branch,
+            enter the amounts from the cheat sheet, then upload the slips. The system reads them and compares the
+            totals.
+          </p>
+
+          {activeSample ? (
             <>
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-950 leading-relaxed">
-                <strong>How to test live OCR reconciliation:</strong> Pick a branch below, download its sample slip
-                images, select date <strong>{info?.open_date}</strong> in Sales Summary, allocate the invoices per
-                the cheat sheet, and upload the slips to see live extraction and matching.
-              </div>
-
-              {/* Branch selector pills */}
-              <div className="flex flex-wrap gap-1.5">
-                {(info?.samples || []).map((b) => (
-                  <button
-                    key={b.key}
-                    type="button"
-                    onClick={() => setSelectedBranch(b.key)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
-                      selectedBranch === b.key
-                        ? 'bg-neutral-900 text-white border-neutral-900'
-                        : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400'
-                    }`}
+              <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b-2 border-ink pb-4">
+                <Field label="Branch" htmlFor="sampleBranch" className="w-full sm:w-64">
+                  <select
+                    id="sampleBranch"
+                    value={activeSample.key}
+                    onChange={(e) => setSelectedBranch(e.target.value)}
+                    className="field"
                   >
-                    {b.label}
-                  </button>
-                ))}
+                    {samples.map((sample) => (
+                      <option key={sample.key} value={sample.key}>
+                        {sample.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <a href={activeSample.cheatsheet_url} target="_blank" rel="noreferrer" className="link sm:pb-2.5">
+                  Open the cheat sheet
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
               </div>
 
-              {activeSample ? (
-                <div className="space-y-3">
-                  {/* Totals summary + cheat sheet link */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-neutral-50 border border-neutral-200 rounded-lg p-3">
-                    <div className="flex flex-wrap gap-3 text-xs">
-                      {Object.entries(activeSample.totals || {}).map(([method, amt]) => (
-                        <div key={method}>
-                          <span className="text-[10px] uppercase font-bold text-neutral-500 block">
-                            {METHOD_LABELS[method] || method}
-                          </span>
-                          <span className="font-black text-neutral-900">
-                            LKR {Number(amt).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                          </span>
-                        </div>
-                      ))}
+              <ul>
+                {(activeSample.slips || []).map((slip) => (
+                  <li key={slip.filename} className="flex items-baseline justify-between gap-5 border-b py-3.5">
+                    <div className="min-w-0">
+                      <p className="font-semibold">{METHOD_LABELS[slip.method] || slip.method}</p>
+                      <p className="text-sm text-soft [overflow-wrap:anywhere]">{slip.filename}</p>
                     </div>
-                    <a
-                      href={activeSample.cheatsheet_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-bold text-neutral-800 hover:bg-neutral-100 transition-colors"
-                    >
-                      <FileText size={13} aria-hidden="true" />
-                      Allocation Cheat Sheet
-                      <ExternalLink size={12} aria-hidden="true" />
-                    </a>
-                  </div>
-
-                  {/* Slip download list */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {(activeSample.slips || []).map((slip) => (
-                      <a
-                        key={slip.filename}
-                        href={slip.url}
-                        download={slip.filename}
-                        className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-200 hover:border-blue-600 hover:bg-blue-50/30 transition-colors group"
-                      >
-                        <div className="min-w-0">
-                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mb-1">
-                            {METHOD_LABELS[slip.method] || slip.method}
-                          </span>
-                          <div className="text-xs font-bold text-slate-900 truncate">{slip.filename}</div>
-                          <div className="text-[11px] font-semibold text-slate-500 tabular-nums">
-                            LKR {Number(slip.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                          </div>
-                        </div>
-                        <span className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-600 flex items-center justify-center shrink-0 transition-colors">
-                          <Download size={14} aria-hidden="true" />
-                        </span>
+                    <div className="shrink-0 text-right">
+                      <p className="font-semibold">{money(slip.amount)}</p>
+                      <a href={slip.url} download={slip.filename} className="link">
+                        Save<span className="sr-only"> {slip.filename}</span>
                       </a>
-                    ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <h3 className="mt-7 font-semibold">Total for each payment method (LKR)</h3>
+              <dl className="mt-1 grid gap-x-10 sm:grid-cols-2">
+                {Object.entries(activeSample.totals || {}).map(([method, amount]) => (
+                  <div key={method} className="flex items-baseline justify-between gap-5 border-b py-2">
+                    <dt className="text-soft">{METHOD_LABELS[method] || method}</dt>
+                    <dd>{money(amount)}</dd>
                   </div>
-                </div>
-              ) : (
-                <div className="py-8 text-center text-xs text-neutral-500 font-medium">
-                  Sample slips are being generated. Refresh in a few seconds.
-                </div>
-              )}
+                ))}
+              </dl>
             </>
           ) : (
-            <div className="space-y-3">
-              <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-3 flex items-center justify-between text-xs">
-                <span className="font-bold text-neutral-600">Shared Demo Password:</span>
-                <code className="px-2.5 py-1 rounded bg-white border border-neutral-300 font-mono font-bold text-neutral-900">
-                  {info?.password || 'Demo@2026'}
-                </code>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {(info?.accounts || []).map((acc) => (
-                  <div
-                    key={acc.username}
-                    className="p-3 rounded-lg border border-neutral-200 bg-white space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-black text-neutral-900">{acc.full_name}</span>
-                      <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600">
-                        {acc.role}
-                      </span>
-                    </div>
-                    <div className="font-mono text-[11px] font-bold text-blue-600">{acc.username}</div>
-                    <p className="text-[11px] text-neutral-500 leading-snug">{acc.description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <p className="mt-6 text-soft">The sample slips are being made. Close this window and open it again in a few seconds.</p>
           )}
         </div>
-
-        {/* Footer */}
-        <div className="px-5 py-3 border-t border-neutral-200 bg-neutral-50 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs">
-            {resetMsg && (
-              <span
-                className={`inline-flex items-center gap-1.5 font-bold ${
-                  resetMsg.type === 'ok' ? 'text-emerald-700' : 'text-red-700'
-                }`}
-              >
-                {resetMsg.type === 'ok' ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
-                {resetMsg.text}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {canReset && (
-              <button
-                type="button"
-                disabled={resetting}
-                onClick={handleReset}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 ${
-                  confirmReset
-                    ? 'bg-rose-600 text-white hover:bg-rose-700'
-                    : 'bg-white border border-slate-300 text-slate-800 hover:border-rose-300 hover:text-rose-600'
-                }`}
-              >
-                <RefreshCw size={13} className={resetting ? 'animate-spin' : ''} aria-hidden="true" />
-                {resetting
-                  ? 'Resetting...'
-                  : confirmReset
-                  ? 'Confirm Reset Demo DB'
-                  : 'Reset Demo Data'}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold transition-colors"
-            >
-              Close
-            </button>
-          </div>
+      ) : (
+        <div className="mt-5">
+          <p>
+            Every demo role has the password <strong className="font-semibold">{info?.password || 'Demo@2026'}</strong>
+          </p>
+          <ul className="mt-4 border-t-2 border-ink">
+            {(info?.accounts || []).map((account) => (
+              <li key={account.username} className="grid gap-x-8 border-b py-3.5 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                <div>
+                  <p className="font-semibold">{account.full_name}</p>
+                  <p className="text-soft">{account.username}</p>
+                </div>
+                <p className="max-sm:mt-1">{account.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-    </div>
+      )}
+    </Window>
   );
 };
 

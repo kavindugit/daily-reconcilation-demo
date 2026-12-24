@@ -5,17 +5,16 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AuthContext } from '../context/AuthContext';
 import { hasFullAccess, isAdminRole } from '../utils/permissions';
-import { LogOut, ShieldAlert, User, FlaskConical } from 'lucide-react';
 import DemoDrawer from './DemoDrawer';
 import BrandLogoMark from './BrandLogo';
-
-const navLinks = [{ to: '/sales-summary', label: 'Sales Summary' }];
 
 const MainLayout = ({ children }) => {
   const { user, role, fullName, logout } = useContext(AuthContext);
   const [demoDrawerOpen, setDemoDrawerOpen] = useState(false);
   const [toolkitBranch, setToolkitBranch] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     const openToolkit = (e) => {
@@ -25,7 +24,13 @@ const MainLayout = ({ children }) => {
     window.addEventListener('open-demo-toolkit', openToolkit);
     return () => window.removeEventListener('open-demo-toolkit', openToolkit);
   }, []);
-  const router = useRouter();
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (e) => e.key === 'Escape' && setMenuOpen(false);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
 
   const handleLogout = () => {
     logout();
@@ -56,149 +61,127 @@ const MainLayout = ({ children }) => {
     }
   };
 
-  const isActive = (href) => pathname === href || pathname?.startsWith(`${href}/`);
-  const canSeeReviewQueues = hasFullAccess(user, role);
+  const isSuperAdmin = role === 'superadmin' || user === 'superadmin@demo';
 
-  const linkClass = (active) =>
-    `px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors duration-150 whitespace-nowrap app-focus-ring ${
-      active
-        ? 'bg-blue-600 text-white shadow-sm'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-    }`;
+  const pages = [
+    { href: '/sales-summary', label: 'Sales summary', show: true },
+    { href: '/review-queue', label: 'Handwriting exceptions', show: hasFullAccess(user, role) },
+    { href: '/cancel-mismatches', label: 'Cancellation discrepancies', show: hasFullAccess(user, role) },
+    { href: '/accountant-activity', label: 'Accountant activity', show: isAdminRole(user, role) || isSuperAdmin },
+    { href: '/audit-logs', label: 'Audit logs', show: isSuperAdmin },
+  ].filter((page) => page.show);
+
+  // A branch has one page, so there is nothing to choose from
+  const hasMenu = pages.length > 1;
+  const isActive = (href) => pathname === href || pathname?.startsWith(`${href}/`);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
-      <header className="bg-white border-b border-slate-200/90 sticky top-0 z-50">
-        {/* Demo Environment Bar */}
-        <div className="bg-slate-900 text-slate-200 px-4 md:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div className="flex items-center gap-2.5 font-semibold">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider">
-              <FlaskConical size={11} aria-hidden="true" />
-              Demo Mode
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-40 bg-ink text-white [&_:focus-visible]:outline-white">
+        <div className="wrap flex h-14 items-center justify-between gap-5">
+          <Link href="/sales-summary" className="flex min-w-0 items-center gap-3">
+            <BrandLogoMark className="h-[1.375rem] w-6" />
+            <span className="min-w-0 leading-tight">
+              <span className="block text-lg font-semibold leading-tight">AutoLedger</span>
+              <span className="block truncate text-sm leading-tight text-sky sm:hidden">{getDisplayName(user)}</span>
             </span>
-            <span className="text-slate-300 font-medium">
-              All data here is made up. Uploads are deleted after 2 hours.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setDemoDrawerOpen(true)}
-            className="px-3 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-semibold text-[11px] transition-colors inline-flex items-center gap-1.5 app-focus-ring"
-          >
-            <FlaskConical size={12} aria-hidden="true" />
-            Sample slips and help
-          </button>
-        </div>
+          </Link>
 
-        <div className="w-full max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-6">
-          <div className="flex items-center justify-between w-full md:w-auto">
-            {/* Brand Logo */}
-            <Link href="/sales-summary" className="flex items-center gap-3 shrink-0 group">
-              <BrandLogoMark size={38} />
-              <div>
-                <h1 className="text-sm font-extrabold text-slate-900 tracking-tight leading-none">
-                  AutoLedger
-                </h1>
-                <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mt-1">
-                  Sales Reconciliation · Demo
-                </p>
-              </div>
-            </Link>
-
-            {/* User (Mobile) */}
-            <div className="flex md:hidden items-center gap-2 shrink-0">
-              <div
-                className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600"
-                title={getDisplayName(user)}
-                aria-label={getDisplayName(user)}
-              >
-                <User size={15} aria-hidden="true" />
-              </div>
+          <div className="flex shrink-0 items-center gap-6">
+            <span className="text-sky max-sm:hidden">{getDisplayName(user)}</span>
+            {hasMenu && (
               <button
                 type="button"
-                onClick={handleLogout}
-                title="Log Out"
-                aria-label="Log Out"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors border border-slate-200 app-focus-ring"
+                aria-expanded={menuOpen}
+                aria-controls="pages"
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="min-h-11 font-semibold underline decoration-1 underline-offset-4 sm:hidden"
               >
-                <LogOut size={15} strokeWidth={2.25} aria-hidden="true" />
+                {menuOpen ? 'Close menu' : 'Menu'}
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={`min-h-11 font-semibold underline decoration-1 underline-offset-4 hover:decoration-[3px] ${
+                hasMenu ? 'max-sm:hidden' : ''
+              }`}
+            >
+              Log out
+            </button>
           </div>
+        </div>
 
-          {/* Primary Navigation */}
+        {menuOpen && (
           <nav
-            aria-label="Primary navigation"
-            className="flex items-center flex-wrap gap-1.5 w-full md:w-auto"
+            id="pages"
+            aria-label="Pages"
+            className="absolute inset-x-0 top-full border-b-2 border-ink bg-white text-ink sm:hidden [&_:focus-visible]:outline-cobalt"
           >
-            {navLinks.map(({ to, label }) => (
-              <Link key={to} href={to} className={linkClass(isActive(to))}>
-                {label}
+            {pages.map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                aria-current={isActive(page.href) ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+                className={`flex min-h-[3.25rem] items-center border-b px-4 text-lg font-semibold ${
+                  isActive(page.href) ? 'text-cobalt' : ''
+                }`}
+              >
+                {page.label}
               </Link>
             ))}
-
-            {canSeeReviewQueues && (
-              <>
-                <Link href="/review-queue" className={linkClass(isActive('/review-queue'))}>
-                  Handwriting Exceptions
-                </Link>
-                <Link href="/cancel-mismatches" className={linkClass(isActive('/cancel-mismatches'))}>
-                  Cancellation Discrepancies
-                </Link>
-              </>
-            )}
-
-            {(isAdminRole(user, role) || role === 'superadmin' || user === 'superadmin@demo') && (
-              <Link href="/accountant-activity" className={linkClass(isActive('/accountant-activity'))}>
-                Accountant Activity
-              </Link>
-            )}
-
-            {(role === 'superadmin' || user === 'superadmin@demo') && (
-              <Link
-                href="/audit-logs"
-                className={`${linkClass(isActive('/audit-logs'))} inline-flex items-center gap-1.5`}
-              >
-                <ShieldAlert size={13} aria-hidden="true" />
-                Audit Logs
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex min-h-[3.25rem] w-full items-center px-4 text-lg font-semibold"
+            >
+              Log out
+            </button>
           </nav>
-
-          {/* User (Desktop) */}
-          <div className="hidden md:flex items-center gap-3 shrink-0">
-            <div className="hidden md:flex flex-col text-right">
-              <span className="text-xs font-bold text-slate-900">{getDisplayName(user)}</span>
-              <span className="text-[10px] text-emerald-600 font-semibold uppercase tracking-wider">
-                Session Active
-              </span>
-            </div>
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 ml-1">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200/80 flex items-center justify-center text-blue-700">
-                <User size={15} aria-hidden="true" />
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Log Out"
-                aria-label="Log Out"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors border border-transparent hover:border-rose-200 app-focus-ring"
-              >
-                <LogOut size={15} strokeWidth={2.25} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
+        )}
       </header>
 
-      <main className="flex-1 bg-slate-50 min-w-0">
-        <div className="w-full min-w-0">{children}</div>
-      </main>
-
-      <footer className="bg-white border-t border-slate-200/90 py-4">
-        <div className="flex flex-col items-center justify-center text-[10px] text-slate-400 font-semibold uppercase tracking-widest">
-          <span>&copy; {new Date().getFullYear()} AutoLedger Demo. All Rights Reserved.</span>
+      <div className="bg-wash">
+        <div className="wrap flex min-h-11 items-center justify-between gap-4 text-sm">
+          <p>
+            All data here is made up.<span className="max-sm:hidden"> Uploads are deleted after 2 hours.</span>
+          </p>
+          <button type="button" onClick={() => setDemoDrawerOpen(true)} className="link min-h-11 shrink-0">
+            <span className="max-sm:hidden">Sample slips and help</span>
+            <span className="sm:hidden">Slips and help</span>
+          </button>
         </div>
+      </div>
+
+      {hasMenu && (
+        <nav aria-label="Primary navigation" className="border-b max-sm:hidden">
+          <div className="wrap flex flex-wrap gap-x-4 text-sm md:gap-x-7 md:text-base">
+            {pages.map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                aria-current={isActive(page.href) ? 'page' : undefined}
+                className={`-mb-px flex min-h-12 items-center border-b-[3px] pt-[3px] font-semibold ${
+                  isActive(page.href)
+                    ? 'border-cobalt text-cobalt'
+                    : 'border-transparent text-soft hover:border-rule hover:text-ink'
+                }`}
+              >
+                {page.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      <main className="min-w-0 flex-1">{children}</main>
+
+      <footer className="border-t">
+        <p className="wrap flex flex-wrap justify-between gap-x-8 gap-y-1 py-5 text-sm text-soft">
+          <span>&copy; {new Date().getFullYear()} AutoLedger demo</span>
+          <span>Uploads are deleted after 2 hours. Please do not upload real bank slips.</span>
+        </p>
       </footer>
 
       <DemoDrawer isOpen={demoDrawerOpen} onClose={() => setDemoDrawerOpen(false)} branch={toolkitBranch} />

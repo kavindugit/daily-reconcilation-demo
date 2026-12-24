@@ -1,12 +1,13 @@
 import './globals.css';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Special_Gothic } from 'next/font/google';
 import Providers from '@/components/Providers';
 
-const plusJakarta = Plus_Jakarta_Sans({
+const specialGothic = Special_Gothic({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-plus-jakarta',
+  axes: ['wdth'],
+  variable: '--font-special-gothic',
   display: 'swap',
+  adjustFontFallback: false, // globals.css has its own, which also follows the width of the letters
 });
 
 export const metadata = {
@@ -17,9 +18,13 @@ export const metadata = {
   },
 };
 
+export const viewport = {
+  themeColor: '#091128',
+};
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={plusJakarta.variable}>
+    <html lang="en" className={specialGothic.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

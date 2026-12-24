@@ -2,553 +2,22 @@
 
 import React, { useState, useRef, useEffect, useContext } from 'react';
 import { hasFullAccess, isAdminRole } from '../utils/permissions';
-import { motion, AnimatePresence } from 'framer-motion';
 import { AuthContext } from '../context/AuthContext';
-import { MoreHorizontal, ChevronLeft, ChevronRight, X, FileText, CheckCircle2, AlertCircle, AlertTriangle, Upload, Eye, Trash2, FileBarChart2, Share2, Lock } from 'lucide-react';
-import ReconciliationSummaryModal from '../components/ReconciliationSummaryModal';
+import { useAsk } from '../components/ConfirmActionModal';
+import EvidencePanel from '../components/EvidencePanel';
 import HistorySession from '../components/HistorySession';
+import InvoiceTable from '../components/InvoiceTable';
 import LateUploadReasonModal from '../components/LateUploadReasonModal';
+import ReconciliationSummaryModal from '../components/ReconciliationSummaryModal';
+import { DocumentGalleryModal, SlipPreviewModal } from '../components/SlipWindows';
+import { Field, Problem, Tick, Working } from '../components/ui';
 import { useSalesAudit } from '../hooks/useSalesAudit';
+import { formatDay, methodLabel } from '../utils/format';
 import { compressSlipForUpload } from '../utils/imageCompress';
+import { validateAccount, validateCancelSlips } from '../utils/slipChecks';
 
 // ALLOWED_ACCOUNTS is loaded dynamically from the backend API on component mount.
 // To add or edit account numbers, update: src/lib/accounts.js (fictional numbers only)
-
-
-const getSbuLabel = (session) => {
-    const sbu = session.sbu || 'harbour';
-    if (sbu === 'spareparts') {
-        const auditor = String(session.auditor_id || '').toLowerCase();
-        if (auditor.includes('harbour')) return 'Harbour Spareparts';
-        if (auditor.includes('central')) return 'Central Spareparts';
-        return 'Spareparts';
-    }
-    if (sbu === 'airport') return 'Airport';
-    return sbu.charAt(0).toUpperCase() + sbu.slice(1);
-};
-
-const getSbuBadgeStyle = (session) => {
-    const sbu = session.sbu || 'harbour';
-    const auditor = String(session.auditor_id || '').toLowerCase();
-
-    let effectiveSbu = sbu;
-    if (sbu === 'spareparts') {
-        if (auditor.includes('harbour')) effectiveSbu = 'harbour';
-        else if (auditor.includes('central')) effectiveSbu = 'central';
-    }
-
-    if (effectiveSbu === 'harbour') {
-        return 'bg-blue-50 text-blue-600 border-blue-100';
-    } else if (effectiveSbu === 'central') {
-        return 'bg-amber-50 text-amber-700 border-amber-100';
-    } else if (effectiveSbu === 'airport') {
-        return 'bg-neutral-100 text-neutral-700 border-neutral-200';
-    }
-    return 'bg-rose-50 text-rose-600 border-rose-100';
-};
-
-const validateAccount = (sbu, methodId, extractedAcc, allowedAccounts) => {
-    const normalizedMethod = methodId.startsWith('credit_') ? 'credit' : (methodId.startsWith('cancel_') ? 'cancel' : methodId);
-    const branchAccounts = (allowedAccounts || {})[sbu?.toLowerCase() || 'harbour'];
-    if (!branchAccounts) return { isValid: true, allowed: [] };
-    const allowed = branchAccounts[normalizedMethod] || [];
-    if (!allowed || allowed.length === 0) return { isValid: true, allowed: [] };
-
-    if (!extractedAcc) {
-        return {
-            isValid: false,
-            reason: "No account number found on slip",
-            extracted: "None",
-            bestMatch: null,
-            similarity: 0,
-            allowed: allowed
-        };
-    }
-
-    const cleanExtracted = String(extractedAcc).replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-    if (cleanExtracted.length < 5) {
-        return {
-            isValid: false,
-            reason: `Account number too short: "${extractedAcc}"`,
-            extracted: extractedAcc,
-            bestMatch: null,
-            similarity: 0,
-            allowed: allowed
-        };
-    }
-
-    const getLevenshteinDistance = (a, b) => {
-        const matrix = [];
-        for (let i = 0; i <= b.length; i++) matrix[i] = [i];
-        for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
-        for (let i = 1; i <= b.length; i++) {
-            for (let j = 1; j <= a.length; j++) {
-                if (b.charAt(i - 1) === a.charAt(j - 1)) {
-                    matrix[i][j] = matrix[i - 1][j - 1];
-                } else {
-                    matrix[i][j] = Math.min(
-                        matrix[i - 1][j - 1] + 1, // substitution
-                        matrix[i][j - 1] + 1,     // insertion
-                        matrix[i - 1][j] + 1      // deletion
-                    );
-                }
-            }
-        }
-        return matrix[b.length][a.length];
-    };
-
-    // Calculate matches and find the best match
-    let bestMatch = allowed[0];
-    let highestSimilarity = 0;
-    let exactMatchAcc = null;
-    let fuzzyMatchAcc = null;
-    let fuzzySimilarity = 0;
-
-    for (const acc of allowed) {
-        const cleanAcc = String(acc).replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-
-        // Check exact match
-        if (cleanExtracted === cleanAcc ||
-            cleanExtracted.endsWith(cleanAcc) ||
-            cleanAcc.endsWith(cleanExtracted) ||
-            cleanExtracted.includes(cleanAcc) ||
-            cleanAcc.includes(cleanExtracted)) {
-            exactMatchAcc = acc;
-            highestSimilarity = 100;
-            bestMatch = acc;
-            break;
-        }
-
-        // Calculate similarity
-        if (cleanAcc.length >= 5 && cleanExtracted.length >= 5) {
-            const distance = getLevenshteinDistance(cleanAcc, cleanExtracted);
-            const similarity = Math.round((1 - distance / Math.max(cleanAcc.length, cleanExtracted.length)) * 100);
-            if (similarity > highestSimilarity) {
-                highestSimilarity = similarity;
-                bestMatch = acc;
-            }
-            if (similarity >= 80 && !fuzzyMatchAcc) {
-                fuzzyMatchAcc = acc;
-                fuzzySimilarity = similarity;
-            }
-        }
-    }
-
-    if (exactMatchAcc) {
-        return { isValid: true, account: exactMatchAcc, isFuzzy: false, allowed, bestMatch, similarity: 100 };
-    }
-
-    if (fuzzyMatchAcc) {
-        return { isValid: true, account: fuzzyMatchAcc, isFuzzy: true, similarity: fuzzySimilarity, allowed, bestMatch };
-    }
-
-    return {
-        isValid: false,
-        reason: `Invalid account: "${extractedAcc}"`,
-        extracted: extractedAcc,
-        bestMatch: bestMatch,
-        similarity: highestSimilarity,
-        allowed: allowed
-    };
-};
-
-const validateCancelSlips = (files, cancelRowCount) => {
-    if (cancelRowCount === 0) {
-        return { isValid: true };
-    }
-    if (!files || files.length === 0) {
-        return { isValid: false, reason: "Awaiting evidence documents" };
-    }
-
-    // Validate each document individually first (check if vehicle number is missing)
-    for (let i = 0; i < files.length; i++) {
-        const doc = files[i];
-        if (doc.vehicleNo === null || doc.vehicleNo === undefined || String(doc.vehicleNo).trim() === '') {
-            if (doc.extractedAmount !== undefined) {
-                return {
-                    isValid: false,
-                    reason: `Vehicle number missing on Document ${i + 1}`
-                };
-            }
-        }
-    }
-
-    const expectedCount = 2 * cancelRowCount;
-    if (files.length < expectedCount) {
-        return { isValid: false, reason: `Upload incomplete: Uploaded ${files.length}/${expectedCount} documents (Each cancel entry requires 2 matching slips)` };
-    }
-    if (files.length > expectedCount) {
-        return { isValid: false, reason: `Too many documents: Uploaded ${files.length}/${expectedCount} (expected exactly 2 slips per cancel entry)` };
-    }
-
-    // If we have exactly 2 documents (most common case)
-    if (files.length === 2) {
-        const doc1 = files[0];
-        const doc2 = files[1];
-
-        const amt1 = doc1.extractedAmount;
-        const amt2 = doc2.extractedAmount;
-        const veh1 = String(doc1.vehicleNo || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-        const veh2 = String(doc2.vehicleNo || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-        const ref1 = String(doc1.referenceNo || '').trim().toLowerCase();
-        const ref2 = String(doc2.referenceNo || '').trim().toLowerCase();
-
-        if (amt1 !== amt2) {
-            return {
-                isValid: false,
-                reason: `Amount mismatch: Document 1 shows LKR ${amt1?.toLocaleString()} but Document 2 shows LKR ${amt2?.toLocaleString()}`
-            };
-        }
-
-        if (veh1 !== veh2) {
-            return {
-                isValid: false,
-                reason: `Vehicle number mismatch: Document 1 shows "${doc1.vehicleNo || 'Missing'}" but Document 2 shows "${doc2.vehicleNo || 'Missing'}"`
-            };
-        }
-        
-        const date1 = String(doc1.date || '').trim();
-        const date2 = String(doc2.date || '').trim();
-        if (date1 !== date2) {
-            return {
-                isValid: false,
-                reason: `Date mismatch: Document 1 shows "${doc1.date || 'Missing'}" but Document 2 shows "${doc2.date || 'Missing'}"`
-            };
-        }
-
-        if (ref1 && ref2 && ref1 === ref2) {
-            return {
-                isValid: false,
-                reason: `Duplicate slip reference: Both matching slips have the same reference/slip number: "${doc1.referenceNo}"`
-            };
-        }
-    } else {
-        // Group files by (amount, vehicleNo) for multi-row cancel entries
-        const groups = {};
-        for (const f of files) {
-            const amt = f.extractedAmount;
-            if (amt === undefined) continue; // still processing
-
-            const cleanVeh = String(f.vehicleNo || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-            const key = `${amt}_${cleanVeh}`;
-            if (!groups[key]) {
-                groups[key] = [];
-            }
-            groups[key].push(f);
-        }
-
-        for (const [key, groupFiles] of Object.entries(groups)) {
-            if (groupFiles.length !== 2) {
-                return {
-                    isValid: false,
-                    reason: `Mismatch: Found ${groupFiles.length} slip(s) for LKR ${groupFiles[0].extractedAmount?.toLocaleString()} / Vehicle "${groupFiles[0].vehicleNo || ''}" (Each cancel entry requires exactly 2 matching slips)`
-                };
-            }
-
-            const doc1 = groupFiles[0];
-            const doc2 = groupFiles[1];
-            const ref1 = String(doc1.referenceNo || '').trim().toLowerCase();
-            const ref2 = String(doc2.referenceNo || '').trim().toLowerCase();
-
-            if (ref1 && ref2 && ref1 === ref2) {
-                return {
-                    isValid: false,
-                    reason: `Duplicate slip reference: Both matching slips for LKR ${doc1.extractedAmount?.toLocaleString()} / "${doc1.vehicleNo}" have the same reference/slip number: "${doc1.referenceNo}"`
-                };
-            }
-        }
-    }
-
-    return { isValid: true };
-};
-
-const DocumentGalleryModal = ({ isOpen, onClose, onDelete, files, currentIndex, setCurrentIndex, methodId, selectedSbu, onApprove, onApproveFuzzy, onRejectFuzzy, allowedAccounts }) => {
-    if (!isOpen || !files || files.length === 0) return null;
-
-    const next = () => setCurrentIndex((currentIndex + 1) % files.length);
-    const prev = () => setCurrentIndex((currentIndex - 1 + files.length) % files.length);
-
-    const currentItem = files[currentIndex];
-    const isPdf = currentItem?.file?.type === 'application/pdf' || currentItem?.file?.name?.toLowerCase().endsWith('.pdf');
-
-    return (
-        <AnimatePresence>
-            <div className="fixed inset-0 bg-black/90 backdrop-blur-xl z-[200] flex flex-col items-center justify-center p-4 md:p-8">
-                <button onClick={() => onDelete(currentIndex)} className="absolute top-4 right-16 md:top-8 md:right-24 text-red-500/80 hover:text-red-500 transition-colors bg-white/10 hover:bg-white/20 p-2.5 md:p-3 rounded-2xl pointer-events-auto z-[210] shadow-lg backdrop-blur-md">
-                    <Trash2 size={20} />
-                </button>
-                <button onClick={onClose} className="absolute top-4 right-4 md:top-8 md:right-8 text-white/50 hover:text-white transition-colors bg-white/10 p-2.5 md:p-3 rounded-2xl pointer-events-auto z-[210]">
-                    <X size={20} />
-                </button>
-
-                <div className="relative w-[95vw] md:max-w-5xl h-[60vh] md:h-[70vh] flex items-center justify-center pointer-events-auto">
-                    <button onClick={prev} className="absolute left-0 z-10 p-4 bg-white/10 hover:bg-white/20 text-white rounded-2xl transition-all shadow-2xl backdrop-blur-md">
-                        <ChevronLeft size={32} />
-                    </button>
-
-                    <motion.div
-                        key={currentIndex}
-                        initial={{ opacity: 0, x: 100 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -100 }}
-                        className="w-full h-full flex items-center justify-center pointer-events-none"
-                    >
-                        {isPdf ? (
-                            <object
-                                data={currentItem.url}
-                                type="application/pdf"
-                                className="w-full h-full rounded-2xl shadow-[0_0_100px_rgba(255,255,255,0.1)] pointer-events-auto bg-neutral-900 overflow-hidden border border-white/10"
-                            >
-                                <div className="flex flex-col items-center justify-center h-full space-y-4">
-                                    <p className="text-white/70 font-mono text-sm tracking-widest uppercase">Preview Unavailable</p>
-                                    <a href={currentItem.url} target="_blank" rel="noreferrer" className="text-[#ee1c24] font-black uppercase tracking-widest text-xs hover:text-red-400 transition-colors pointer-events-auto underline">
-                                        Download PDF Instead
-                                    </a>
-                                </div>
-                            </object>
-                        ) : (
-                            <img
-                                src={currentItem.url}
-                                alt={`Slip ${currentIndex + 1}`}
-                                className="max-w-full max-h-full object-contain rounded-2xl shadow-[0_0_100px_rgba(255,255,255,0.1)] pointer-events-auto"
-                            />
-                        )}
-                    </motion.div>
-
-                    <button onClick={next} className="absolute right-0 z-10 p-4 bg-white/10 hover:bg-white/20 text-white rounded-2xl transition-all shadow-2xl backdrop-blur-md">
-                        <ChevronRight size={32} />
-                    </button>
-                </div>
-
-                {methodId && currentItem && (allowedAccounts[selectedSbu || 'harbour']?.[methodId.startsWith('credit_') ? 'credit' : (methodId.startsWith('cancel_') ? 'cancel' : methodId)] !== undefined) && (
-                    <div className="mt-4 px-6 py-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center gap-2.5 pointer-events-auto max-w-md text-center text-xs">
-                        {(() => {
-                            const isTransfer = (currentItem.accountNo && (currentItem.accountNo.startsWith('To ') || currentItem.accountNo.startsWith('From '))) || (currentItem.file?.name && currentItem.file.name.includes('transfer_'));
-                            if (isTransfer) {
-                                return (
-                                    <div className="flex items-center gap-2 text-emerald-400 font-mono text-[11px] font-bold">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        <span>Internal Transfer: {currentItem.accountNo}</span>
-                                    </div>
-                                );
-                            }
-                            const validation = validateAccount(selectedSbu, methodId, currentItem.accountNo, allowedAccounts);
-                            if ((validation.isValid && !validation.isFuzzy) || currentItem.manuallyApproved) {
-                                return (
-                                    <div className="flex items-center gap-2 text-emerald-400 font-mono text-[11px] font-bold">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        <span>{currentItem.manuallyApproved ? "Manually Approved ✓" : `Verified Account: ${validation.account || currentItem.accountNo || "Match"}`}</span>
-                                    </div>
-                                );
-                            } else {
-                                // Mismatch or fuzzy match pending!
-                                const extracted = currentItem.accountNo || "None";
-                                const allowedList = validation.allowed || [];
-                                const isFuzzy = currentItem.isFuzzyPending || (validation.isValid && validation.isFuzzy);
-                                const similarity = currentItem.isFuzzyPending ? currentItem.fuzzySimilarity : (validation.similarity || 0);
-                                const targetAcc = currentItem.isFuzzyPending ? currentItem.fuzzyAccount : (validation.bestMatch || allowedList[0] || "N/A");
-
-                                return (
-                                    <div className="flex flex-col items-center gap-3">
-                                        <div className="flex flex-col gap-1">
-                                            <span className="text-amber-400 font-mono text-[11px] font-bold animate-pulse uppercase tracking-wider">
-                                                {isFuzzy ? "Close Match Found" : "Account Mismatch"}
-                                            </span>
-                                            <div className="text-[10px] text-white/70 space-y-1 font-mono mt-1 text-left bg-black/30 p-3 rounded-xl border border-white/5">
-                                                <div><span className="text-white/40">Extracted from Slip:</span> <span className="text-rose-400 font-bold">"{extracted}"</span></div>
-                                                <div><span className="text-white/40">Checking Against:</span> <span className="text-emerald-400 font-bold">"{targetAcc}"</span></div>
-                                                {allowedList.length > 1 && (
-                                                    <div><span className="text-white/40">Other Allowed:</span> <span className="text-neutral-300">[{allowedList.filter(a => a !== targetAcc).join(', ')}]</span></div>
-                                                )}
-                                                <div><span className="text-white/40">Similarity:</span> <span className={`${similarity >= 80 ? 'text-amber-400' : 'text-rose-400'} font-bold`}>{similarity}% match</span></div>
-                                            </div>
-                                        </div>
-                                        <div className="flex gap-3 mt-1">
-                                            <button
-                                                onClick={() => {
-                                                    if (currentItem.isFuzzyPending || (validation.isValid && validation.isFuzzy)) {
-                                                        onApproveFuzzy(methodId, currentItem.slipId);
-                                                    } else {
-                                                        onApprove(methodId, currentItem.slipId);
-                                                    }
-                                                }}
-                                                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
-                                            >
-                                                Accept Slip ✓
-                                            </button>
-                                            <button
-                                                onClick={() => onDelete(currentIndex)}
-                                                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
-                                            >
-                                                Reject & Delete ✕
-                                            </button>
-                                        </div>
-                                    </div>
-                                );
-                            }
-                        })()}
-                    </div>
-                )}
-
-                {methodId?.toLowerCase().startsWith('cancel') && currentItem && (
-                    <div className="mt-4 px-6 py-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-6 pointer-events-auto text-amber-400 text-xs font-mono font-bold">
-                        <span>Vehicle: {currentItem.vehicleNo || 'Missing'}</span>
-                        <span>Invoice: {currentItem.referenceNo || 'Missing'}</span>
-                    </div>
-                )}
-
-                <div className="mt-12 flex flex-col items-center gap-4">
-                    <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.4em]">Evidence Inspection Control</p>
-                    <div className="flex gap-2">
-                        {files.map((_, idx) => (
-                            <button
-                                key={idx}
-                                onClick={() => setCurrentIndex(idx)}
-                                className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentIndex ? 'w-12 bg-blue-500' : 'w-2 bg-white/20'}`}
-                            ></button>
-                        ))}
-                    </div>
-                    <span className="text-white font-black text-lg mt-2 font-mono">{currentIndex + 1} / {files.length}</span>
-                </div>
-            </div>
-        </AnimatePresence>
-    );
-};
-
-const SlipPreviewModal = ({ isOpen, onClose, slip, selectedSbu, onApprove, onApproveFuzzy, onRejectFuzzy, onDelete, allowedAccounts }) => {
-    if (!isOpen || !slip || !slip.url) return null;
-
-    const slipUrl = slip.url.startsWith('http://localhost:8000')
-        ? slip.url.replace('http://localhost:8000', '')
-        : slip.url;
-
-    const isPdf = slipUrl.toLowerCase().endsWith('.pdf') || slip.filename?.toLowerCase().endsWith('.pdf');
-
-    return (
-        <AnimatePresence>
-            <div className="fixed inset-0 bg-black/90 backdrop-blur-xl z-[250] flex flex-col items-center justify-center p-8">
-                {/* Close Button */}
-                <button onClick={onClose} className="absolute top-8 right-8 text-white/50 hover:text-white transition-colors bg-white/10 p-3 rounded-2xl pointer-events-auto z-[260]">
-                    <X size={24} />
-                </button>
-
-                <div className="text-center mb-6 z-[260] flex flex-col items-center">
-                    <h3 className="text-white text-lg font-black uppercase tracking-widest">{slip.filename}</h3>
-                    <p className="text-white/40 text-[9px] font-black uppercase tracking-wider mt-1">Category: {slip.payment_method} · Amount: LKR {slip.extracted_amount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                    {slip.payment_method?.toLowerCase() === 'cancel' && (
-                        <div className="mt-2 px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 flex items-center gap-4 text-[10px] font-mono font-bold text-amber-400">
-                            <span>Vehicle: {slip.vehicle_no || 'Missing'}</span>
-                            <span>Invoice: {slip.reference_no || 'Missing'}</span>
-                        </div>
-                    )}
-                    {slip.account_no && slip.payment_method && (() => {
-                        const normMethod = slip.payment_method.toLowerCase();
-                        return (allowedAccounts[selectedSbu || 'harbour']?.[normMethod.startsWith('credit_') ? 'credit' : (normMethod.startsWith('cancel_') ? 'cancel' : normMethod)]) !== undefined;
-                    })() && (
-                            <div className="mt-2 px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2.5 text-center text-xs">
-                                {(() => {
-                                    const isTransfer = (slip.account_no.startsWith('To ') || slip.account_no.startsWith('From ')) || (slip.filename && slip.filename.includes('transfer_'));
-                                    if (isTransfer) {
-                                        return (
-                                            <span className="text-emerald-400 font-mono text-[10px] font-bold">
-                                                Internal Transfer: {slip.account_no} ✓
-                                            </span>
-                                        );
-                                    }
-                                    const validation = validateAccount(selectedSbu, slip.payment_method.toLowerCase(), slip.account_no, allowedAccounts);
-                                    if ((validation.isValid && !validation.isFuzzy) || slip.manuallyApproved) {
-                                        return (
-                                            <span className="text-emerald-400 font-mono text-[10px] font-bold">
-                                                {slip.manuallyApproved ? 'Manually Approved ✓' : `Verified Account: ${validation.account || slip.account_no} ✓`}
-                                            </span>
-                                        );
-                                    } else {
-                                        const extracted = slip.account_no || "None";
-                                        const allowedList = validation.allowed || [];
-                                        const isFuzzy = slip.isFuzzyPending || (validation.isValid && validation.isFuzzy);
-                                        const similarity = slip.isFuzzyPending ? slip.fuzzySimilarity : (validation.similarity || 0);
-                                        const targetAcc = slip.isFuzzyPending ? slip.fuzzyAccount : (validation.bestMatch || allowedList[0] || "N/A");
-
-                                        return (
-                                            <div className="flex flex-col items-center gap-3">
-                                                <div className="flex flex-col gap-1">
-                                                    <span className="text-amber-400 font-mono text-[10px] font-bold animate-pulse uppercase tracking-wider">
-                                                        {isFuzzy ? "Close Match Found" : "Account Mismatch"}
-                                                    </span>
-                                                    <div className="text-[9px] text-white/70 space-y-1 font-mono mt-1 text-left bg-black/30 p-3 rounded-xl border border-white/5">
-                                                        <div><span className="text-white/40">Extracted from Slip:</span> <span className="text-rose-400 font-bold">"{extracted}"</span></div>
-                                                        <div><span className="text-white/40">Checking Against:</span> <span className="text-emerald-400 font-bold">"{targetAcc}"</span></div>
-                                                        {allowedList.length > 1 && (
-                                                            <div><span className="text-white/40">Other Allowed:</span> <span className="text-neutral-300">[{allowedList.filter(a => a !== targetAcc).join(', ')}]</span></div>
-                                                        )}
-                                                        <div><span className="text-white/40">Similarity:</span> <span className={`${similarity >= 80 ? 'text-amber-400' : 'text-rose-400'} font-bold`}>{similarity}% match</span></div>
-                                                    </div>
-                                                </div>
-                                                <div className="flex gap-3 mt-1">
-                                                    <button
-                                                        onClick={() => {
-                                                            if (slip.isFuzzyPending || (validation.isValid && validation.isFuzzy)) {
-                                                                onApproveFuzzy(slip.payment_method, slip.slipId);
-                                                            } else {
-                                                                onApprove(slip.payment_method, slip.slipId);
-                                                            }
-                                                            onClose();
-                                                        }}
-                                                        className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
-                                                    >
-                                                        Accept Slip ✓
-                                                    </button>
-                                                    <button
-                                                        onClick={() => {
-                                                            onDelete();
-                                                            onClose();
-                                                        }}
-                                                        className="px-4 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-md pointer-events-auto"
-                                                    >
-                                                        Reject & Delete ✕
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        );
-                                    }
-                                })()}
-                            </div>
-                        )}
-                </div>
-
-                <div className="relative w-[95vw] md:max-w-4xl h-[60vh] md:h-[75vh] flex items-center justify-center pointer-events-auto z-[260]">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="w-full h-full flex items-center justify-center"
-                    >
-                        {isPdf ? (
-                            <object
-                                data={slipUrl}
-                                type="application/pdf"
-                                className="w-full h-full rounded-2xl shadow-[0_0_100px_rgba(255,255,255,0.1)] bg-neutral-900 overflow-hidden border border-white/10"
-                            >
-                                <div className="flex flex-col items-center justify-center h-full space-y-4">
-                                    <p className="text-white/70 font-mono text-sm tracking-widest uppercase">Preview Unavailable</p>
-                                    <a href={slipUrl} target="_blank" rel="noreferrer" className="text-[#ee1c24] font-black uppercase tracking-widest text-xs hover:text-red-400 transition-colors pointer-events-auto underline">
-                                        Download PDF Instead
-                                    </a>
-                                </div>
-                            </object>
-                        ) : (
-                            <img
-                                src={slipUrl}
-                                alt={slip.filename}
-                                className="max-w-full max-h-full object-contain rounded-2xl shadow-[0_0_100px_rgba(255,255,255,0.1)]"
-                            />
-                        )}
-                    </motion.div>
-                </div>
-            </div>
-        </AnimatePresence>
-    );
-};
 
 const SalesSummaryReport = () => {
     const { user } = useContext(AuthContext);
@@ -649,6 +118,7 @@ const SalesSummaryReport = () => {
     const [fileInputKey, setFileInputKey] = useState(0); // Key to force file input re-render
     const [error, setError] = useState(null);
     const [toasts, setToasts] = useState([]);
+    const { ask, askWindow } = useAsk();
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isLocked, setIsLocked] = useState(false);
     const [allowedAccounts, setAllowedAccounts] = useState({});
@@ -829,15 +299,15 @@ const SalesSummaryReport = () => {
                     }));
                     const validation = validateCancelSlips(formattedSlips, cancelRowCount);
                     if (!validation.isValid) {
-                        showToast(`Cancellation Warning: ${validation.reason}`, 'error');
+                        showToast(`Cancelled invoice: ${validation.reason}`, 'error');
                     } else {
-                        showToast(`Success: Discrepancy exception settled successfully!`, 'success');
+                        showToast('The difference is settled.', 'success');
                     }
                 } else {
-                    showToast(`Success: Discrepancy exception settled successfully!`, 'success');
+                    showToast('The difference is settled.', 'success');
                 }
             } else {
-                showToast(`Success: Discrepancy exception settled successfully!`, 'success');
+                showToast('The difference is settled.', 'success');
             }
 
             setSettlementFiles(prev => {
@@ -888,7 +358,7 @@ const SalesSummaryReport = () => {
             }
 
             const data = await response.json();
-            showToast(`Success: Transferred funds to ${shareForm.receiverDate}!`, 'success');
+            showToast(`Funds moved to ${formatDay(shareForm.receiverDate)}.`, 'success');
             if (data.receipt_url) {
                 window.open(data.receipt_url, '_blank');
             }
@@ -927,11 +397,11 @@ const SalesSummaryReport = () => {
             // Check if deleting the slip resolved the issue or the entire session
             const matchingIssue = updatedSession.issues?.find(i => i.payment_method.toLowerCase() === paymentMethod);
             if (updatedSession.status === 'SETTLED' || updatedSession.status === 'RECONCILED') {
-                showToast('Success: Slip deleted. The entire session is now fully SETTLED.', 'success');
+                showToast('Slip deleted. The whole day is now settled.', 'success');
             } else if (matchingIssue && matchingIssue.status === 'RESOLVED') {
-                showToast(`Success: Slip deleted. ${matchingIssue.payment_method} category is now fully RESOLVED!`, 'success');
+                showToast(`Slip deleted. ${methodLabel(matchingIssue.payment_method)} is now settled.`, 'success');
             } else {
-                showToast(`Success: Slip deleted successfully!`, 'success');
+                showToast('Slip deleted.', 'success');
             }
 
             setSelectedSession(updatedSession);
@@ -1019,7 +489,7 @@ const SalesSummaryReport = () => {
         setIsSubmitted(false); // Fix for audit/evidence panel remaining open on date/SBU change
 
         if (!selectedDate) {
-            showToast('Operational Policy: Reconciliation date must be selected.', 'error');
+            showToast('Choose a date first.', 'error');
             return;
         }
 
@@ -1028,7 +498,7 @@ const SalesSummaryReport = () => {
             const histCheckRes = await fetch(`/api/v2/reconciliation/history/${selectedDate}?sbu=${encodeURIComponent(selectedSbu)}&username=${encodeURIComponent(user || '')}`);
             if (!histCheckRes.ok) {
                 if (histCheckRes.status !== 404) {
-                    showToast('Network Error: Failed to verify session history. Please try again.', 'error');
+                    showToast('The history could not be checked. Please try again.', 'error');
                     return; // Halt if it's a 500 error or network failure
                 }
             } else {
@@ -1056,7 +526,7 @@ const SalesSummaryReport = () => {
                     }
 
                     if (shouldRedirect) {
-                        showToast(`This session is already completed. If you need to make changes, please use the History tab.`, 'info');
+                        showToast('This day is already finished. To change it, open the reconciliation history.', 'info');
                         setIsLocked(true); // Treat as locked since it's already committed
                         setActiveTab('history');
                         
@@ -1081,7 +551,7 @@ const SalesSummaryReport = () => {
             }
         } catch (e) {
             console.error("Failed to check history:", e);
-            showToast('Network Error: Failed to connect to history server. Please check your connection.', 'error');
+            showToast('The history did not load. Please check your connection.', 'error');
             return; // Halt on hard network failures
         }
 
@@ -1103,7 +573,7 @@ const SalesSummaryReport = () => {
             );
             if (!response.ok) {
                 if (response.status === 404) {
-                    showToast('System Notice: No transaction records found for the selected date.', 'error');
+                    showToast('There are no sales for this date.', 'error');
                     throw new Error('No invoices found for this date.');
                 }
                 showToast('The sales for this day did not load. Please try again.', 'error');
@@ -1114,7 +584,7 @@ const SalesSummaryReport = () => {
             let fetchedInvoices = data.invoices || [];
             setInvoices(fetchedInvoices);
             currentLoadedDateRef.current = selectedDate;
-            showToast(`Success: Loaded ${fetchedInvoices.length} invoices into breakdown.`, 'success');
+            showToast(`${fetchedInvoices.length} invoices loaded.`, 'success');
 
             // Load draft payments from localStorage if available (used as fallback)
             const savedDraft = localStorage.getItem(`draft_payments_${selectedDate}_${selectedSbu}`);
@@ -1150,7 +620,7 @@ const SalesSummaryReport = () => {
             });
 
             if (draftParsed && Object.keys(draftParsed).length > 0) {
-                showToast('Draft values restored from local storage.', 'info');
+                showToast('The amounts you entered before are back.', 'info');
             }
 
             // Restore DRAFT evidence from backend
@@ -1249,7 +719,7 @@ const SalesSummaryReport = () => {
                         });
                         setUploadedFiles(draftFiles);
                         setOcrTotals(prev => ({ ...prev, ...draftTotals }));
-                        showToast('Draft evidence restored from server.', 'success');
+                        showToast('The slips you uploaded before are back.', 'success');
                     }
                 }
             } catch (e) {
@@ -1353,7 +823,7 @@ const SalesSummaryReport = () => {
         });
         setPayments(filled);
         localStorage.setItem(`draft_payments_${selectedDate}_${selectedSbu}`, JSON.stringify(filled));
-        showToast('Amounts filled in. Now press Submit for Audit.', 'success');
+        showToast('Amounts filled in. Now press Submit for audit.', 'success');
     };
 
     const handlePaymentChange = (invoiceId, method, value) => {
@@ -1537,7 +1007,7 @@ const SalesSummaryReport = () => {
             (data.results || []).forEach(res => {
                 if (!res.success) {
                     rejectedFilenames.add(res.filename);
-                    showToast(`Rejected: ${res.filename} - ${res.message || 'Duplicate or invalid slip.'}`, 'error');
+                    showToast(`${res.filename} rejected: ${res.message || 'duplicate or invalid slip.'}`, 'error');
                 } else if (res.extracted_data?.amount != null) {
                     const validation = validateAccount(selectedSbu, methodId, res.extracted_data.account_no, allowedAccounts);
                     if (!validation.isValid) {
@@ -1628,15 +1098,15 @@ const SalesSummaryReport = () => {
             if (failedResults.length > 0) {
                 failedResults.forEach(r => {
                     if (r.error === "DUPLICATE_SLIP") {
-                        showToast(`Rejected: ${r.filename} is a duplicate slip!`, 'error');
+                        showToast(`${r.filename} rejected: this slip was uploaded before.`, 'error');
                     } else if (r.error === "CREDIT_SEAL_OR_SIGNATURE_MISSING") {
-                        showToast(`Rejected (${r.filename}): ${r.message}`, 'error');
+                        showToast(`${r.filename} rejected: ${r.message}`, 'error');
                     } else if (r.error === "HANDWRITTEN_DATA_REJECTED") {
-                        showToast(`${r.filename} rejected — ${r.message} The slip has been sent to the auditor for review.`, 'error');
+                        showToast(`${r.filename} rejected: ${r.message} The slip was sent to the auditor for review.`, 'error');
                     } else if (r.error === "DIGITALLY_MANIPULATED_REJECTED") {
-                        showToast(`${r.filename} FRAUD ALERT — ${r.message}`, 'error');
+                        showToast(`${r.filename}, possible fraud: ${r.message}`, 'error');
                     } else {
-                        showToast(`Error processing ${r.filename}: ${r.message || r.error || 'Invalid slip.'}`, 'error');
+                        showToast(`${r.filename} could not be read: ${r.message || r.error || 'invalid slip.'}`, 'error');
                     }
                 });
             }
@@ -1647,9 +1117,9 @@ const SalesSummaryReport = () => {
                 if (r.success && r.extracted_data) {
                     const validation = validateAccount(selectedSbu, methodId, r.extracted_data.account_no, allowedAccounts);
                     if (!validation.isValid) {
-                        showToast(`Rejected: ${r.filename} account mismatch (${validation.similarity}% match).`, 'error');
+                        showToast(`${r.filename} rejected: the account number does not match (${validation.similarity}% alike).`, 'error');
                     } else if (validation.isFuzzy) {
-                        showToast(`Close Match: ${r.filename} needs approval (${validation.similarity}% match).`, 'warning');
+                        showToast(`${r.filename} needs your approval: the account number is a close match (${validation.similarity}% alike).`, 'warning');
                     }
                 }
             });
@@ -1661,7 +1131,7 @@ const SalesSummaryReport = () => {
                     finalFilesRef = prev;
                     const validation = validateCancelSlips(finalFiles, 1);
                     if (!validation.isValid && finalFiles.length === 2) {
-                        showToast(`Cancellation Error: ${validation.reason}`, 'error');
+                        showToast(`Cancelled invoice: ${validation.reason}`, 'error');
                     }
                     return prev;
                 });
@@ -1678,11 +1148,11 @@ const SalesSummaryReport = () => {
 
             const acceptedSlipsCount = successfulResults.filter(r => !rejectedFilenames.has(r.filename)).length;
             if (acceptedSlipsCount > 0) {
-                showToast(`Information extraction complete. Processed ${acceptedSlipsCount} evidence slips.`, 'success');
+                showToast(`${acceptedSlipsCount} ${acceptedSlipsCount === 1 ? 'slip' : 'slips'} read.`, 'success');
             }
         } catch (error) {
             console.error("OCR API error:", error);
-            showToast('Document analysis failed. Check network connection and API key.', 'error');
+            showToast('The slips could not be read. Please try again.', 'error');
         } finally {
             setIsOcrProcessing(prev => ({ ...prev, [methodId]: false }));
             // Reset file input to allow selecting the same file again
@@ -1691,7 +1161,12 @@ const SalesSummaryReport = () => {
     };
 
     const handleDeleteFile = async (methodId, index) => {
-        if (!window.confirm("Are you sure you want to remove this evidence slip?")) return;
+        const agreed = await ask({
+            title: 'Remove this slip?',
+            message: 'Its amount is taken off the total read from the slips.',
+            confirmText: 'Remove the slip'
+        });
+        if (!agreed) return;
 
         const closureFiles = uploadedFiles[methodId] || [];
         const fileToDeleteRef = closureFiles[index];
@@ -1746,7 +1221,7 @@ const SalesSummaryReport = () => {
         }
 
         // Contextual User Feedback based on what was deleted
-        showToast("Slip removed successfully.", "success");
+        showToast('Slip removed.', "success");
     };
 
     const handleApproveSlip = (methodId, slipId) => {
@@ -1771,7 +1246,7 @@ const SalesSummaryReport = () => {
             saveSessionToBackend(true, null, prev).catch(e => console.error(e));
             return prev;
         });
-        showToast("Slip manually approved.", "success");
+        showToast('Slip approved.', "success");
     };
 
     const handleApproveFuzzyMatch = (methodId, slipId) => {
@@ -1796,7 +1271,7 @@ const SalesSummaryReport = () => {
             saveSessionToBackend(true, null, prev).catch(e => console.error(e));
             return prev;
         });
-        showToast("Fuzzy match accepted.", "success");
+        showToast('Close match accepted.', "success");
     };
 
     const handleDeleteSlipByObject = async (slip) => {
@@ -1808,24 +1283,6 @@ const SalesSummaryReport = () => {
         if (index >= 0) {
             await handleDeleteFile(methodId, index);
         }
-    };
-
-    const handleRejectFuzzyMatch = (methodId, slipId) => {
-        setUploadedFiles(prev => {
-            const current = prev[methodId] || [];
-            const updated = current.map(f => {
-                if (f.slipId === slipId) {
-                    return { ...f, isFuzzyPending: false, isAccountMismatch: true };
-                }
-                return f;
-            });
-            return { ...prev, [methodId]: updated };
-        });
-        setUploadedFiles(prev => {
-            saveSessionToBackend(true, null, prev).catch(e => console.error(e));
-            return prev;
-        });
-        showToast("Fuzzy match rejected. Slip marked as mismatched.", "info");
     };
 
     const handleClearEntries = async () => {
@@ -1941,18 +1398,18 @@ const SalesSummaryReport = () => {
         const totalEntered = editableInvoices.reduce((sum, inv) => sum + getRowTotal(inv.invoice_id), 0);
 
         if (totalEntered === 0) {
-            showToast('Operational Error: Cannot commit empty transaction records.', 'error');
+            showToast('There is nothing to save yet.', 'error');
             return;
         }
 
         if (totalEntered !== totalExpected) {
-            showToast(`Reconciliation Failure: Total Entered (${totalEntered.toLocaleString()}) does not match Expected Daily Revenue (${totalExpected.toLocaleString()}). Check manual entries.`, 'error');
+            showToast(`The amounts entered (${totalEntered.toLocaleString()}) do not add up to the invoices (${totalExpected.toLocaleString()}). Please check them.`, 'error');
             return;
         }
 
         try {
             await saveSessionToBackend(true);
-            showToast('Table Draft Saved Permanently. Proceeding to Bank Receipt Audit.', 'success');
+            showToast('Amounts saved. Now upload the bank slips.', 'success');
         } catch (err) {
             console.error("Draft save error:", err);
             showToast(err.message || 'Failed to save draft table data.', 'error');
@@ -1977,9 +1434,9 @@ const SalesSummaryReport = () => {
             localStorage.removeItem(`draft_ocr_${selectedDate}_${selectedSbu}`);
 
             if (committedSession.status === 'DISCREPANCY') {
-                showToast(`System Notice: Discrepancy logged. Resolving actions needed in history tab.`, 'error');
+                showToast('The day is saved with a difference. Settle it in the reconciliation history.', 'error');
             } else {
-                showToast(`Reconciliation complete! Redirecting to History.`, 'success');
+                showToast('The day is finished. Opening the history.', 'success');
             }
 
             fetchHistory();
@@ -2107,453 +1564,166 @@ const SalesSummaryReport = () => {
         };
     };
 
+    const canEditTable = !isLocked && !isSubmitted;
+
+    const openSampleSlips = () => {
+        const branch = selectedSbu === 'spareparts' ? `sp_${String(user || '').split('@')[0]}` : selectedSbu;
+        window.dispatchEvent(new CustomEvent('open-demo-toolkit', { detail: { branch } }));
+    };
+
+    const views = [
+        { id: 'reconciliation', label: 'Daily reconciliation', open: () => setActiveTab('reconciliation') },
+        { id: 'history', label: 'Reconciliation history', open: () => { setActiveTab('history'); fetchHistory(); } }
+    ];
+
     return (
-        <div className="py-6 px-4 md:px-6 lg:px-8 max-w-[1440px] mx-auto relative w-full">
-            {/* Header */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6 gap-4">
+        <div className="wrap pb-16 pt-7 md:pt-10">
+            <header className="flex flex-col gap-x-10 gap-y-5 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
-                            Sales Summary Report
-                        </h2>
-                    </div>
-                    <p className="text-xs font-medium text-slate-500 mt-1.5">
-                        Daily Transaction Audit &amp; Payment Reconciliation
-                    </p>
+                    <h1 className="t-2">Sales summary report</h1>
+                    <p className="mt-2 text-soft">Each day&apos;s sales, compared with the bank slips.</p>
                 </div>
 
-                {activeTab === 'reconciliation' && (
-                    <div className="flex flex-col sm:flex-row items-center gap-2.5 bg-white p-2 rounded-xl shadow-sm border border-slate-200/90 shrink-0 w-full lg:w-auto">
-                        <div className="px-3 py-1 flex items-center justify-between w-full sm:w-auto gap-3 border-b sm:border-b-0 sm:border-r border-slate-100 pb-2 sm:pb-1">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Audit Date</span>
-                            {isAutoDateEnforced ? (
-                                <span className="bg-slate-100 px-3 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-500 cursor-not-allowed tabular-nums">
-                                    {selectedDate || "LOCKED"}
-                                </span>
-                            ) : (
-                                <input
-                                    type="date"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="bg-transparent border-none focus:ring-0 text-xs font-semibold tabular-nums text-slate-800 outline-none cursor-pointer"
-                                />
-                            )}
-                        </div>
-                        <div className="px-3 py-1 flex items-center justify-between w-full sm:w-auto gap-3 border-b sm:border-b-0 sm:border-r border-slate-100 pb-2 sm:pb-1">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Branch / SBU</span>
-                            <select
-                                value={selectedSbu}
-                                onChange={(e) => setSelectedSbu(e.target.value)}
-                                className="bg-transparent border-none focus:ring-0 text-xs font-semibold text-slate-800 cursor-pointer outline-none"
+                {/* An administrator only sees the history, so there is nothing to switch */}
+                {!isAdminRole(user) && (
+                    <div role="group" aria-label="Views" className="pair">
+                        {views.map((view, i) => (
+                            <button
+                                key={view.id}
+                                type="button"
+                                aria-pressed={activeTab === view.id}
+                                onClick={view.open}
+                                className={`btn max-sm:flex-auto max-sm:px-2 ${i === 0 ? 'cut-r' : 'cut-l'} ${activeTab === view.id ? 'btn-solid' : 'btn-pale'}`}
                             >
-                                {sbuOptions.map(option => (
-                                    <option key={option.value} value={option.value} disabled={!allowedSbus.includes(option.value)}>
-                                        {option.label} {!allowedSbus.includes(option.value) ? '(Restricted)' : ''}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <button
-                            onClick={handleLoadInvoices}
-                            disabled={isLoading}
-                            className={`w-full sm:w-auto px-5 py-2 rounded-lg font-semibold text-xs transition-all duration-150 app-focus-ring ${isLoading
-                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm active:scale-[0.98]'
-                                }`}
-                        >
-                            {isLoading ? 'Loading...' : 'Load Data'}
-                        </button>
+                                {view.label}
+                            </button>
+                        ))}
                     </div>
                 )}
-            </div>
-
-            {/* View Toggles — admin@demo only sees Reconciliation History */}
-            <div className="flex items-center gap-2 mb-5 border-b border-slate-200/80 pb-3.5">
-                {!isAdminRole(user) && (
-                    <button
-                        onClick={() => setActiveTab('reconciliation')}
-                        className={`px-4 py-2 rounded-lg font-semibold text-xs transition-colors app-focus-ring ${activeTab === 'reconciliation'
-                                ? 'bg-slate-900 text-white shadow-sm'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                            }`}
-                    >
-                        Daily Reconciliation
-                    </button>
-                )}
-                <button
-                    onClick={() => { setActiveTab('history'); fetchHistory(); }}
-                    className={`px-4 py-2 rounded-lg font-semibold text-xs transition-colors app-focus-ring ${activeTab === 'history'
-                            ? 'bg-slate-900 text-white shadow-sm'
-                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                        }`}
-                >
-                    Reconciliation History
-                </button>
-            </div>
+            </header>
 
             {activeTab === 'reconciliation' && (
                 <>
-                    {error && (
-                        <div className="mb-6 p-4 bg-rose-50 border border-rose-200 border-l-4 border-l-rose-600 rounded-xl text-rose-800 flex items-center gap-3">
-                            <AlertTriangle size={18} className="text-rose-600 shrink-0" aria-hidden="true" />
-                            <div>
-                                <p className="font-bold text-xs uppercase tracking-wider">Verification Notice</p>
-                                <p className="text-xs font-medium mt-0.5 opacity-90">{error}</p>
-                            </div>
-                        </div>
-                    )}
+                    <div className="mt-7 grid grid-cols-2 items-end gap-x-3 gap-y-4 sm:flex md:mt-9">
+                        <Field label="Date" htmlFor="auditDate" className="sm:w-52">
+                            {isAutoDateEnforced ? (
+                                <p id="auditDate" className="field bg-mist">{selectedDate ? formatDay(selectedDate) : 'Locked'}</p>
+                            ) : (
+                                <input
+                                    id="auditDate"
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="field"
+                                />
+                            )}
+                        </Field>
+                        <Field label="Branch" htmlFor="auditBranch" className="sm:w-52">
+                            <select id="auditBranch" value={selectedSbu} onChange={(e) => setSelectedSbu(e.target.value)} className="field">
+                                {sbuOptions.map(option => (
+                                    <option key={option.value} value={option.value} disabled={!allowedSbus.includes(option.value)}>
+                                        {option.label} {!allowedSbus.includes(option.value) ? '(restricted)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                        <button type="button" onClick={handleLoadInvoices} disabled={isLoading} className="btn btn-solid max-sm:col-span-2">
+                            {isLoading ? 'Loading' : 'Load data'}
+                        </button>
+                    </div>
+
+                    <Problem className="mt-6">{error}</Problem>
 
                     {invoices.length > 0 ? (
-                        <div className="flex flex-col gap-8">
-                            <div className="space-y-4">
-                                {hasPracticeAmounts && !isSubmitted && !isLocked && (
-                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
-                                        <div>
-                                            <h3 className="text-sm font-bold text-slate-900">This is a practice day</h3>
-                                            <p className="text-sm text-slate-700 mt-0.5 max-w-2xl leading-relaxed">
-                                                Fill in the amounts with one click, press Submit for Audit, then upload the sample slips. The system reads them and compares the totals.
-                                            </p>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2 shrink-0">
-                                            <button
-                                                type="button"
-                                                onClick={fillPracticeAmounts}
-                                                className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold app-focus-ring"
-                                            >
-                                                Fill in the amounts
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => window.dispatchEvent(new CustomEvent('open-demo-toolkit', { detail: { branch: selectedSbu === 'spareparts' ? `sp_${String(user || '').split('@')[0]}` : selectedSbu } }))}
-                                                className="px-4 py-2.5 rounded-lg border border-blue-600 bg-white hover:bg-blue-100 text-blue-700 text-sm font-semibold app-focus-ring"
-                                            >
-                                                Get the sample slips
-                                            </button>
-                                        </div>
+                        <>
+                            {hasPracticeAmounts && canEditTable && (
+                                <section className="mt-7 flex flex-col gap-4 bg-wash p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+                                    <div>
+                                        <h2 className="t-3">This is a practice day</h2>
+                                        <p className="mt-1.5 max-w-[42rem]">
+                                            Fill in the amounts with one click, press Submit for audit, then upload the sample slips. The system reads them and compares the totals.
+                                        </p>
+                                    </div>
+                                    <div className="pair shrink-0">
+                                        <button type="button" onClick={fillPracticeAmounts} className="btn btn-solid cut-r max-sm:flex-auto max-sm:px-2">
+                                            Fill in the amounts
+                                        </button>
+                                        <button type="button" onClick={openSampleSlips} className="btn btn-white cut-l max-sm:flex-auto max-sm:px-2">
+                                            Get the sample slips
+                                        </button>
+                                    </div>
+                                </section>
+                            )}
+
+                            <section className="mt-9">
+                                <h2 className="t-3 mb-2 max-lg:border-b-2 max-lg:border-ink max-lg:pb-2.5">Daily transaction breakdown</h2>
+                                <InvoiceTable
+                                    invoices={invoices}
+                                    methods={paymentMethods}
+                                    payments={payments}
+                                    canEdit={(inv) => canEditTable && isInvoiceEditable(inv.manager_name)}
+                                    isMatched={(inv) => getRowTotal(inv.invoice_id) > 0 && getRowTotal(inv.invoice_id) === inv.total_amount}
+                                    onChange={handlePaymentChange}
+                                    totals={{
+                                        ...Object.fromEntries(paymentMethods.map(m => [m.id, getColumnTotal(m.id)])),
+                                        invoices: invoices.filter(isRowEditable).reduce((sum, inv) => sum + inv.total_amount, 0)
+                                    }}
+                                />
+                                {isSubmitted ? (
+                                    <div className="mt-5 text-right">
+                                        <button type="button" onClick={() => setIsSubmitted(false)} className="btn btn-pale max-sm:w-full">
+                                            Edit allocation table
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="sticky bottom-0 -mx-4 border-t bg-white px-4 py-3 text-right sm:static sm:mx-0 sm:border-0 sm:px-0 sm:pt-5">
+                                        <button type="button" onClick={handleSubmitForAudit} className="btn btn-lg btn-solid max-sm:w-full">
+                                            Submit for audit
+                                        </button>
                                     </div>
                                 )}
-                                <div className="erp-panel overflow-hidden">
-                                    <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200 flex justify-between items-center">
-                                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Daily Transaction Breakdown</h3>
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-                                            <span className="text-[11px] text-emerald-700 font-semibold">Real-time Calculation</span>
-                                        </div>
-                                    </div>
-
-                                    <table className="w-full table-fixed text-left border-collapse">
-                                        <colgroup>
-                                            <col className="w-[10%]" />
-                                            <col className="w-[12%]" />
-                                            {paymentMethods.map(m => (
-                                                <col key={m.id} className="w-[10.5%]" />
-                                            ))}
-                                            <col className="w-[15%]" />
-                                        </colgroup>
-                                        <thead>
-                                            <tr className="bg-slate-50/70 border-b border-slate-200">
-                                                <th scope="col" className="erp-th px-3 py-3">Invoice</th>
-                                                <th scope="col" className="erp-th px-3 py-3">Manager</th>
-                                                {paymentMethods.map(m => (
-                                                    <th key={m.id} scope="col" className="erp-th px-2 py-3 text-right truncate" title={m.label}>
-                                                        {m.id === 'driver_commission' ? 'Driver Comm.' : m.label}
-                                                    </th>
-                                                ))}
-                                                <th scope="col" className="erp-th px-3.5 py-3 text-right">Invoice Amount</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100">
-                                            {invoices.map((inv) => {
-                                                const rowTotal = getRowTotal(inv.invoice_id);
-                                                const isMatched = rowTotal === inv.total_amount && rowTotal > 0;
-
-                                                return (
-                                                    <tr key={inv.invoice_id} className="hover:bg-slate-50/80 transition-colors group">
-                                                        <td className="px-3 py-2.5 font-mono text-slate-900 text-xs font-bold tabular-nums truncate">
-                                                            {inv.invoice_id}
-                                                        </td>
-                                                        <td className="px-3 py-2.5 text-xs font-semibold text-slate-600 uppercase truncate" title={inv.manager_name || 'N/A'}>
-                                                            {inv.manager_name || 'N/A'}
-                                                        </td>
-                                                        {paymentMethods.map(m => (
-                                                            <td key={m.id} className="px-1.5 py-2 text-right">
-                                                                <input
-                                                                    type="number"
-                                                                    value={payments[inv.invoice_id]?.[m.id] || ''}
-                                                                    onChange={(e) => handlePaymentChange(inv.invoice_id, m.id, e.target.value)}
-                                                                    placeholder="0"
-                                                                    disabled={!isInvoiceEditable(inv.manager_name) || isLocked || isSubmitted}
-                                                                    className={`w-full border focus:ring-2 rounded-lg px-2 py-1.5 text-right outline-none transition-all no-spinner text-xs font-semibold tabular-nums ${(!isInvoiceEditable(inv.manager_name) || isLocked || isSubmitted) ? 'bg-slate-100/70 text-slate-400 border-transparent cursor-not-allowed' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-blue-600/15'}`}
-                                                                />
-                                                            </td>
-                                                        ))}
-                                                        <td className={`px-3.5 py-2.5 text-right font-mono text-xs font-bold tabular-nums transition-colors ${isMatched ? 'text-emerald-700 bg-emerald-50/40' : 'text-slate-600'}`}>
-                                                            <div className="flex items-center justify-end gap-1.5">
-                                                                {isMatched && <CheckCircle2 size={13} className="text-emerald-600 shrink-0" aria-hidden="true" />}
-                                                                <span>{(inv.total_amount || 0).toLocaleString()}</span>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                        <tfoot>
-                                            <tr className="bg-slate-50 border-t-2 border-slate-200 font-bold">
-                                                <td colSpan={2} className="px-3.5 py-4 text-[11px] uppercase font-extrabold tracking-wider text-slate-900">
-                                                    Aggregate Totals
-                                                </td>
-                                                {paymentMethods.map(m => (
-                                                    <td key={m.id} className="px-2 py-4 text-right text-blue-700 text-xs font-mono font-extrabold tabular-nums">
-                                                        {getColumnTotal(m.id).toLocaleString()}
-                                                    </td>
-                                                ))}
-                                                <td className="px-3.5 py-4 text-right text-slate-900 text-base font-mono font-extrabold tabular-nums border-l border-slate-200">
-                                                    <div className="flex flex-col items-end">
-                                                        <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Expected Daily Revenue</span>
-                                                        {invoices.filter(inv => isRowEditable(inv)).reduce((sum, inv) => sum + inv.total_amount, 0).toLocaleString()}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-
-                                <div className="flex flex-col-reverse sm:flex-row justify-end gap-3">
-                                    {isSubmitted ? (
-                                        <button
-                                            onClick={() => setIsSubmitted(false)}
-                                            className="w-full sm:w-auto px-6 py-2.5 font-semibold text-xs rounded-lg transition-colors border border-blue-600 text-blue-700 bg-white hover:bg-blue-50 app-focus-ring"
-                                        >
-                                            Edit Allocation Table
-                                        </button>
-                                    ) : (
-                                        <button
-                                            onClick={handleSubmitForAudit}
-                                            className="w-full sm:w-auto px-6 py-2.5 font-semibold text-xs rounded-lg shadow-sm transition-colors bg-blue-600 text-white hover:bg-blue-700 app-focus-ring"
-                                        >
-                                            Submit for Audit
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
+                            </section>
 
                             {isSubmitted && (
-                                <div
-                                    ref={auditPanelRef}
-                                    className="erp-panel p-5 md:p-6 scroll-mt-10 w-full"
-                                >
-                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-slate-200/80 pb-5">
-                                        <div>
-                                            <h2 className="text-base md:text-lg font-extrabold text-slate-900 tracking-tight">Audit &amp; Evidence Panel</h2>
-                                            <p className="text-xs text-slate-500 font-medium mt-0.5">Stage 2: Upload bank &amp; POS deposit slips for live AI OCR verification</p>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            <span className="erp-badge bg-emerald-50 text-emerald-700 border-emerald-200 px-3 py-1">BREAKDOWN VERIFIED</span>
-                                            <span className="erp-badge bg-blue-50 text-blue-700 border-blue-200 px-3 py-1">AWAITING BANK SLIPS</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-                                        {(() => {
-                                            const auditBoxes = [];
-                                            paymentMethods.filter(m => getColumnTotal(m.id) > 0).forEach(m => {
-                                                if (m.id === 'cancel') {
-                                                    const cancelInvoices = invoices.filter(inv => (parseFloat(payments[inv.invoice_id]?.cancel) || 0) > 0);
-                                                    cancelInvoices.forEach(inv => {
-                                                        const enteredVal = parseFloat(payments[inv.invoice_id]?.cancel) || 0;
-                                                        auditBoxes.push({
-                                                            boxId: `cancel_${inv.invoice_id}`,
-                                                            label: `Cancel - ${inv.invoice_id}`,
-                                                            entered: enteredVal,
-                                                            isCancel: true,
-                                                            invoiceId: inv.invoice_id
-                                                        });
-                                                    });
-                                                } else {
-                                                    auditBoxes.push({
-                                                        boxId: m.id,
-                                                        label: m.label,
-                                                        entered: getColumnTotal(m.id),
-                                                        isCredit: false,
-                                                        isCancel: false
-                                                    });
-                                                }
-                                            });
-
-                                            return auditBoxes.map(box => {
-                                                const files = uploadedFiles[box.boxId] || [];
-                                                const hasInvalidSlips = files.some(f => f.extractedAmount === 0);
-
-                                                const entered = box.entered;
-                                                let ocr = 0;
-                                                let isMatched = false;
-                                                let cancelWarning = null;
-
-                                                if (box.isCancel) {
-                                                    const cancelRowCount = 1;
-                                                    const validation = validateCancelSlips(files, cancelRowCount);
-
-                                                    let docAmt = 0;
-                                                    if (validation.isValid && files.length > 0) {
-                                                        docAmt = files.reduce((sum, f) => sum + (parseFloat(f.extractedAmount) || 0), 0) / 2.0;
-                                                    }
-                                                    ocr = docAmt;
-
-                                                    const isLedgerMatched = ocr > 0 && (entered - ocr) === 0;
-                                                    isMatched = validation.isValid && entered > 0 && isLedgerMatched;
-
-                                                    if (isOcrProcessing[box.boxId]) {
-                                                        cancelWarning = null;
-                                                    } else {
-                                                        cancelWarning = !validation.isValid && files.length > 0
-                                                            ? validation.reason
-                                                            : (files.length === (2 * cancelRowCount) && !isLedgerMatched
-                                                                ? `Amount mismatch: Slips show LKR ${ocr.toLocaleString()} but ledger expects LKR ${entered.toLocaleString()}`
-                                                                : null);
-                                                    }
-                                                } else {
-                                                    ocr = ocrTotals[box.boxId] || 0;
-                                                    isMatched = entered > 0 && ocr > 0 && (entered - ocr) === 0;
-                                                }
-                                                const diff = entered - ocr;
-
-                                                return (
-                                                    <div key={box.boxId} className={`p-5 md:p-6 rounded-xl border transition-colors flex flex-col ${isMatched ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-neutral-200 hover:border-neutral-300'}`}>
-                                                        <div className="flex justify-between items-start mb-4 md:mb-8">
-                                                            <div>
-                                                                <span className="text-[10px] font-black uppercase tracking-widest text-neutral-500 block mb-1">{box.label}</span>
-                                                                {isMatched ? (
-                                                                    <span className="text-[10px] font-bold text-white bg-emerald-600 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Verified ✓</span>
-                                                                ) : (
-                                                                    <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Awaiting Evidence</span>
-                                                                )}
-                                                            </div>
-                                                            {files.length > 0 && (
-                                                                <button
-                                                                    onClick={() => setGallery({ isOpen: true, methodId: box.boxId, index: 0 })}
-                                                                    className="p-2.5 bg-white shadow-sm border border-slate-200 rounded-xl text-slate-500 hover:text-blue-600 hover:border-blue-200 transition-colors"
-                                                                    title="Preview Evidence Slips"
-                                                                >
-                                                                    <Eye size={18} />
-                                                                </button>
-                                                            )}
-                                                        </div>
-
-                                                        <div className="flex items-center gap-4 mb-5">
-                                                            <div className="relative group">
-                                                                <input
-                                                                    key={fileInputKey}
-                                                                    type="file"
-                                                                    multiple
-                                                                    onChange={(e) => {
-                                                                        handleSelectFilesForUpload(box.boxId, box.label, e.target.files);
-                                                                        e.target.value = '';
-                                                                    }}
-                                                                    className="absolute inset-0 opacity-0 cursor-pointer z-10"
-                                                                />
-                                                                <div className={`w-14 h-14 border-2 border-dashed rounded-2xl flex items-center justify-center transition-all duration-200 ${isOcrProcessing[box.boxId] ? 'bg-slate-50 border-slate-200' : 'bg-slate-50 border-slate-300 group-hover:border-blue-600 group-hover:bg-blue-50'}`}>
-                                                                    {isOcrProcessing[box.boxId] ? (
-                                                                        <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                                                                    ) : (
-                                                                        <div className="flex flex-col items-center">
-                                                                            <Upload size={18} className={`${isMatched ? 'text-emerald-500' : 'text-slate-400 group-hover:text-blue-600'}`} />
-                                                                            {files.length > 0 && <span className="text-[8px] font-bold uppercase mt-0.5 text-slate-500">{files.length} Slips</span>}
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                            <div className="flex-1 text-right">
-                                                                <p className="text-[10px] font-bold text-slate-400 uppercase mb-0.5 tracking-wider">OCR Totals</p>
-                                                                {isOcrProcessing[box.boxId] ? (
-                                                                    <div className="flex items-center justify-end gap-2">
-                                                                        <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                                                                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Processing...</p>
-                                                                    </div>
-                                                                ) : (
-                                                                    <p className={`text-xl font-mono font-extrabold tracking-tight tabular-nums transition-colors ${ocr > 0 ? (isMatched ? 'text-emerald-600' : 'text-rose-600') : 'text-slate-300'}`}>
-                                                                        {ocr.toLocaleString()}
-                                                                    </p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-
-                                                        {bucketWarnings[box.boxId] && (
-                                                            <div className="mb-4 px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between text-rose-700 text-[10px] font-semibold">
-                                                                <span className="inline-flex items-center gap-1.5"><AlertTriangle size={13} className="shrink-0" aria-hidden="true" /> {bucketWarnings[box.boxId]}</span>
-                                                                <button type="button" aria-label="Dismiss warning" onClick={() => setBucketWarnings(prev => ({ ...prev, [box.boxId]: null }))} className="hover:text-rose-900 transition-colors ml-3 text-base leading-none">×</button>
-                                                            </div>
-                                                        )}
-
-                                                        {cancelWarning && (
-                                                            <div className="mb-4 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg flex items-center text-amber-800 text-[10px] font-semibold">
-                                                                <span className="inline-flex items-center gap-1.5"><AlertTriangle size={13} className="shrink-0" aria-hidden="true" /> {cancelWarning}</span>
-                                                            </div>
-                                                        )}
-
-
-                                                        <div className="mt-auto pt-4 border-t border-slate-100 flex justify-between items-center text-[10px] font-bold uppercase tracking-tight">
-                                                            <div className="flex flex-col">
-                                                                <span className="text-[10px] font-bold text-slate-400 tracking-wider">Ledger Total</span>
-                                                                <span className="text-slate-900 font-mono tabular-nums text-xs">{entered.toLocaleString()}</span>
-                                                            </div>
-                                                            {ocr > 0 && (!isMatched) && (
-                                                                <div className="flex flex-col items-end">
-                                                                    <span className="text-[10px] font-bold text-rose-500 tracking-wider">{diff === 0 ? 'Action Required' : 'Delta'}</span>
-                                                                    <span className="text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md font-mono tabular-nums">
-                                                                        {diff === 0 ? 'Clear Rejected Evidence' : `Δ ${diff.toLocaleString()}`}
-                                                                    </span>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                );
-                                            });
-                                        })()}
-                                    </div>
-
-                                    <div className="flex flex-col lg:flex-row items-center justify-between p-5 md:p-6 bg-slate-900 rounded-xl text-white gap-5">
-                                        <div className="max-w-xl">
-                                            <h4 className="text-sm font-bold uppercase tracking-wider text-slate-200 mb-1">Finalization Protocol</h4>
-                                            <p className="text-xs text-slate-400 leading-relaxed">
-                                                Authorized personnel must review all reconciling bank deposits through the formal audit summary before commitment.
-                                            </p>
-                                        </div>
-                                        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-                                            <button
-                                                onClick={() => setIsReportOpen(true)}
-                                                className="w-full lg:w-auto px-7 py-3 font-semibold text-xs uppercase tracking-wider rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2.5 bg-blue-600 text-white hover:bg-blue-700 app-focus-ring"
-                                            >
-                                                <FileBarChart2 size={16} />
-                                                Complete Reconciliation
-                                            </button>
-                                        </div>
-                                    </div>
+                                <div className="mt-12">
+                                    <EvidencePanel
+                                        panelRef={auditPanelRef}
+                                        invoices={invoices}
+                                        methods={paymentMethods}
+                                        payments={payments}
+                                        getColumnTotal={getColumnTotal}
+                                        uploadedFiles={uploadedFiles}
+                                        ocrTotals={ocrTotals}
+                                        isReading={isOcrProcessing}
+                                        warnings={bucketWarnings}
+                                        onDismissWarning={(boxId) => setBucketWarnings(prev => ({ ...prev, [boxId]: null }))}
+                                        fileInputKey={fileInputKey}
+                                        onSelectFiles={handleSelectFilesForUpload}
+                                        onOpenSlips={(boxId) => setGallery({ isOpen: true, methodId: boxId, index: 0 })}
+                                        onFinish={() => setIsReportOpen(true)}
+                                    />
                                 </div>
                             )}
+                        </>
+                    ) : isLoading ? (
+                        <div className="py-14">
+                            <Working>Loading the day</Working>
                         </div>
                     ) : (
-                        !isLoading && (
-                            <div className="h-[360px] flex items-center justify-center erp-panel border-dashed border-neutral-300 bg-white text-neutral-500 max-w-5xl mx-auto">
-                                <div className="text-center flex flex-col items-center px-6">
-                                    <div className="w-14 h-14 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center justify-center text-neutral-500 mb-4">
-                                        <FileText size={24} aria-hidden="true" />
-                                    </div>
-                                    <h2 className="text-sm font-black text-neutral-900 uppercase tracking-widest mb-2">Choose a day to check</h2>
-                                    <p className="text-xs font-medium text-neutral-500 max-w-sm mx-auto leading-relaxed">Pick a date and a branch above, then press Load Data.</p>
-                                </div>
-                            </div>
-                        )
+                        <div className="mt-9 border-t-2 border-ink py-10">
+                            <h2 className="t-3">Choose a day to check</h2>
+                            <p className="mt-1.5 text-soft">Pick a date and a branch above, then press Load data.</p>
+                        </div>
                     )}
                 </>
             )}
 
-            {/* Reconciliation History Dashboard View */}
             {activeTab === 'history' && (
-                <HistorySession user={user} showToast={showToast} activeTab={activeTab} />
+                <div className="mt-7 md:mt-9">
+                    <HistorySession user={user} showToast={showToast} activeTab={activeTab} />
+                </div>
             )}
 
-
-            {/* Reconciliation Summary Modal */}
             <ReconciliationSummaryModal
                 isOpen={isReportOpen}
                 onClose={() => setIsReportOpen(false)}
@@ -2561,14 +1731,12 @@ const SalesSummaryReport = () => {
                 onFinalCommit={handleFinalCommit}
             />
 
-            {/* Document Carousel Modal */}
             <DocumentGalleryModal
                 isOpen={gallery.isOpen}
                 onClose={() => setGallery({ ...gallery, isOpen: false })}
                 onDelete={(index) => handleDeleteFile(gallery.methodId, index)}
                 onApprove={handleApproveSlip}
                 onApproveFuzzy={handleApproveFuzzyMatch}
-                onRejectFuzzy={handleRejectFuzzyMatch}
                 files={uploadedFiles[gallery.methodId] || []}
                 currentIndex={gallery.index}
                 setCurrentIndex={(idx) => setGallery({ ...gallery, index: idx })}
@@ -2584,10 +1752,11 @@ const SalesSummaryReport = () => {
                 selectedSbu={activeTab === 'history' && selectedSession ? selectedSession.sbu : selectedSbu}
                 onApprove={handleApproveSlip}
                 onApproveFuzzy={handleApproveFuzzyMatch}
-                onRejectFuzzy={handleRejectFuzzyMatch}
                 onDelete={() => handleDeleteSlipByObject(previewSlip)}
                 allowedAccounts={allowedAccounts}
             />
+
+            {askWindow}
 
             <LateUploadReasonModal
                 isOpen={lateUploadModal.isOpen}
@@ -2602,43 +1771,22 @@ const SalesSummaryReport = () => {
                 }}
             />
 
-            {/* Formated Toasts */}
-            <div className="fixed top-4 left-4 right-4 md:top-8 md:right-8 md:left-auto md:max-w-md z-[300] flex flex-col gap-3 md:gap-4 pointer-events-none">
-                <AnimatePresence>
-                    {toasts.map(toast => (
-                        <motion.div
-                            key={toast.id}
-                            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            transition={{ duration: 0.2 }}
-                            className={`pointer-events-auto relative flex items-start gap-4 p-4 bg-white border rounded-xl shadow-lg ${
-                                toast.type === 'error' ? 'border-red-200' : 'border-emerald-200'
-                            }`}
-                        >
-                            <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                                toast.type === 'error' ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'
-                            }`}>
-                                {toast.type === 'error' ? <AlertCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
-                            </div>
-                            <div className="flex-1 min-w-0 pr-6">
-                                <p className="text-sm font-semibold text-neutral-900 mb-0.5">
-                                    {toast.type === 'error' ? 'Error' : 'Success'}
-                                </p>
-                                <p className="text-sm text-neutral-600 leading-snug">
-                                    {toast.message}
-                                </p>
-                            </div>
-                            <button
-                                onClick={() => closeToast(toast.id)}
-                                className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 transition-colors"
-                                aria-label="Close notification"
-                            >
-                                <X className="w-4 h-4" />
-                            </button>
-                        </motion.div>
-                    ))}
-                </AnimatePresence>
+            <div className="pointer-events-none fixed inset-x-4 top-4 z-[300] flex flex-col gap-2 sm:left-auto sm:right-8 sm:top-8 sm:w-[26rem]">
+                {toasts.map(toast => (
+                    <div
+                        key={toast.id}
+                        role={toast.type === 'error' ? 'alert' : 'status'}
+                        className={`pointer-events-auto flex items-baseline gap-3 border-2 bg-white px-4 py-3 ${toast.type === 'error' ? 'border-pen' : 'border-ink'}`}
+                    >
+                        {toast.type === 'success' && <Tick className="h-[1.05rem] w-[1.25rem] text-cobalt" />}
+                        <p className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                            {toast.message}
+                        </p>
+                        <button type="button" aria-label="Close notification" onClick={() => closeToast(toast.id)} className="link">
+                            Close
+                        </button>
+                    </div>
+                ))}
             </div>
         </div>
     );

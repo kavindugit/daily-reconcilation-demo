@@ -4,40 +4,26 @@ import React, { useState, useContext, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
-import {
-  AlertCircle,
-  ArrowRight,
-  Calculator,
-  ChevronDown,
-  Eye,
-  EyeOff,
-  Lock,
-  Store,
-  User,
-  UserCheck,
-} from 'lucide-react';
 import BrandLogoMark from '../components/BrandLogo';
+import { Field, Problem } from '../components/ui';
 
 const START_ROLES = [
   {
     key: 'branch',
     username: 'harbour@demo',
-    icon: Store,
-    title: 'Branch',
+    title: 'Start as a branch',
     text: "Enter the Harbour branch's sales for one day and upload its bank slips.",
   },
   {
     key: 'accountant',
     username: 'accountant@demo',
-    icon: Calculator,
-    title: 'Accountant',
+    title: 'Start as the accountant',
     text: 'See which branch is short, open the slips and settle the difference.',
   },
   {
     key: 'owner',
     username: 'admin@demo',
-    icon: UserCheck,
-    title: 'Owner',
+    title: 'Start as the owner',
     text: 'Look across all branches and see what the accountant has done.',
   },
 ];
@@ -107,198 +93,148 @@ const Login = () => {
   }, {});
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 py-8">
-      <div className="fixed top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-900 via-blue-600 to-emerald-500 z-50" />
+    <div className="flex min-h-screen flex-col">
+      <header className="wrap flex items-center gap-3 pt-6 md:pt-8">
+        <BrandLogoMark className={`h-[1.625rem] w-[1.775rem] text-cobalt ${isLoading ? 'mark-working' : ''}`} />
+        <p className="text-xl font-semibold">AutoLedger</p>
+      </header>
 
-      <main className="w-full max-w-4xl relative z-10">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-9">
-          <div className="flex items-center gap-3">
-            <BrandLogoMark size={44} />
-            <div>
-              <p className="text-lg font-extrabold text-slate-900 tracking-tight leading-none">AutoLedger</p>
-              <p className="text-xs text-slate-500 font-medium mt-1">Daily branch sales checks, live demo</p>
-            </div>
-          </div>
+      <main className="wrap flex-1 pb-12 pt-12 md:pt-20">
+        <h1 className="t-1 max-w-[10em]">Who do you want to be?</h1>
+        <p className="mt-5 max-w-[38rem] text-lg md:mt-7 md:text-xl">
+          Pick one and the demo opens straight away. Every branch, sale, slip and account number here is made up, so
+          you can click anything.
+        </p>
 
-          <h1 className="mt-7 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Who do you want to be?
-          </h1>
-          <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-            Pick one and the demo opens straight away. Every branch, sale, slip and account number here is made
-            up, so you can click anything.
-          </p>
+        <Problem className="mt-6">{error}</Problem>
 
-          {error && (
-            <div
-              role="alert"
-              className="mt-5 bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-lg flex items-center gap-2.5 text-sm font-semibold"
-            >
-              <AlertCircle size={16} className="shrink-0 text-rose-600" aria-hidden="true" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            {START_ROLES.map((r) => {
-              const starting = startingAs === r.username;
-              return (
-                <button
-                  key={r.key}
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => startAs(r.username)}
-                  className="group text-left flex flex-col p-5 rounded-xl border border-slate-300 bg-white hover:border-blue-600 hover:bg-blue-50/50 transition-colors app-focus-ring disabled:cursor-wait disabled:opacity-70"
+        <ul className="mt-8 grid gap-1.5 min-[752px]:grid-cols-3 md:mt-12">
+          {START_ROLES.map((role, index) => (
+            <li key={role.key}>
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => startAs(role.username)}
+                className={`group block h-full w-full p-6 text-left transition-colors [--cut:1.5rem] focus-visible:outline-offset-[-10px] sm:p-7 md:p-9 ${
+                  ['cut-r', '', 'cut-l'][index]
+                } ${
+                  startingAs === role.username
+                    ? 'bg-cobalt text-white'
+                    : 'bg-wash enabled:hover:bg-cobalt enabled:hover:text-white enabled:focus-visible:outline-cobalt enabled:hover:focus-visible:outline-white'
+                }`}
+              >
+                <span className="t-3 block underline decoration-2 underline-offset-[0.2em]">
+                  {startingAs === role.username ? 'Opening the demo' : role.title}
+                </span>
+                <span
+                  className={`mt-2 block ${
+                    startingAs === role.username ? 'text-white' : 'text-soft group-enabled:group-hover:text-white'
+                  }`}
                 >
-                  <span className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-                    <r.icon size={20} aria-hidden="true" />
-                  </span>
-                  <span className="mt-3.5 text-lg font-bold text-slate-900">{r.title}</span>
-                  <span className="mt-1 text-sm text-slate-600 leading-relaxed flex-1">{r.text}</span>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-blue-700">
-                    {starting ? 'Opening…' : `Start as ${r.title.toLowerCase()}`}
-                    {starting ? (
-                      <span className="w-3.5 h-3.5 border-2 border-blue-200 border-t-blue-700 rounded-full animate-spin" />
-                    ) : (
-                      <ArrowRight size={15} aria-hidden="true" />
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  {role.text}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
 
-          <p className="mt-4 text-xs text-slate-500" aria-live="polite">
-            {isLoading
-              ? 'Opening the demo. The first visit of the day can take up to half a minute.'
-              : 'Start with Accountant if you only have a minute.'}
-          </p>
+        <p className="mt-4 text-soft" aria-live="polite">
+          {isLoading
+            ? 'Opening the demo. The first visit of the day can take up to half a minute.'
+            : 'Start as the accountant if you only have a minute.'}
+        </p>
 
-          <details className="group mt-7 border-t border-slate-200 pt-5">
-            <summary className="cursor-pointer list-none inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-slate-900 app-focus-ring rounded [&::-webkit-details-marker]:hidden">
-              Other roles and username sign-in
-              <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden="true" />
-            </summary>
+        <details className="group mt-10 border-y md:mt-14">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-semibold leading-snug hover:text-cobalt">
+            Other roles and username sign-in
+            <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5 shrink-0 text-cobalt">
+              <path
+                d="M2 10H18M10 2V18"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                className="origin-center transition-transform duration-200 group-open:rotate-45"
+              />
+            </svg>
+          </summary>
 
-            <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-7">
-              <div className="lg:col-span-7 space-y-4">
-                {Object.entries(groupedAccounts).map(([group, accounts]) => (
-                  <div key={group}>
-                    <h2 className="text-xs font-bold text-slate-500 mb-2">{group}</h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {accounts.map((acc) => (
+          <div className="grid gap-x-16 gap-y-10 pb-10 pt-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <div className="grid content-start gap-7">
+              {Object.entries(groupedAccounts).map(([group, accounts]) => (
+                <section key={group}>
+                  <h2 className="border-b-2 border-ink pb-2 font-semibold">{group}</h2>
+                  <ul>
+                    {accounts.map((account) => (
+                      <li key={account.username} className="grid gap-x-8 border-b py-3 sm:grid-cols-[14rem_minmax(0,1fr)]">
                         <button
-                          key={acc.username}
                           type="button"
                           disabled={isLoading}
-                          onClick={() => startAs(acc.username)}
-                          className="text-left p-3 rounded-xl border border-slate-200 hover:border-blue-600 hover:bg-blue-50/50 transition-colors app-focus-ring disabled:opacity-70"
+                          onClick={() => startAs(account.username)}
+                          className="link justify-self-start text-left max-sm:min-h-9"
                         >
-                          <span className="block text-sm font-bold text-slate-900">{acc.full_name}</span>
-                          <span className="block text-xs text-slate-600 leading-snug mt-1">{acc.description}</span>
+                          {account.full_name}
                         </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="lg:col-span-5">
-                <p className="text-xs text-slate-600 mb-4">
-                  Every demo user has the password{' '}
-                  <code className="font-mono font-bold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded">
-                    {demoInfo?.password || 'Demo@2026'}
-                  </code>
-                </p>
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div className="space-y-3.5">
-                    <div>
-                      <label
-                        htmlFor="login-username"
-                        className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide mb-1.5"
-                      >
-                        Username
-                      </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                          <User size={16} aria-hidden="true" />
-                        </div>
-                        <input
-                          id="login-username"
-                          name="username"
-                          type="text"
-                          autoComplete="username"
-                          value={username}
-                          onChange={(e) => setUsername(e.target.value)}
-                          required
-                          className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors"
-                          placeholder="e.g. harbour@demo"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="login-password"
-                        className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide mb-1.5"
-                      >
-                        Password
-                      </label>
-                      <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                          <Lock size={16} aria-hidden="true" />
-                        </div>
-                        <input
-                          id="login-password"
-                          name="password"
-                          type={showPassword ? 'text' : 'password'}
-                          autoComplete="current-password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          required
-                          className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors"
-                          placeholder="Enter your password"
-                        />
-                        <button
-                          type="button"
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 app-focus-ring rounded-r-lg"
-                        >
-                          {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 group disabled:opacity-60 disabled:cursor-not-allowed mt-2 app-focus-ring shadow-sm"
-                  >
-                    {isLoading ? (
-                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        Sign In to Demo
-                        <ArrowRight
-                          size={16}
-                          aria-hidden="true"
-                          className="group-hover:translate-x-0.5 transition-transform"
-                        />
-                      </>
-                    )}
-                  </button>
-                </form>
-              </div>
+                        <p className="text-soft">{account.description}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
-          </details>
-        </div>
 
-        <p className="text-center text-xs text-slate-500 mt-5">
-          Uploaded files are deleted after {demoInfo?.temp_file_ttl_hours || 2} hours. Please do not upload real
-          bank slips.
-        </p>
+            <form onSubmit={handleLogin} className="grid content-start gap-4">
+              <p>
+                Every demo user has the password{' '}
+                <strong className="font-semibold">{demoInfo?.password || 'Demo@2026'}</strong>
+              </p>
+              <Field label="Username" htmlFor="login-username">
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  className="field"
+                  placeholder="For example harbour@demo"
+                />
+              </Field>
+              <Field label="Password" htmlFor="login-password">
+                <div className="flex gap-1.5">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="field"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="btn btn-pale cut-l w-[5.5rem] shrink-0 px-0"
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </Field>
+              <button type="submit" disabled={isLoading} className="btn btn-solid sm:justify-self-start">
+                {isLoading ? 'Opening' : 'Sign in to the demo'}
+              </button>
+            </form>
+          </div>
+        </details>
       </main>
+
+      <footer className="border-t">
+        <p className="wrap py-5 text-sm text-soft">
+          Uploaded files are deleted after {demoInfo?.temp_file_ttl_hours || 2} hours. Please do not upload real bank
+          slips.
+        </p>
+      </footer>
     </div>
   );
 };
