@@ -4,43 +4,29 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { canApprove as canApproveRole } from '../utils/permissions';
-import { CheckCircle2, XCircle, Clock, Eye, RefreshCw, AlertTriangle } from 'lucide-react';
+import { formatDay, formatTime, methodLabel, money, plainCode } from '../utils/format';
+import { QueueFrame, SlipLink, SlipPreview, queueBranch } from './QueueParts';
+import { Cell, Good, HeadCell, Row, Table } from './ui';
 import ConfirmActionModal from './ConfirmActionModal';
 
-const getSbuLabel = (sbu, branch) => {
-  if (sbu === 'spareparts') {
-    if (branch && branch !== 'all') {
-      const labels = {
-        harbour: 'Harbour Spareparts',
-        central: 'Central Spareparts',
-        spareparts: 'Spareparts Branch',
-      };
-      return labels[branch] || `${branch.charAt(0).toUpperCase() + branch.slice(1)} Spareparts`;
-    }
-    return 'Spareparts';
-  }
-  const globalLabels = {
-    harbour: 'Harbour',
-    central: 'Central',
-    airport: 'Airport',
-  };
-  return globalLabels[sbu] || (sbu ? sbu.charAt(0).toUpperCase() + sbu.slice(1) : '—');
+const FILTERS = [
+  { id: 'PENDING', label: 'Pending', empty: 'No slips are waiting for review.' },
+  { id: 'ACCEPTED', label: 'Accepted', empty: 'No slips have been accepted.' },
+  { id: 'REJECTED', label: 'Rejected', empty: 'No slips have been rejected.' },
+  { id: 'ALL', label: 'All', empty: 'No slips have been stopped.' },
+];
+
+const NO_CONFIRM = { isOpen: false, action: null, queueId: null, item: null };
+
+/** "reference_no" as "reference number" */
+const fieldName = (field) => field.replace(/_no$/, ' number').replace(/_/g, ' ');
+
+const amountOf = (item) => {
+  const raw = item?.extracted_data?.amount;
+  return raw != null ? money(parseFloat(String(raw).replace(/,/g, ''))) : null;
 };
 
-const statusConfig = {
-  PENDING: { label: 'Pending Review', color: 'text-amber-800 bg-amber-50 border-amber-200', icon: Clock },
-  ACCEPTED: { label: 'Accepted', color: 'text-emerald-800 bg-emerald-50 border-emerald-200', icon: CheckCircle2 },
-  REJECTED: { label: 'Rejected', color: 'text-rose-700 bg-rose-50 border-rose-200', icon: XCircle },
-};
-
-const categoryLabels = {
-  cash: 'Cash',
-  card: 'Card',
-  amex: 'AMEX',
-  credit: 'Credit',
-  driver_commission: 'Driver Comm.',
-  cancel: 'Cancel',
-};
+const branchOf = (item) => queueBranch(item.sbu, item.extracted_data?.uploader_branch);
 
 export default function HandwritingReviewQueue({ reviewerUsername = 'admin@demo' }) {
   const canApprove = canApproveRole();
@@ -49,7 +35,7 @@ export default function HandwritingReviewQueue({ reviewerUsername = 'admin@demo'
   const [filter, setFilter] = useState('PENDING');
   const [actingId, setActingId] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [confirmModal, setConfirmModal] = useState({ isOpen: false, action: null, queueId: null, item: null });
+  const [confirmModal, setConfirmModal] = useState(NO_CONFIRM);
 
   const fetchQueue = useCallback(async () => {
     setLoading(true);
@@ -85,311 +71,143 @@ export default function HandwritingReviewQueue({ reviewerUsername = 'admin@demo'
       if (!res.ok) throw new Error(data.detail || 'Request failed');
 
       if (action === 'accept' && data.session_status) {
-        toast.success(`Slip accepted. Session status is now: ${data.session_status}`);
+        toast.success(`The slip is accepted. The day is now marked ${plainCode(data.session_status)}.`);
       } else {
-        toast.info('Slip permanently rejected and deleted.');
+        toast.info('The slip is rejected and deleted.');
       }
       fetchQueue();
     } catch (e) {
-      toast.error(`Error: ${e.message}`);
+      toast.error(`Not saved: ${e.message}`);
     } finally {
       setActingId(null);
-      setConfirmModal({ isOpen: false, action: null, queueId: null, item: null });
+      setConfirmModal(NO_CONFIRM);
     }
   };
 
+  const isAccepting = confirmModal.action === 'accept';
+
   return (
-    <div className="w-full h-full flex flex-col">
-      <ToastContainer position="top-right" autoClose={4000} />
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5 shrink-0 pb-4 border-b border-slate-200/80">
-        <div>
-          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Fraud Guard Review Queue</h2>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Slips flagged by the OCR fraud guard — verify bank credit before accepting or rejecting.
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <div className="flex rounded-lg overflow-hidden border border-slate-200 bg-white text-xs font-semibold">
-            {['PENDING', 'ACCEPTED', 'REJECTED', 'ALL'].map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={filter === s}
-                onClick={() => setFilter(s)}
-                className={`px-3.5 py-2 transition-colors app-focus-ring ${
-                  filter === s
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-              >
-                {s}
-              </button>
+    <>
+      <ToastContainer position="top-right" autoClose={4000} hideProgressBar icon={false} />
+
+      <QueueFrame
+        title="Handwriting exceptions"
+        text="AI stopped these slips because the writing looks changed. Check that the money reached the bank before you accept one."
+        filters={FILTERS}
+        filter={filter}
+        onFilter={setFilter}
+        onRefresh={fetchQueue}
+        refreshLabel="Refresh fraud review queue"
+        loading={loading}
+        isEmpty={items.length === 0}
+      >
+        <Table className="stack-lg">
+          <thead>
+            <Row>
+              <HeadCell>Slip</HeadCell>
+              <HeadCell>Branch and day</HeadCell>
+              <HeadCell>Paid by</HeadCell>
+              <HeadCell className="text-right">Amount (LKR)</HeadCell>
+              <HeadCell>Suspected fields</HeadCell>
+              <HeadCell>Status</HeadCell>
+              <HeadCell>
+                <span className="sr-only">Actions</span>
+              </HeadCell>
+            </Row>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <Row key={item.queue_id} className="grid-cols-2 gap-x-5 gap-y-3 py-5 sm:grid-cols-4">
+                <Cell className="col-span-2 lg:max-w-[17rem]">
+                  <SlipLink name={item.filename} onOpen={() => setPreviewUrl(item.file_url)} />
+                  <span className="block text-sm text-soft">Sent {formatTime(item.created_at) || 'at an unknown time'}</span>
+                </Cell>
+                <Cell>
+                  <span className="font-semibold">{branchOf(item)}</span>
+                  <span className="block text-soft">{formatDay(item.session_date)}</span>
+                </Cell>
+                <Cell label="Paid by">{methodLabel(item.payment_method) || 'Not known'}</Cell>
+                <Cell label="Amount (LKR)" className="font-semibold [&>span]:font-normal lg:text-right">
+                  {amountOf(item) || 'Not read'}
+                </Cell>
+                <Cell label="Suspected fields">
+                  {(item.suspected_fields || []).map(fieldName).join(', ') || 'Not known'}
+                </Cell>
+                <Cell label="Status">
+                  {item.status === 'ACCEPTED' ? (
+                    <Good>Accepted</Good>
+                  ) : item.status === 'REJECTED' ? (
+                    <span className="font-semibold">Rejected</span>
+                  ) : (
+                    'Pending review'
+                  )}
+                  {item.reviewed_by && (
+                    <span className="block text-sm text-soft [overflow-wrap:anywhere]">by {item.reviewed_by}</span>
+                  )}
+                </Cell>
+                <Cell className="col-span-2 self-end empty:hidden sm:col-span-1 lg:text-right">
+                  {item.status === 'PENDING' &&
+                    (canApprove ? (
+                      <div className="pair lg:justify-end">
+                        <button
+                          type="button"
+                          onClick={() => confirmAction(item.queue_id, 'accept', item)}
+                          disabled={actingId === item.queue_id}
+                          className="btn btn-solid cut-r max-sm:flex-1 sm:px-4"
+                        >
+                          Accept
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => confirmAction(item.queue_id, 'reject', item)}
+                          disabled={actingId === item.queue_id}
+                          className="btn btn-pale cut-l max-sm:flex-1 sm:px-4"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-soft">View only</span>
+                    ))}
+                </Cell>
+              </Row>
             ))}
-          </div>
-          <button
-            type="button"
-            onClick={fetchQueue}
-            disabled={loading}
-            aria-label="Refresh fraud review queue"
-            className="p-2 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors app-focus-ring"
-            title="Refresh"
-          >
-            <RefreshCw size={15} aria-hidden="true" className={loading ? 'animate-spin' : ''} />
-          </button>
-        </div>
-      </div>
+          </tbody>
+        </Table>
+      </QueueFrame>
 
-      {/* Table */}
-      <div className="flex-1 erp-panel overflow-hidden flex flex-col">
-        {loading ? (
-          <div className="flex-1 flex items-center justify-center text-slate-400 font-semibold gap-2.5 py-16 text-sm">
-            <RefreshCw size={16} className="animate-spin" aria-hidden="true" /> Loading queue...
-          </div>
-        ) : items.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-500 gap-2 p-12">
-            <CheckCircle2 size={36} className="text-emerald-500" aria-hidden="true" />
-            <p className="font-bold text-base text-slate-800">All clear — no items in queue</p>
-            <p className="text-xs text-slate-500">
-              No slips are currently {filter === 'ALL' ? 'in the system' : `in ${filter} status`}.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-y-auto custom-scrollbar">
-            <table className="w-full table-fixed text-xs border-collapse">
-              <colgroup>
-                <col className="w-[16%]" />
-                <col className="w-[13%]" />
-                <col className="w-[9%]" />
-                <col className="w-[12%]" />
-                <col className="w-[15%]" />
-                <col className="w-[12%]" />
-                <col className="w-[10%]" />
-                <col className="w-[13%]" />
-              </colgroup>
-              <thead className="sticky top-0 z-10">
-                <tr>
-                  <th scope="col" className="erp-th text-left px-3 py-3">Slip</th>
-                  <th scope="col" className="erp-th text-left px-3 py-3">Date / SBU</th>
-                  <th scope="col" className="erp-th text-left px-3 py-3">Category</th>
-                  <th scope="col" className="erp-th text-right px-3 py-3">Amount</th>
-                  <th scope="col" className="erp-th text-left px-3 py-3">Suspected Fields</th>
-                  <th scope="col" className="erp-th text-left px-3 py-3">Status</th>
-                  <th scope="col" className="erp-th text-left px-3 py-3">Submitted</th>
-                  <th scope="col" className="erp-th text-right px-3 py-3">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((item) => {
-                  const cfg = statusConfig[item.status] || statusConfig.PENDING;
-                  const StatusIcon = cfg.icon;
-                  const rawAmt = item.extracted_data?.amount;
-                  const amt = rawAmt != null ? parseFloat(String(rawAmt).replace(/,/g, '')) : null;
-                  const isActing = actingId === item.queue_id;
+      <SlipPreview url={previewUrl} onClose={() => setPreviewUrl(null)} />
 
-                  return (
-                    <tr key={item.queue_id} className="hover:bg-slate-50/80 transition-colors">
-                      {/* Slip filename + view */}
-                      <td className="px-3 py-3">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewUrl(item.file_url)}
-                            aria-label={`View slip image ${item.filename}`}
-                            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition-colors shrink-0 app-focus-ring"
-                            title="View slip image"
-                          >
-                            <Eye size={13} aria-hidden="true" />
-                          </button>
-                          <span className="font-semibold text-xs text-slate-800 truncate" title={item.filename}>
-                            {item.filename}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Session date / SBU */}
-                      <td className="px-3 py-3">
-                        <div className="text-slate-800 font-mono tabular-nums text-xs font-bold">
-                          {item.session_date || '—'}
-                        </div>
-                        <div className="text-slate-500 text-[11px] font-medium truncate mt-0.5">
-                          {getSbuLabel(item.sbu, item.extracted_data?.uploader_branch)}
-                        </div>
-                      </td>
-
-                      {/* Category */}
-                      <td className="px-3 py-3">
-                        <span className="erp-badge bg-slate-100 text-slate-700 border-slate-200">
-                          {categoryLabels[item.payment_method] || item.payment_method || '—'}
-                        </span>
-                      </td>
-
-                      {/* Amount */}
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-xs font-bold text-slate-900">
-                        {amt != null ? `LKR ${amt.toLocaleString('en-LK', { minimumFractionDigits: 2 })}` : '—'}
-                      </td>
-
-                      {/* Suspected fields */}
-                      <td className="px-3 py-3">
-                        <div className="flex flex-wrap gap-1">
-                          {(item.suspected_fields || []).length > 0 ? (
-                            item.suspected_fields.map((f) => (
-                              <span key={f} className="erp-badge bg-rose-50 border-rose-200 text-rose-700">
-                                <AlertTriangle size={9} aria-hidden="true" /> {f}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-slate-400 text-xs">Unknown</span>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Status badge */}
-                      <td className="px-3 py-3">
-                        <span className={`erp-badge ${cfg.color}`}>
-                          <StatusIcon size={11} aria-hidden="true" />
-                          {cfg.label}
-                        </span>
-                        {item.reviewed_by && (
-                          <div className="text-[10px] text-slate-400 mt-1 truncate" title={item.reviewed_by}>
-                            by {item.reviewed_by}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Submitted at */}
-                      <td className="px-3 py-3 text-[11px] text-slate-500 tabular-nums">
-                        {item.created_at
-                          ? new Date(item.created_at).toLocaleString('en-GB', {
-                              day: '2-digit',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })
-                          : '—'}
-                      </td>
-
-                      {/* Action buttons */}
-                      <td className="px-3 py-3 text-right">
-                        {item.status === 'PENDING' && !canApprove ? (
-                          <span className="text-slate-400 text-xs">View only</span>
-                        ) : item.status === 'PENDING' ? (
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => confirmAction(item.queue_id, 'accept', item)}
-                              disabled={isActing}
-                              className="inline-flex items-center gap-1 px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-50 app-focus-ring"
-                            >
-                              <CheckCircle2 size={12} aria-hidden="true" />
-                              {isActing && confirmModal.action === 'accept' ? '...' : 'Accept'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => confirmAction(item.queue_id, 'reject', item)}
-                              disabled={isActing}
-                              className="inline-flex items-center gap-1 px-2 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-50 app-focus-ring"
-                            >
-                              <XCircle size={12} aria-hidden="true" />
-                              {isActing ? '...' : 'Reject'}
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-xs">Reviewed</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Slip preview modal */}
-      {previewUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Slip preview"
-          className="fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4"
-          onClick={() => setPreviewUrl(null)}
-        >
-          <div
-            className="relative bg-white rounded-xl overflow-hidden max-w-2xl max-h-[90vh] shadow-xl border border-slate-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="h-1 bg-blue-600" />
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200">
-              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <Eye size={15} className="text-blue-600" aria-hidden="true" /> Slip Preview
-              </h3>
-              <button
-                type="button"
-                aria-label="Close slip preview"
-                onClick={() => setPreviewUrl(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors app-focus-ring"
-              >
-                <XCircle size={17} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="p-4 overflow-auto max-h-[75vh]">
-              {previewUrl.match(/\.(pdf)$/i) ? (
-                <iframe src={previewUrl} className="w-full h-[600px] border-0 rounded-lg" title="Slip PDF" />
-              ) : (
-                <img src={previewUrl} alt="Rejected slip" className="max-w-full object-contain rounded-lg" />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Confirmation Modal */}
       <ConfirmActionModal
         isOpen={confirmModal.isOpen}
-        title={confirmModal.action === 'accept' ? 'Bank & Payment Verification Required' : 'Reject Slip'}
+        title={isAccepting ? 'Check the bank first' : 'Reject this slip?'}
         message={
-          confirmModal.action === 'accept'
-            ? 'Please check the bank account statement and verify that this payment has been genuinely received and credited to the correct account before accepting this slip into the reconciliation session.'
-            : 'Are you sure you want to permanently reject this slip? The file will be deleted and cannot be recovered.'
+          isAccepting
+            ? 'Look at the bank statement. Accept the slip only if the payment is there, in the right account.'
+            : 'The file will be deleted and cannot be recovered.'
         }
         details={
-          confirmModal.action === 'accept' && confirmModal.item
+          isAccepting && confirmModal.item
             ? [
                 {
-                  label: 'Bank Account No.',
-                  value: confirmModal.item.extracted_data?.account_no || 'Not detected (Verify on slip)',
+                  label: 'Account number',
+                  value: confirmModal.item.extracted_data?.account_no || 'Not read, check it on the slip',
                 },
-                {
-                  label: 'Payment Amount',
-                  value:
-                    confirmModal.item.extracted_data?.amount != null
-                      ? `LKR ${parseFloat(String(confirmModal.item.extracted_data.amount).replace(/,/g, '')).toLocaleString(
-                          'en-LK',
-                          { minimumFractionDigits: 2 }
-                        )}`
-                      : '—',
-                },
-                { label: 'Reference No.', value: confirmModal.item.extracted_data?.reference_no || '—' },
-                {
-                  label: 'Category / SBU',
-                  value: `${categoryLabels[confirmModal.item.payment_method] || confirmModal.item.payment_method || '—'} · ${getSbuLabel(
-                    confirmModal.item.sbu,
-                    confirmModal.item.extracted_data?.uploader_branch
-                  )}`,
-                },
+                { label: 'Amount (LKR)', value: amountOf(confirmModal.item) },
+                { label: 'Reference number', value: confirmModal.item.extracted_data?.reference_no },
+                { label: 'Paid by', value: methodLabel(confirmModal.item.payment_method) },
+                { label: 'Branch', value: branchOf(confirmModal.item) },
               ]
             : null
         }
-        requireCheckbox={confirmModal.action === 'accept'}
+        requireCheckbox={isAccepting}
         checkboxLabel="I have checked the bank account and verified that this payment is received."
-        confirmText={confirmModal.action === 'accept' ? 'Verified & Accept' : 'Reject & Delete'}
-        intent={confirmModal.action === 'accept' ? 'success' : 'danger'}
+        confirmText={isAccepting ? 'Accept the slip' : 'Reject and delete'}
+        intent={isAccepting ? 'success' : 'danger'}
         isProcessing={actingId !== null}
         onConfirm={executeAction}
-        onCancel={() => setConfirmModal({ isOpen: false, action: null, queueId: null, item: null })}
+        onCancel={() => setConfirmModal(NO_CONFIRM)}
       />
-    </div>
+    </>
   );
 }

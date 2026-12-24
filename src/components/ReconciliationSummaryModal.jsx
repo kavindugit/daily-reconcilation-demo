@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, AlertTriangle, CheckCircle2, Download, ShieldCheck } from 'lucide-react';
-import BrandLogoMark from './BrandLogo';
 import { jsPDF } from 'jspdf';
 import { applyPlugin } from 'jspdf-autotable';
+import { formatDay, money } from '../utils/format';
+import { getSbuLabel } from '../utils/slipChecks';
+import { Cell, Difference, Differs, Good, HeadCell, Problem, Row, SoldAndSlip, Table, Window } from './ui';
 
 // Auto-register jspdf-autotable plugin on jsPDF prototype
 applyPlugin(jsPDF);
@@ -14,6 +14,7 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
     const [acknowledged, setAcknowledged] = useState(false);
     const [auditId, setAuditId] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [problem, setProblem] = useState('');
 
     useEffect(() => {
         if (isOpen) {
@@ -22,6 +23,7 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
             const randomId = Math.random().toString(36).substring(2, 6).toUpperCase();
             setAuditId(`AUD-REF-${dateStr}-${randomId}`);
             setAcknowledged(false);
+            setProblem('');
         }
     }, [isOpen]);
 
@@ -58,14 +60,14 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
             };
 
             // --- 1. CORPORATE HEADER ---
-            doc.setFillColor(30, 58, 138);
-            doc.roundedRect(14, 15, 10, 10, 1.5, 1.5, 'F');
+            doc.setFillColor(0, 43, 217);
+            doc.rect(14, 15, 10, 10, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(13);
             doc.text('A', 16.5, 22.2);
 
-            doc.setTextColor(15, 23, 42);
+            doc.setTextColor(9, 17, 40);
             doc.setFontSize(16);
             doc.text('AUTOLEDGER', 27, 21.5);
 
@@ -337,7 +339,7 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
             doc.save(fileName);
         } catch (error) {
             console.error('PDF Generation Error:', error);
-            alert(`An error occurred while generating the PDF: ${error.message}. Please check if the data is complete.`);
+            setProblem(`The PDF was not made: ${error.message}`);
         }
     };
 
@@ -345,208 +347,104 @@ const ReconciliationSummaryModal = ({ isOpen, onClose, data, onFinalCommit }) =>
         if (!isPerfectMatch && !acknowledged) return;
         
         setIsSubmitting(true);
+        setProblem('');
         try {
             await onFinalCommit();
             onClose();
         } catch (error) {
             console.error('Finalization Error:', error);
-            alert(`Audit Finalization Failed: ${error.message}`);
+            setProblem(`The day was not saved: ${error.message}`);
         } finally {
             setIsSubmitting(false);
         }
     };
 
+    const branch = auditMetadata.selectedSbu
+        ? getSbuLabel({ sbu: auditMetadata.selectedSbu, auditor_id: auditMetadata.user })
+        : null;
+
     return (
-        <AnimatePresence>
-            <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm z-[300] flex items-center justify-center p-4">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.99, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.99, y: 20 }}
-                    className="bg-white w-full max-w-4xl h-auto max-h-[95vh] rounded-[1.5rem] shadow-2xl overflow-hidden flex flex-col border border-neutral-200"
-                >
-                    {/* Compact Header */}
-                    <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
-                        <div className="flex items-center gap-3">
-                            <BrandLogoMark size={34} />
-                            <div>
-                                <h1 className="text-base font-extrabold text-slate-900 tracking-tight leading-none">
-                                    AutoLedger <span className="text-slate-400 font-semibold">Reconciliation</span>
-                                </h1>
-                                <h2 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">
-                                    {auditMetadata.selectedSbu} &bull; {auditMetadata.selectedDate} &bull; {auditId}
-                                </h2>
-                            </div>
-                        </div>
+        <Window
+            label="Reconciliation summary"
+            title={[branch, formatDay(auditMetadata.selectedDate)].filter(Boolean).join(', ')}
+            note={auditId}
+            onClose={onClose}
+            width="sm:max-w-[54rem]"
+            layer="z-[300]"
+            footer={
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                    {problem && <Problem className="w-full">{problem}</Problem>}
+                    <div className="pair max-sm:w-full">
                         <button
                             type="button"
-                            onClick={onClose}
-                            aria-label="Close summary modal"
-                            className="p-2 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors app-focus-ring"
+                            onClick={handleCommit}
+                            disabled={(!isPerfectMatch && !acknowledged) || isSubmitting}
+                            className="btn btn-solid cut-r max-sm:flex-1"
                         >
-                            <X size={18} />
+                            {isSubmitting ? 'Saving' : 'Finalize audit'}
+                        </button>
+                        <button type="button" onClick={onClose} className="btn btn-pale cut-l max-sm:flex-1">
+                            Discard
                         </button>
                     </div>
-
-                    {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-auto bg-slate-50/70 p-4 md:p-6 space-y-5 custom-scrollbar">
-
-                        {/* Compact KPI Dashboard Grid */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Ledger</p>
-                                <p className="text-xl font-extrabold text-slate-900 tracking-tight font-mono tabular-nums">
-                                    {(totalExpected || 0).toLocaleString()}
-                                </p>
-                            </div>
-                            <div className={`bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center border-b-4 ${isPerfectMatch ? 'border-b-emerald-500' : 'border-b-rose-500'}`}>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Evidence Total</p>
-                                <p className={`text-xl font-extrabold tracking-tight font-mono tabular-nums ${isPerfectMatch ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                    {(totalVerified || 0).toLocaleString()}
-                                </p>
-                            </div>
-                            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">System Variance</p>
-                                <p className={`text-xl font-extrabold tracking-tight font-mono tabular-nums ${netVariance === 0 ? 'text-slate-400' : 'text-rose-600'}`}>
-                                    {netVariance === 0 ? '0' : ((netVariance > 0 ? '+' : '') + netVariance.toLocaleString())}
-                                </p>
-                            </div>
-                            <div className={`${isPerfectMatch ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border rounded-xl p-4 shadow-sm flex flex-col justify-center items-center text-center`}>
-                                <p className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${isPerfectMatch ? 'text-emerald-700' : 'text-rose-700'}`}>Audit Status</p>
-                                <p className={`text-sm md:text-base font-extrabold tracking-tight flex items-center gap-1.5 ${isPerfectMatch ? 'text-emerald-700' : 'text-rose-700'}`}>
-                                    {isPerfectMatch ? <ShieldCheck size={18} /> : <AlertTriangle size={18} />}
-                                    {isPerfectMatch ? 'CERTIFIED' : 'VARIANCE DETECTED'}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Single Full-Width Table Layout */}
-                        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
-                            <div className="px-4 py-3 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                                <h3 className="text-[10px] font-bold uppercase tracking-wider">Channel Reconciliation Analysis</h3>
-                            </div>
-                            <table className="w-full table-fixed text-left border-collapse">
-                                <colgroup>
-                                    <col className="w-[24%]" />
-                                    <col className="w-[20%]" />
-                                    <col className="w-[20%]" />
-                                    <col className="w-[18%]" />
-                                    <col className="w-[18%]" />
-                                </colgroup>
-                                <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                                    <tr>
-                                        <th scope="col" className="py-3 px-4">Payment Channel</th>
-                                        <th scope="col" className="py-3 px-4 text-right">Ledger Expected</th>
-                                        <th scope="col" className="py-3 px-4 text-right">Evidence Uploaded</th>
-                                        <th scope="col" className="py-3 px-4 text-right bg-slate-100/60">Variance</th>
-                                        <th scope="col" className="py-3 px-4 text-center">Audit Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-                                    {activeMethods.map(m => {
-                                        const ledgerVal = ledgerTotals[m.id] || 0;
-                                        const ocrVal = ocrTotals[m.id] || 0;
-                                        const diff = ocrVal - ledgerVal;
-                                        const isBalanced = diff === 0;
-                                        const isMissing = ledgerVal > 0 && ocrVal === 0;
-
-                                        return (
-                                            <tr key={m.id} className="hover:bg-slate-50/80">
-                                                <td className="py-3 px-4 font-bold uppercase text-slate-900 truncate">{m.label}</td>
-                                                <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-500">{ledgerVal.toLocaleString()}</td>
-                                                <td className={`py-3 px-4 text-right font-bold font-mono tabular-nums ${isBalanced ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                                    {ocrVal.toLocaleString()}
-                                                </td>
-                                                <td className={`py-3 px-4 text-right font-bold font-mono tabular-nums ${isBalanced ? 'text-slate-400 bg-slate-50/60' : (diff > 0 ? 'text-emerald-600 bg-emerald-50/40' : 'text-rose-600 bg-rose-50/40')}`}>
-                                                    {isBalanced ? '0.00' : (diff > 0 ? '+' : '') + diff.toLocaleString()}
-                                                </td>
-                                                <td className="py-3 px-4 text-center">
-                                                    <span className={`erp-badge ${
-                                                        isBalanced ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : isMissing ? 'bg-rose-50 text-rose-700 border-rose-200' : (diff > 0 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200')
-                                                    }`}>
-                                                        {isBalanced ? 'Balanced' : isMissing ? 'Missing' : (diff > 0 ? 'Surplus' : 'Shortfall')}
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* Sleek Acknowledgment Banner (If Variance) */}
-                        {!isPerfectMatch && (
-                            <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-[#ee1c24] shrink-0">
-                                        <AlertTriangle size={20} />
-                                    </div>
-                                    <div>
-                                        <h4 className="text-xs font-black text-red-900 uppercase tracking-widest">Acknowledge Discrepancies</h4>
-                                        <p className="text-[10px] text-red-700 font-bold mt-0.5 leading-snug">
-                                            Certify review of variances to authorize conditional ledger posting.
-                                        </p>
-                                    </div>
-                                </div>
-                                <label className="flex items-center gap-3 cursor-pointer bg-white px-4 py-2 border border-red-200 rounded-lg shadow-sm hover:bg-red-50 transition-colors shrink-0">
-                                    <input 
-                                        type="checkbox" 
-                                        checked={acknowledged}
-                                        onChange={(e) => setAcknowledged(e.target.checked)}
-                                        className="w-4 h-4 rounded text-[#ee1c24] focus:ring-[#ee1c24]" 
-                                    />
-                                    <span className="text-[10px] font-black text-red-900 uppercase tracking-widest">Authorize</span>
-                                </label>
-                            </div>
-                        )}
-
-                    </div>
-
-                    {/* Footer */}
-                    <div className="shrink-0 px-4 md:px-6 py-4 bg-neutral-900 flex flex-col sm:flex-row justify-between items-center gap-4">
-                        <button 
-                            onClick={handleDownloadPDF}
-                            className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 hover:text-white transition-colors flex items-center gap-2"
-                        >
-                            <Download size={16} />
-                            Generate PDF
-                        </button>
-                        <div className="flex items-center gap-4">
-                            <button 
-                                onClick={onClose}
-                                className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 hover:text-white transition-colors px-4"
-                            >
-                                Discard
-                            </button>
-                            <button 
-                                onClick={handleCommit}
-                                disabled={(!isPerfectMatch && !acknowledged) || isSubmitting}
-                                className={`text-[10px] font-black uppercase tracking-widest px-8 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-colors ${
-                                    isSubmitting
-                                    ? 'bg-neutral-800 text-neutral-400 cursor-wait'
-                                    : (!isPerfectMatch && !acknowledged)
-                                        ? 'bg-neutral-800 text-neutral-600 cursor-not-allowed opacity-50'
-                                        : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm active:scale-95'
-                                }`}
-                            >
-                                {isSubmitting ? (
-                                    <>
-                                        <div className="w-3 h-3 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                                        Transmitting...
-                                    </>
-                                ) : (
-                                    <>
-                                        <CheckCircle2 size={16} />
-                                        Finalize Audit
-                                    </>
-                                )}
-                            </button>
-                        </div>
-                    </div>
-
-                </motion.div>
+                    <button type="button" onClick={handleDownloadPDF} className="link min-h-11">
+                        Generate PDF
+                    </button>
+                </div>
+            }
+        >
+            <SoldAndSlip sold={totalExpected} slip={totalVerified || 0} />
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+                {isPerfectMatch ? <Good>Everything agrees</Good> : <Differs>Difference found</Differs>}
+                <Difference value={netVariance} className="text-lg" />
             </div>
-        </AnimatePresence>
+
+            <h3 className="t-3 mb-2 mt-8 max-md:border-b-2 max-md:border-ink max-md:pb-2.5">Payment methods</h3>
+            <Table>
+                <thead>
+                    <Row>
+                        <HeadCell>Payment method</HeadCell>
+                        <HeadCell className="text-right">Sold</HeadCell>
+                        <HeadCell className="text-right">On the slips</HeadCell>
+                        <HeadCell className="text-right">Difference</HeadCell>
+                    </Row>
+                </thead>
+                <tbody>
+                    {activeMethods.map(m => {
+                        const ledgerVal = ledgerTotals[m.id] || 0;
+                        const ocrVal = ocrTotals[m.id] || 0;
+                        const diff = ocrVal - ledgerVal;
+
+                        return (
+                            <Row key={m.id} className="grid-cols-2 gap-x-5 gap-y-2 py-4">
+                                <Cell className="font-semibold">{m.label}</Cell>
+                                <Cell label="Sold" className="md:text-right">{money(ledgerVal)}</Cell>
+                                <Cell label="On the slips" className="text-right">{money(ocrVal)}</Cell>
+                                <Cell className="col-start-2 row-start-1 text-right">
+                                    {diff === 0 ? <Good>Balanced</Good> : <Difference value={diff} />}
+                                    {ledgerVal > 0 && ocrVal === 0 && <span className="block text-sm text-soft">No slips yet</span>}
+                                </Cell>
+                            </Row>
+                        );
+                    })}
+                </tbody>
+            </Table>
+
+            {!isPerfectMatch && (
+                <label className="mt-6 flex cursor-pointer items-start gap-3 bg-wash p-4 sm:p-5">
+                    <input
+                        type="checkbox"
+                        checked={acknowledged}
+                        onChange={(e) => setAcknowledged(e.target.checked)}
+                        className="check mt-0.5"
+                    />
+                    <span>
+                        <span className="font-semibold">Authorize the day with these differences.</span>{' '}
+                        They stay open in the history until somebody settles them.
+                    </span>
+                </label>
+            )}
+        </Window>
     );
 };
 

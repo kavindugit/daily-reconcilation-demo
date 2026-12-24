@@ -2,7 +2,22 @@
 
 import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
-import { Activity, Search } from 'lucide-react';
+import { Cell, Field, Filters, HeadCell, Problem, Row, Table, Working } from '../components/ui';
+import { formatDay, formatTime, money } from '../utils/format';
+
+const ACTIONS = { TRANSFER: 'Fund transfer', SETTLEMENT: 'Settlement' };
+
+/** The detail comes as "Transferred to 2026-12-20: CASH 3000" or "CASH - harbour - MANUAL_ADJUSTMENT (SETTLED)". */
+const readable = (detail) =>
+  String(detail || '')
+    .replace(/\d{4}-\d{2}-\d{2}/g, formatDay)
+    .replace(/\b(\d+(?:\.\d+)?)(?=,|$)/g, (amount) => money(amount))
+    .replace(/ - ([a-z])/g, (_, first) => `, ${first.toUpperCase()}`)
+    .replace(/\b(?!AMEX\b)[A-Z][A-Z_]{2,}\b/g, (code) => code.toLowerCase().replace(/_/g, ' '))
+    .replace(/ - /g, ', ')
+    .replace(/^./, (first) => first.toUpperCase());
+
+const capital = (text) => String(text || '').replace(/^./, (first) => first.toUpperCase());
 
 const AccountantActivity = () => {
   const { token } = useContext(AuthContext);
@@ -36,172 +51,100 @@ const AccountantActivity = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const input =
-    'border border-slate-200 bg-white rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all';
-
   return (
-    <div className="max-w-[1440px] mx-auto px-4 md:px-6 lg:px-8 py-6 space-y-5">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-200/80">
-        <div>
-          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            <Activity className="text-blue-600" size={20} aria-hidden="true" />
-            Accountant Activity
-          </h1>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Fund transfers and discrepancy settlements recorded per accountant.
-          </p>
-        </div>
-      </div>
+    <div className="wrap pb-16 pt-7 md:pt-10">
+      <h1 className="t-2">Accountant activity</h1>
+      <p className="mt-2 text-soft">Every fund transfer and every settled difference, with the name of who did it.</p>
 
-      <div className="erp-panel p-4 flex flex-wrap gap-3 items-end">
-        <div className="flex-1 min-w-[180px]">
-          <label htmlFor="activity-user" className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-            Accountant
-          </label>
-          <input
-            id="activity-user"
-            className={`${input} w-full`}
-            placeholder="Name or login (e.g. accountant@demo)"
-            value={filters.user}
-            onChange={(e) => setFilters({ ...filters, user: e.target.value })}
-          />
-        </div>
-        <div className="min-w-[160px]">
-          <label htmlFor="activity-type" className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-            Action Type
-          </label>
-          <select
-            id="activity-type"
-            className={`${input} w-full`}
-            value={filters.type}
-            onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-          >
-            <option value="">All actions</option>
-            <option value="TRANSFER">Fund transfers</option>
-            <option value="SETTLEMENT">Settlements</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="activity-from" className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-            From Date
-          </label>
-          <input
-            id="activity-from"
-            type="date"
-            className={`${input} tabular-nums`}
-            value={filters.start_date}
-            onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
-          />
-        </div>
-        <div>
-          <label htmlFor="activity-to" className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-            To Date
-          </label>
-          <input
-            id="activity-to"
-            type="date"
-            className={`${input} tabular-nums`}
-            value={filters.end_date}
-            onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
-          />
-        </div>
-        <button
-          id="activity-apply"
-          type="button"
-          onClick={load}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors app-focus-ring"
-        >
-          <Search size={13} aria-hidden="true" />
-          Apply Filters
-        </button>
-      </div>
+      <section aria-label="Filter the activity" className="mt-6 md:mt-8">
+        <Filters id="activityFilters" label="Filter the activity">
+          <Field label="Accountant" htmlFor="activity-user" className="max-md:col-span-2 md:min-w-[14rem] md:flex-[1.6]">
+            <input
+              id="activity-user"
+              className="field"
+              placeholder="Name or username"
+              value={filters.user}
+              onChange={(e) => setFilters({ ...filters, user: e.target.value })}
+            />
+          </Field>
+          <Field label="Action" htmlFor="activity-type" className="max-md:col-span-2 md:min-w-[9.5rem] md:flex-1">
+            <select
+              id="activity-type"
+              className="field"
+              value={filters.type}
+              onChange={(e) => setFilters({ ...filters, type: e.target.value })}
+            >
+              <option value="">All actions</option>
+              <option value="TRANSFER">Fund transfers</option>
+              <option value="SETTLEMENT">Settlements</option>
+            </select>
+          </Field>
+          <Field label="From" htmlFor="activity-from" className="md:min-w-[9.5rem] md:flex-1">
+            <input
+              id="activity-from"
+              type="date"
+              className="field"
+              value={filters.start_date}
+              onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
+            />
+          </Field>
+          <Field label="To" htmlFor="activity-to" className="md:min-w-[9.5rem] md:flex-1">
+            <input
+              id="activity-to"
+              type="date"
+              className="field"
+              value={filters.end_date}
+              onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
+            />
+          </Field>
+          <button id="activity-apply" type="button" onClick={load} className="btn btn-solid max-md:col-span-2">
+            Apply filters
+          </button>
+        </Filters>
+      </section>
 
-      {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-xl text-xs font-semibold">
-          {error}
-        </div>
-      )}
+      <Problem className="mt-6">{error}</Problem>
 
-      <div className="erp-panel overflow-hidden">
-        <table className="w-full table-fixed text-left text-xs border-collapse">
-          <colgroup>
-            <col className="w-[15%]" />
-            <col className="w-[15%]" />
-            <col className="w-[11%]" />
-            <col className="w-[10%]" />
-            <col className="w-[11%]" />
-            <col className="w-[25%]" />
-            <col className="w-[13%]" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col" className="erp-th px-3.5 py-3">When</th>
-              <th scope="col" className="erp-th px-3.5 py-3">Accountant</th>
-              <th scope="col" className="erp-th px-3.5 py-3">Action</th>
-              <th scope="col" className="erp-th px-3.5 py-3">Session Date</th>
-              <th scope="col" className="erp-th px-3.5 py-3">SBU</th>
-              <th scope="col" className="erp-th px-3.5 py-3">Detail</th>
-              <th scope="col" className="erp-th px-3.5 py-3 text-right">Amount (LKR)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading &&
-              Array.from({ length: 4 }).map((_, idx) => (
-                <tr key={idx}>
-                  <td colSpan={7} className="px-3.5 py-3">
-                    <div className="h-4 bg-slate-100 rounded animate-pulse w-full" />
-                  </td>
-                </tr>
+      <div className="mt-6 max-md:border-t-2 max-md:border-ink md:mt-8">
+        {loading ? (
+          <div className="py-14">
+            <Working>Loading the activity</Working>
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="border-ink py-10 md:border-t-2">
+            <p className="t-3">Nothing found</p>
+            <p className="mt-1.5 text-soft">No accountant activity was recorded for these filters.</p>
+          </div>
+        ) : (
+          <Table>
+            <thead>
+              <Row>
+                <HeadCell>When</HeadCell>
+                <HeadCell>Accountant</HeadCell>
+                <HeadCell>Action</HeadCell>
+                <HeadCell>Branch and day</HeadCell>
+                <HeadCell>Detail</HeadCell>
+                <HeadCell className="text-right">Amount (LKR)</HeadCell>
+              </Row>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => (
+                <Row key={i} className="grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-1 py-4 md:hover:bg-mist">
+                  <Cell className="row-start-4 text-soft md:whitespace-nowrap">{formatTime(row.at)}</Cell>
+                  <Cell className="row-start-2">{row.by_name || row.by || 'Not recorded'}</Cell>
+                  <Cell className="row-start-1 font-semibold max-md:text-lg">{ACTIONS[row.type] || ACTIONS.SETTLEMENT}</Cell>
+                  <Cell className="col-start-2 row-start-2 max-md:text-right">
+                    {capital(row.sbu)}
+                    <span className="block text-soft max-md:hidden">{formatDay(row.session_date)}</span>
+                    <span className="text-soft md:hidden">, {formatDay(row.session_date)}</span>
+                  </Cell>
+                  <Cell className="col-span-2 row-start-3 [overflow-wrap:anywhere] md:w-[32%]">{readable(row.detail)}</Cell>
+                  <Cell className="col-start-2 row-start-1 text-right font-semibold max-md:text-lg">{money(row.amount)}</Cell>
+                </Row>
               ))}
-            {!loading && rows.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-slate-400 text-xs font-semibold">
-                  No accountant activity recorded for the selected filters.
-                </td>
-              </tr>
-            )}
-            {!loading &&
-              rows.map((r, i) => (
-                <tr key={i} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="px-3.5 py-3 font-mono text-[11px] text-slate-600 tabular-nums">
-                    {r.at
-                      ? new Date(r.at).toLocaleString('en-GB', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
-                      : '—'}
-                  </td>
-                  <td className="px-3.5 py-3 font-bold text-slate-900 truncate" title={r.by_name || r.by || ''}>
-                    {r.by_name || r.by || '—'}
-                  </td>
-                  <td className="px-3.5 py-3">
-                    <span
-                      className={`erp-badge ${
-                        r.type === 'TRANSFER'
-                          ? 'bg-blue-50 text-blue-700 border-blue-200'
-                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      }`}
-                    >
-                      {r.type === 'TRANSFER' ? 'Fund Transfer' : 'Settlement'}
-                    </span>
-                  </td>
-                  <td className="px-3.5 py-3 font-mono text-[11px] text-slate-700 tabular-nums">
-                    {r.session_date}
-                  </td>
-                  <td className="px-3.5 py-3 uppercase text-[11px] font-bold text-slate-700 truncate" title={r.sbu}>
-                    {r.sbu}
-                  </td>
-                  <td className="px-3.5 py-3 text-slate-600 break-words leading-snug">{r.detail}</td>
-                  <td className="px-3.5 py-3 text-right font-mono font-bold text-slate-900 tabular-nums">
-                    {Number(r.amount || 0).toLocaleString('en-LK', { minimumFractionDigits: 2 })}
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+            </tbody>
+          </Table>
+        )}
       </div>
     </div>
   );
