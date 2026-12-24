@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth';
-import { markSeedReady, resetDbSeedCache } from '@/lib/db';
-import { seedDemo } from '@/lib/demoSeed';
+import { markSeedReady, rebuildSeed, resetDbSeedCache } from '@/lib/db';
 import { DEMO_MODE } from '@/lib/demo';
 
 export const runtime = 'nodejs';
@@ -29,7 +28,7 @@ export async function POST(request) {
   globalThis.__appResetInFlight = true;
   try {
     resetDbSeedCache();
-    const result = await seedDemo({ reset: true });
+    const { result } = await rebuildSeed({ force: true });
     markSeedReady();
     return NextResponse.json({
       status: 'ok',

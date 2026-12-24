@@ -56,13 +56,22 @@ function shouldUseSsl(connectionString) {
   return { rejectUnauthorized: false };
 }
 
+/**
+ * Supabase's pooler has two ports on one address. Session mode (5432) serves 15
+ * connections in total, and a few Vercel instances use those up. Transaction
+ * mode (6543) shares them between many visitors, so always use that one.
+ */
 function sanitizeConnectionString(raw) {
   try {
     const u = new URL(raw);
     u.searchParams.delete('sslmode');
+    if (u.hostname.endsWith('.pooler.supabase.com')) u.port = '6543';
     return u.toString();
   } catch {
-    return raw.replace(/([?&])sslmode=[^&]*&?/gi, '$1').replace(/[?&]$/, '');
+    return raw
+      .replace(/([?&])sslmode=[^&]*&?/gi, '$1')
+      .replace(/[?&]$/, '')
+      .replace('.pooler.supabase.com:5432', '.pooler.supabase.com:6543');
   }
 }
 
@@ -77,6 +86,8 @@ export function getPool() {
       idleTimeoutMillis: 20000,
       connectionTimeoutMillis: 15000,
     });
+    // Without this, a connection that drops while nobody uses it stops the server
+    globalThis.__appPgPool.on('error', (err) => console.error('Idle database connection lost:', err.message));
   }
   return globalThis.__appPgPool;
 }
@@ -84,6 +95,38 @@ export function getPool() {
 export async function query(text, params = []) {
   const pool = getPool();
   return pool.query(text, params);
+}
+
+/**
+ * Rebuild the sample data, one rebuild at a time. Two at once would save every
+ * invoice twice. With `force` (the reset button) it waits for its turn and always
+ * rebuilds. Without it, it gives up when another rebuild is running.
+ *
+ * The lock belongs to a transaction, because in transaction mode every other query
+ * may run on a different connection. It ends when the transaction ends.
+ */
+export async function rebuildSeed({ force = false } = {}) {
+  const client = await getPool().connect();
+  let lost;
+  try {
+    await client.query('BEGIN');
+    if (force) {
+      await client.query(`SELECT pg_advisory_xact_lock($1)`, [DEMO_SEED_ADVISORY_LOCK_ID]);
+    } else {
+      const { rows } = await client.query(`SELECT pg_try_advisory_xact_lock($1) AS locked`, [
+        DEMO_SEED_ADVISORY_LOCK_ID,
+      ]);
+      if (!rows[0]?.locked) return { locked: false };
+      if (await seedIsCurrent(client)) return { locked: true };
+    }
+    const { seedDemo } = await import('./demoSeed');
+    return { locked: true, result: await seedDemo({ reset: true }) };
+  } finally {
+    await client.query('COMMIT').catch((err) => {
+      lost = err;
+    });
+    client.release(lost);
+  }
 }
 
 /**
@@ -137,27 +180,7 @@ export async function ensureDbReady({ skipSeed = false } = {}) {
       }
 
       // One instance rebuilds the data. The others wait for it to finish.
-      const client = await pool.connect();
-      let locked = false;
-      try {
-        const lockRes = await client.query(`SELECT pg_try_advisory_lock($1) AS locked`, [
-          DEMO_SEED_ADVISORY_LOCK_ID,
-        ]);
-        locked = Boolean(lockRes.rows[0]?.locked);
-        if (locked) {
-          try {
-            if (!(await seedIsCurrent(client))) {
-              const { seedDemo } = await import('./demoSeed');
-              await seedDemo({ reset: true });
-            }
-          } finally {
-            await client.query(`SELECT pg_advisory_unlock($1)`, [DEMO_SEED_ADVISORY_LOCK_ID]);
-          }
-        }
-      } finally {
-        client.release();
-      }
-
+      const { locked } = await rebuildSeed();
       if (!locked) {
         for (let i = 0; i < 20 && !(await seedIsCurrent(pool)); i++) await sleep(1500);
       }
