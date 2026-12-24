@@ -95,7 +95,7 @@ const Login = () => {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="wrap flex items-center gap-3 pt-6 md:pt-8">
-        <BrandLogoMark className={`h-6 w-[2.1rem] text-cobalt ${isLoading ? 'mark-working' : ''}`} />
+        <BrandLogoMark className={`h-[1.625rem] w-[1.775rem] text-cobalt ${isLoading ? 'mark-working' : ''}`} />
         <p className="text-xl font-semibold">AutoLedger</p>
       </header>
 

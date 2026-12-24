@@ -77,7 +77,7 @@ export function Line({ label, children }) {
 export function Working({ children }) {
   return (
     <p role="status" className="flex items-center gap-4 text-soft">
-      <BrandLogoMark working className="h-5 w-7 text-cobalt" />
+      <BrandLogoMark working className="h-5 w-[1.375rem] text-cobalt" />
       {children}
     </p>
   );

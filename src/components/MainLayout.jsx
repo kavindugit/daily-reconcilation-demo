@@ -80,7 +80,7 @@ const MainLayout = ({ children }) => {
       <header className="sticky top-0 z-40 bg-ink text-white [&_:focus-visible]:outline-white">
         <div className="wrap flex h-14 items-center justify-between gap-5">
           <Link href="/sales-summary" className="flex min-w-0 items-center gap-3">
-            <BrandLogoMark className="h-5 w-7" />
+            <BrandLogoMark className="h-[1.375rem] w-6" />
             <span className="min-w-0 leading-tight">
               <span className="block text-lg font-semibold leading-tight">AutoLedger</span>
               <span className="block truncate text-sm leading-tight text-sky sm:hidden">{getDisplayName(user)}</span>

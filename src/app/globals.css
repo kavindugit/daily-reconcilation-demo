@@ -388,21 +388,14 @@
     }
   }
 
-  /* While the app is working, the two blocks of the mark move apart and back. */
-  .mark-working > :first-child {
-    animation: mark-apart 0.7s ease-in-out infinite alternate;
-  }
-
+  /* While the app is working, the odd line of the mark slides into place and back. */
   .mark-working > :last-child {
-    animation: mark-apart 0.7s ease-in-out infinite alternate-reverse;
+    animation: mark-agree 0.7s ease-in-out infinite alternate;
   }
 
-  @keyframes mark-apart {
-    from {
-      transform: translateX(-7px);
-    }
+  @keyframes mark-agree {
     to {
-      transform: translateX(7px);
+      transform: translateX(-3px);
     }
   }
 }

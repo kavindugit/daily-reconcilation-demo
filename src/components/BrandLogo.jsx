@@ -1,16 +1,19 @@
 import React from 'react';
 
-/** The Steadymere mark: two blocks that face each other. It takes the text colour. */
-export function BrandLogoMark({ className = 'h-5 w-7', working = false }) {
+/**
+ * The Steadymere mark: three lines of a list, and the middle one doesn't agree.
+ * The lines take the text colour. The odd one is always yellow.
+ */
+export function BrandLogoMark({ className = 'h-5 w-[1.375rem]', working = false }) {
   return (
     <svg
-      viewBox="0 0 98 70"
+      viewBox="0 0 12 11"
       fill="currentColor"
       aria-hidden="true"
-      className={`shrink-0 overflow-visible ${working ? 'mark-working' : ''} ${className}`}
+      className={`shrink-0 ${working ? 'mark-working' : ''} ${className}`}
     >
-      <path d="M0 0H30L44 14V56L30 70H0V0Z" />
-      <path d="M68 0H98V70H68L54 56V14L68 0Z" />
+      <path d="M0 0h9v3h-9zM0 8h9v3h-9z" />
+      <path d="M3 4h9v3h-9z" fill="#ffb02e" />
     </svg>
   );
 }
